@@ -344,7 +344,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** Verwaltungszustand verwerfen: anderes Konto gewählt oder Konto entfernt. */
+    /** Letzter Stand des Kassenbuchs, nur im Arbeitsspeicher (Drehen, ohne Netz). */
+    val kassenMerker = KassenMerker()
+
     private fun resetAdmin() {
+        kassenMerker.vergessen()
         _openTodo.value = null
         _selectedTodo.value = null
         todoFormActive.value = false

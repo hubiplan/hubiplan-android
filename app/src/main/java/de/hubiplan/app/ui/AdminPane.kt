@@ -790,6 +790,7 @@ private fun AdminHome(
                         onReceipt = { newReceipt = true },
                         onOpen = { bookingId = it },
                         onChanged = onChanged,
+                        merker = vm.kassenMerker,
                     )
                     section == Section.BILLING && section in sections -> BillingSection(client, errors, reload) { invoiceId = it }
                     section == Section.COMPETITIONS && section in sections -> CompetitionsSection(
