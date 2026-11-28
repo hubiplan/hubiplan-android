@@ -70,6 +70,7 @@ fun DeptMemberScreen(
     var editing by remember { mutableStateOf(false) }
     var saveError by remember { mutableStateOf<String?>(null) }
     var attempt by remember(id) { androidx.compose.runtime.mutableIntStateOf(0) }
+    var stale by remember(id) { mutableStateOf(false) }
     var loading by remember(id) { mutableStateOf(true) }
     LaunchedEffect(id, reload, attempt) {
         loading = true
@@ -100,7 +101,12 @@ fun DeptMemberScreen(
     val d = detail
     if (editing && d != null) {
         // Offen bis zum Erfolg; bei Fehler bleiben die Eingaben (UX-Audit 31.10. A03)
-        ContactDialog(deptContactValues(d), busy, saveError, onDismiss = { editing = false; saveError = null }) { changes ->
+        ContactDialog(deptContactValues(d), busy, saveError, onDismiss = {
+            editing = false
+            saveError = null
+            // Nach „inzwischen geändert“ beim Schließen neu laden (nicht unter dem offenen Dialog)
+            if (stale) { stale = false; attempt++ }
+        }) { changes ->
             if (changes.isEmpty()) {
                 editing = false
                 return@ContactDialog
@@ -109,11 +115,12 @@ fun DeptMemberScreen(
                 busy = true
                 saveError = null
                 try {
-                    val r = client.deptUpdate(id, changes.mapValues { JsonPrimitive(it.value) })
+                    val r = client.deptUpdate(id, changes.mapValues { JsonPrimitive(it.value) }, d.version)
                     detail = r.value
                     editing = false
                     onChanged(tr("Kontaktdaten von {name} gespeichert", "name" to r.value.name), r.changeSet)
                 } catch (e: ApiException) {
+                    if (e.status == 409) stale = true
                     saveError = errors.message(e)
                 }
                 busy = false

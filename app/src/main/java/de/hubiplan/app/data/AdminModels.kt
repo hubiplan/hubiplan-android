@@ -69,6 +69,8 @@ data class MemberPhotos(val approved: PhotoVersion? = null, val pending: PhotoVe
 @Serializable
 data class MemberDetail(
     val id: Int,
+    /** Fassung gegen gleichzeitiges Bearbeiten; 0 = Server kennt sie noch nicht. */
+    val version: Int = 0,
     val kind: String = "person",
     @SerialName("last_name") val lastName: String = "",
     @SerialName("first_name") val firstName: String = "",
@@ -433,6 +435,8 @@ data class BookingDraft(
 @Serializable
 data class DeptMemberDetail(
     val id: Int,
+    /** Fassung gegen gleichzeitiges Bearbeiten; 0 = Server kennt sie noch nicht. */
+    val version: Int = 0,
     val kind: String = "person",
     @SerialName("display_name") val displayName: String = "",
     @SerialName("last_name") val lastName: String = "",
