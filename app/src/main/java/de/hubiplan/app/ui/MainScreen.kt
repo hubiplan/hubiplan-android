@@ -96,7 +96,8 @@ internal val LEERE_REITER = listOf(Tab.START, Tab.KONTO)
 
 /**
  * Für dieses Konto gibt es in der App nichts: kein Zugang zum Mitgliederbereich und nichts zu
- * verwalten. Erst sicher, wenn die Übersicht der Verwaltung für dieses Konto geladen ist.
+ * verwalten. Erst sicher, wenn die Übersicht der Verwaltung für dieses Konto abgefragt ist
+ * und das Gerät Netz hat.
  */
 internal fun ohneInhalt(meGeladen: Boolean, zugaenge: Int, adminGeladen: Boolean, adminVisible: Boolean): Boolean =
     meGeladen && zugaenge == 0 && adminGeladen && !adminVisible
@@ -265,7 +266,9 @@ private fun MainScreenContent(main: Screen.Main, vm: AppViewModel, leave: FormLe
     val settings by vm.settings.collectAsStateWithLifecycle()
     // Konto ohne Mitgliederbereich und ohne Verwaltung (z. B. Rolle entzogen): keine Reiter, die
     // ins Leere führen
-    val leer = ohneInhalt(main.me != null, main.me?.portal?.size ?: 0, admin.owner == accountKey(main.account) && admin.overview != null, adminVisible)
+    // Nach einem Rollenentzug liefert die Übersicht der Verwaltung nichts mehr: Es zählt, dass sie
+    // für dieses Konto abgefragt wurde und das Gerät Netz hat
+    val leer = ohneInhalt(main.me != null, main.me?.portal?.size ?: 0, admin.owner == accountKey(main.account) && !main.offline, adminVisible)
     val tabs = if (leer) LEERE_REITER else barTabs(adminVisible, tasksVisible, notesVisible, wide, settings.fifthTab)
     LaunchedEffect(leer, tab) {
         if (leer && tab !in LEERE_REITER) tab = Tab.START
