@@ -53,6 +53,22 @@ class DraftStore(context: Context, accountKey: String) {
         File(dir, safe(key) + ".bin").delete()
     }
 
+    /**
+     * Zuletzt geladene Konten und Kategorien je Einheit (verschlüsselt), damit eine Buchung auch
+     * ohne Netz als Entwurf erfasst werden kann. Endung „.dat“: zählt nicht als Entwurf.
+     */
+    fun choices(unitId: Int): BookingChoices? = runCatching {
+        val file = File(dir, "auswahl-$unitId.dat")
+        json.decodeFromString(BookingChoices.serializer(), String(DraftCrypto.open(alias, file.readBytes())))
+    }.getOrNull()
+
+    fun saveChoices(unitId: Int, choices: BookingChoices) {
+        runCatching {
+            File(dir, "auswahl-$unitId.dat")
+                .writeBytes(DraftCrypto.seal(alias, json.encodeToString(BookingChoices.serializer(), choices).toByteArray()))
+        }
+    }
+
     private fun safe(key: String) = key.filter { it.isLetterOrDigit() || it == '-' }.take(64)
 }
 

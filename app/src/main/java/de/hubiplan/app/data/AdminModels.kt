@@ -582,6 +582,13 @@ data class ReceiptChoices(
     val signature: SignatureShape? = null,
 )
 
+/** Konten und Kategorien der Kasse, wie zuletzt geladen (für die Buchung ohne Netz). */
+@Serializable
+data class BookingChoices(
+    val accounts: List<FinanceAccount> = emptyList(),
+    val categories: List<FinanceCategory> = emptyList(),
+)
+
 // Geschäftspartner (hubiplan konzepte/geschaeftspartner.md, P5): Kontaktsuche, nur lesen
 
 @Serializable
