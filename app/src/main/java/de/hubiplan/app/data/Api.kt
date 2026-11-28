@@ -417,6 +417,15 @@ class Api(
         )
     }
 
+    /** Hinweise der Verwaltung („Zu erledigen“) auf diesem Gerät ein- oder ausschalten. */
+    suspend fun setAdminPush(enabled: Boolean): DeviceInfo = decodeApi(
+        expect(
+            "PUT",
+            "/api/app/v1/devices/current/push/admin/",
+            json.encodeToString(JsonObject.serializer(), JsonObject(mapOf("enabled" to JsonPrimitive(enabled)))),
+        ),
+    )
+
     // --- Verwaltung (Schritt A8) ---
 
     suspend fun adminOverview(): AdminOverview = decodeApi(expect("GET", "/api/app/v1/admin/"))

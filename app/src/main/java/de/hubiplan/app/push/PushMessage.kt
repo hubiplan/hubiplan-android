@@ -17,6 +17,8 @@ data class PushMessage(
     val from: String = "",
     val todo: Int? = null,
     val org: Int? = null,
+    // Hinweis der Verwaltung (t = admin): Einheit, in der etwas unter „Zu erledigen“ wartet
+    val unit: Int? = null,
     val department: Int? = null,
     // Termin: Rundschreiben dazu (bei "circular") bzw. Einladung/Erinnerung (bei "event")
     val event: Int? = null,

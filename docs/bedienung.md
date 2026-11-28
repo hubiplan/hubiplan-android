@@ -45,6 +45,23 @@ the top bar. Tablets show all areas in the side bar. Every detail view shows the
 title in the top bar; system back goes up one level and from any tab first to “Start”. From
 840 dp (tablet landscape) list and detail sit side by side.
 
+## Konten ohne Mitgliederbereich
+
+Ein Konto mit Rolle, aber ohne Zugang zum Mitgliederbereich (zum Beispiel ein Kassierer, der
+selbst kein Mitglied ist, oder eine Einheit, die nur das Kassenbuch nutzt), sieht in der Leiste
+statt Start, Termine und Neues die Verwaltung: **Start** (Zu erledigen, Neu, Kacheln), in der
+Mitte bis zu drei Reiter und **Ich** (Mein Konto). Bei höchstens drei Bereichen bekommt jeder
+Bereich einen Reiter (etwa Kassenbuch, Rechnungen, Partner); bei mehr werden die Gruppen der
+Startliste zu Reitern, ab vier Gruppen stehen die letzten unter „Mehr“. Die Reiter richten sich
+nach der gewählten Einheit. Solange die Verwaltung gesperrt ist, zeigt jeder Reiter außer „Ich“
+das Freischalten. Zurück führt aus jedem Reiter zuerst zu „Start“. Dafür braucht die Instanz
+die Funktion `app-nur-verwaltung`; ältere Instanzen verbinden solche Konten nicht.
+
+Unter „Mein Konto › Einstellungen › Mitteilungen“ steht für Konten mit Verwaltungsrechten der
+Schalter „Hinweise der Verwaltung („Zu erledigen“)“: Ist er an, meldet sich das Telefon, wenn in
+einer verwalteten Einheit etwas Neues wartet (zum Beispiel eine eingegangene Rechnung). Der
+Hinweis nennt nur Art und Einheit; der Schalter gilt je Gerät.
+
 ## Reiter „Ich“
 
 Unter **Ich** steht alles Persönliche, gegliedert wie „Mein Bereich“ im Browser (Kopf: „Mein
