@@ -5,7 +5,11 @@ import de.hubiplan.app.push.PushMessage
 import de.hubiplan.app.ui.MITTLERE_REITER
 import de.hubiplan.app.ui.REITER_MEHR
 import de.hubiplan.app.ui.REITER_START
+import de.hubiplan.app.ui.LEERE_REITER
 import de.hubiplan.app.ui.Section
+import de.hubiplan.app.ui.Tab
+import de.hubiplan.app.ui.ohneInhalt
+import de.hubiplan.app.ui.tasksHint
 import de.hubiplan.app.ui.gewaehlterReiter
 import de.hubiplan.app.ui.nurVerwaltung
 import de.hubiplan.app.ui.verwaltungReiter
@@ -23,6 +27,25 @@ class VerwaltungReiterTest {
         assertFalse(nurVerwaltung(meGeladen = true, zugaenge = 1, adminVisible = true))
         assertFalse(nurVerwaltung(meGeladen = true, zugaenge = 0, adminVisible = false))
         assertFalse(nurVerwaltung(meGeladen = false, zugaenge = 0, adminVisible = true))
+    }
+
+    @Test
+    fun kontoOhneInhaltZeigtNurStartUndKonto() {
+        // Rolle entzogen, kein Mitgliederbereich: keine Reiter „Termine“ und „Neues“
+        assertTrue(ohneInhalt(meGeladen = true, zugaenge = 0, adminGeladen = true, adminVisible = false))
+        assertEquals(listOf(Tab.START, Tab.KONTO), LEERE_REITER)
+        // Solange die Übersicht der Verwaltung fehlt (z. B. ohne Netz), steht noch nichts fest
+        assertFalse(ohneInhalt(meGeladen = true, zugaenge = 0, adminGeladen = false, adminVisible = false))
+        assertFalse(ohneInhalt(meGeladen = true, zugaenge = 0, adminGeladen = true, adminVisible = true))
+        assertFalse(ohneInhalt(meGeladen = true, zugaenge = 1, adminGeladen = true, adminVisible = false))
+        assertFalse(ohneInhalt(meGeladen = false, zugaenge = 0, adminGeladen = true, adminVisible = false))
+    }
+
+    @Test
+    fun zuErledigenNenntImKassenbuchKeineTermineUndFotos() {
+        assertEquals("Was in der Verwaltung auf dich wartet", tasksHint(listOf(Section.TASKS, Section.FINANCE)))
+        assertEquals(Section.TASKS.hint, tasksHint(listOf(Section.TASKS, Section.MEMBERS, Section.FINANCE)))
+        assertEquals(Section.TASKS.hint, tasksHint(listOf(Section.TASKS, Section.EVENTS)))
     }
 
     @Test
