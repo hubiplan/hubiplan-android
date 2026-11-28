@@ -96,7 +96,7 @@ data class AdminState(
 }
 
 /** Abstand, in dem die geschlossene Verwaltung ihre Übersicht höchstens neu liest. */
-internal const val ADMIN_RECHECK_MS = 5_000L
+internal const val ADMIN_RECHECK_MS = 60_000L
 
 /** Hat sich an der Übersicht etwas geändert, das die geschlossene Verwaltung anders zeigen muss? */
 internal fun adminChanged(shown: AdminOverview?, fresh: AdminOverview): Boolean =
@@ -387,7 +387,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
      * Solange die Verwaltung zu ist (Hinweis, Freischalten, Entsperren), fragt sonst nichts den
      * Server: Ein Rollenentzug oder die inzwischen eingerichtete Zwei-Faktor-Anmeldung fiele erst
      * beim nächsten Start auf. Beim Öffnen des Reiters und bei der Rückkehr in die App darum die
-     * Übersicht neu lesen, höchstens alle paar Sekunden.
+     * Übersicht neu lesen, höchstens einmal je Minute.
      */
     fun recheckAdmin() {
         val target = adminTarget() ?: return
