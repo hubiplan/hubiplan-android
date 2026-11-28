@@ -26,6 +26,19 @@ class OfflineStore(context: Context, accountKey: String) {
     fun saveCirculars(accessId: Int, items: List<CircularItem>) =
         save("mitteilungen-$accessId", Snapshot(System.currentTimeMillis(), circulars = items.map { it.copy(body = null) }))
 
+    /**
+     * Zuletzt gelesene Übersicht der Verwaltung mit der Zahl der Zugänge zum Mitgliederbereich:
+     * Ein Konto nur mit Verwaltung (z. B. Kassenbuch) kommt damit auch beim Start ohne Netz in
+     * seine Verwaltung und kann Buchungen als Entwurf erfassen.
+     */
+    fun verwaltung(): Verwaltung? =
+        load("verwaltung")?.let { s -> s.admin?.let { Verwaltung(it, s.zugaenge ?: 0) } }
+
+    fun saveVerwaltung(overview: AdminOverview, zugaenge: Int) =
+        save("verwaltung", Snapshot(System.currentTimeMillis(), admin = overview, zugaenge = zugaenge))
+
+    data class Verwaltung(val overview: AdminOverview, val zugaenge: Int)
+
     private fun load(name: String): Snapshot? = runCatching {
         val file = File(dir, "$name.bin")
         json.decodeFromString(Snapshot.serializer(), String(DraftCrypto.open(alias, file.readBytes())))
@@ -47,6 +60,8 @@ class OfflineStore(context: Context, accountKey: String) {
         val savedAt: Long,
         val events: List<Occurrence>? = null,
         val circulars: List<CircularItem>? = null,
+        val admin: AdminOverview? = null,
+        val zugaenge: Int? = null,
     )
 
     companion object {

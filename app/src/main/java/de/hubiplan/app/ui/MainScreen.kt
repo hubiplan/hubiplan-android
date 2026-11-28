@@ -275,7 +275,8 @@ private fun MainScreenContent(main: Screen.Main, vm: AppViewModel, leave: FormLe
     }
     val weitere = weitereReiter(adminVisible, tasksVisible, notesVisible, tabs)
     // Konto ohne Mitgliederbereich: Reiter der Verwaltung statt Start, Termine, Neues
-    val verwaltungAllein = nurVerwaltung(main.me != null, main.me?.portal?.size ?: 0, admin.visible)
+    // Ohne Netz gilt der zuletzt gemerkte Stand: Das Kassenbuch bleibt erreichbar
+    val verwaltungAllein = nurVerwaltung(main.me != null || main.ohneZugang, main.me?.portal?.size ?: 0, admin.visible)
     val adminUnits = admin.overview?.allUnits.orEmpty()
     var adminUnitKey by rememberSaveable(accountKey(main.account)) { mutableStateOf<String?>(null) }
     val adminUnit = remember(adminUnits, adminUnitKey) {

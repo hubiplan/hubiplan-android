@@ -62,7 +62,15 @@ sealed interface Screen {
      * [problem]: warum [offline] gilt (keine Verbindung, Zeitüberschreitung, Serverfehler), damit
      * der Hinweis HUBIplan nennt und nicht das Internet, wenn der Server streikt (AND-07).
      */
-    data class Main(val account: Account, val me: Me?, val access: PortalAccess?, val offline: Boolean, val problem: Problem? = null) : Screen
+    data class Main(
+        val account: Account,
+        val me: Me?,
+        val access: PortalAccess?,
+        val offline: Boolean,
+        val problem: Problem? = null,
+        /** Ohne Netz gestartet: Das Konto hatte zuletzt keinen Zugang zum Mitgliederbereich. */
+        val ohneZugang: Boolean = false,
+    ) : Screen
 }
 
 /** Schritte beim Verbinden (QR-Code oder Passwort mit 2FA). */
@@ -381,6 +389,28 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             keyAlias = signedAlias,
             owner = accountKey(account),
             token = token,
+        )
+        // Für den Start ohne Netz merken (Konto nur mit Verwaltung), auch nach dem Freischalten:
+        // Die gemerkte Übersicht muss wissen, dass am Gerät entsperrt werden darf
+        val zugaenge = (_screen.value as? Screen.Main)?.takeIf { it.account == account }?.me?.portal?.size
+        if (overview != null && zugaenge != null) {
+            withContext(Dispatchers.IO) {
+                de.hubiplan.app.data.OfflineStore(context, LocalAccountData.key(account.server, account.deviceId))
+                    .saveVerwaltung(overview, zugaenge)
+            }
+        }
+    }
+
+    /** Start ohne Netz: die zuletzt gelesene Übersicht zeigen; entsperrt wird wie sonst am Gerät. */
+    private suspend fun showSavedAdmin(account: Account, target: AccountStore, overview: AdminOverview, stillCurrent: suspend () -> Boolean) {
+        val sealed = target.sealedAdminToken()
+        val signed = target.adminSigned()
+        if (!stillCurrent()) return
+        _admin.value = AdminState(
+            overview = overview,
+            sealed = overview.unlocked && sealed != null,
+            keyAlias = account.keyAlias?.takeIf { signed }?.let(DeviceKeys::adminAlias),
+            owner = accountKey(account),
         )
     }
 
@@ -929,9 +959,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private suspend fun refresh(account: Account) {
         standVon = SystemClock.elapsedRealtime()
         val target = store // Konto dieser Aktualisierung, auch wenn inzwischen gewechselt wird
+        // Ohne Netz in der gemerkten Verwaltung: beim erneuten Laden dort bleiben
+        val ohneZugang = (_screen.value as? Screen.Main)?.takeIf { it.account == account }?.ohneZugang == true
         val generation = target.ifCurrent(account) {
             ++refreshGeneration
-            _screen.value = Screen.Main(account, null, null, offline = false)
+            _screen.value = Screen.Main(account, null, null, offline = false, ohneZugang = ohneZugang)
             refreshGeneration
         } ?: return
         val current: suspend () -> Boolean = {
@@ -972,7 +1004,15 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 // dieses Konto entfernen, nie ein inzwischen gewähltes anderes.
                 if (current()) dropSlot(target.slot, account, e.message)
             } else if (current()) {
-                _screen.value = Screen.Main(account, null, null, offline = true, problem = e.problem())
+                // Konto nur mit Verwaltung: mit der gemerkten Übersicht bleibt sie ohne Netz erreichbar
+                val gemerkt = withContext(Dispatchers.IO) {
+                    de.hubiplan.app.data.OfflineStore(context, LocalAccountData.key(account.server, account.deviceId)).verwaltung()
+                }?.takeIf { it.zugaenge == 0 && it.overview.allUnits.isNotEmpty() }
+                if (!current()) return
+                _screen.value = Screen.Main(account, null, null, offline = true, problem = e.problem(), ohneZugang = gemerkt != null)
+                if (gemerkt != null && _admin.value.let { it.owner != accountKey(account) || it.overview == null }) {
+                    showSavedAdmin(account, target, gemerkt.overview) { current() }
+                }
             }
         }
     }
