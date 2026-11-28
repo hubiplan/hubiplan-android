@@ -137,6 +137,7 @@ internal fun StartPane(
     onBereich: (IchBereich) -> Unit,
 ) {
     val start = remember(access.id) { Loadable<StartInhalt>() }
+    BeiRueckkehr(start::reload)
     LaunchedEffect(access.id, start.tick) {
         val api = vm.api() ?: return@LaunchedEffect
         start.load(vm::deviceRevoked) {

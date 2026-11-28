@@ -24,7 +24,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -126,6 +129,24 @@ fun ProblemNotice(problem: Problem, onRetry: (() -> Unit)?, modifier: Modifier =
             if (details) problem.detail?.let { Text(it, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(bottom = Abstand.klein)) }
         }
     }
+}
+
+/**
+ * Zählt, wie oft die App mit einem Stand älter als eine Minute zurück in den Vordergrund kam
+ * (0: noch nie). `MainScreen` gibt den Zähler nur weiter, wenn gerade keine Eingabe offen ist.
+ */
+val LocalWiederDa = compositionLocalOf { 0 }
+
+/**
+ * Hat sich [LocalWiederDa] geändert, seit diese Ansicht steht? Dann [neuLaden] aufrufen. Eine
+ * Ansicht, die erst nach der Rückkehr geöffnet wird, lädt ohnehin frisch und nicht doppelt.
+ */
+@Composable
+fun BeiRueckkehr(neuLaden: () -> Unit) {
+    val wiederDa = LocalWiederDa.current
+    val beimOeffnen = remember { wiederDa }
+    val aktuell = rememberUpdatedState(neuLaden)
+    LaunchedEffect(wiederDa) { if (wiederDa != beimOeffnen) aktuell.value() }
 }
 
 /** Ziehen zum Aktualisieren um eine Liste (Material 3 *Pull to refresh*, A-02). */

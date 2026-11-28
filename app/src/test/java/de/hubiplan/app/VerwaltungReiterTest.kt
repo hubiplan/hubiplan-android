@@ -12,6 +12,7 @@ import de.hubiplan.app.ui.Section
 import de.hubiplan.app.ui.Tab
 import de.hubiplan.app.ui.adminChanged
 import de.hubiplan.app.ui.ohneInhalt
+import de.hubiplan.app.ui.standAlt
 import de.hubiplan.app.ui.tasksHint
 import de.hubiplan.app.ui.gewaehlterReiter
 import de.hubiplan.app.ui.nurVerwaltung
@@ -62,6 +63,16 @@ class VerwaltungReiterTest {
         assertTrue(adminChanged(vorher, vorher.copy(twoFactor = true)))
         assertTrue(adminChanged(vorher, vorher.copy(units = listOf(kasse.copy(permissions = emptyList())))))
         assertTrue(adminChanged(null, vorher))
+    }
+
+    @Test
+    fun zurueckInDerAppLaedtNurBeiAltemStandNeu() {
+        // Stand zwei Minuten alt, App war im Hintergrund: neu laden
+        assertTrue(standAlt(now = 200_000, standVon = 80_000, imHintergrundSeit = 150_000))
+        // Stand jünger als eine Minute: nichts
+        assertFalse(standAlt(now = 200_000, standVon = 150_000, imHintergrundSeit = 190_000))
+        // Kein Wechsel aus dem Hintergrund (z. B. Drehen des Geräts): nichts
+        assertFalse(standAlt(now = 200_000, standVon = 80_000, imHintergrundSeit = 0))
     }
 
     @Test
