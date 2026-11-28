@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -373,7 +375,7 @@ private fun MainScreenContent(main: Screen.Main, vm: AppViewModel, leave: FormLe
     // anderen (UX-Audit 16.11., AND-29)
     val barScale = remember(tabs.map { it.short }, vReiter.map { it.label }) { mutableFloatStateOf(1f) }
     @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
-    val tastaturOffen = androidx.compose.foundation.layout.WindowInsets.isImeVisible
+    val tastaturOffen = WindowInsets.isImeVisible
     NavigationSuiteScaffold(
         layoutType = when {
             wide -> androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType.NavigationRail
