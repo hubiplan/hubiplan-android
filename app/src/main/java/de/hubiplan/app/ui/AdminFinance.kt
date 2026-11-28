@@ -218,6 +218,8 @@ fun FinanceSection(
             offline = false
             geladen = System.currentTimeMillis()
             merken()
+            // Für die Buchung ohne Netz: Auswahl verschlüsselt beim Konto merken
+            withContext(Dispatchers.IO) { store.saveChoices(client.unitId, de.hubiplan.app.data.BookingChoices(konten, kategorien)) }
         } catch (e: ApiException) {
             // Ohne Netz mit gemerkter Liste: neutraler Hinweis mit dem Stand statt Fehlertext
             if (e.network != null && accounts != null) {
@@ -582,14 +584,27 @@ fun BookingForm(
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     val fields = rememberServerFields()
+    // Ohne Netz: mit der zuletzt geladenen Auswahl erfassen, die Buchung bleibt als Entwurf liegen
+    var offline by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
         try {
-            accounts = client.accounts()
-            categories = client.categories()
+            val konten = client.accounts()
+            val kategorien = client.categories()
+            accounts = konten
+            categories = kategorien
+            offline = false
             // Meist die Barkasse
             // Automatische Vorgabe nur auflösen, gespeicherte IDs niemals überschreiben.
+            withContext(Dispatchers.IO) { store.saveChoices(client.unitId, de.hubiplan.app.data.BookingChoices(konten, kategorien)) }
         } catch (e: ApiException) {
-            error = fields.receive(e, errors)
+            val gemerkt = if (e.status == 0) withContext(Dispatchers.IO) { store.choices(client.unitId) } else null
+            if (gemerkt != null && gemerkt.accounts.isNotEmpty()) {
+                accounts = gemerkt.accounts
+                categories = gemerkt.categories
+                offline = true
+            } else {
+                error = fields.receive(e, errors)
+            }
         }
     }
     LaunchedEffect(photoKey) {
@@ -627,7 +642,11 @@ fun BookingForm(
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(Abstand.rand), verticalArrangement = Arrangement.spacedBy(Abstand.klein)) {
         BackHead(enabled = !busy, onBack = onBack)
         Text(tr("Neue Buchung"), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.asHeading())
-        Text(tr("Wird sofort gebucht, nur mit Belegfoto. Ändern und Storno im Browser."), style = MaterialTheme.typography.bodySmall)
+        Text(
+            if (offline) tr("Ohne Netz: Die Buchung wird als Entwurf gespeichert und später gesendet.")
+            else tr("Wird sofort gebucht, nur mit Belegfoto. Ändern und Storno im Browser."),
+            style = MaterialTheme.typography.bodySmall,
+        )
         if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
         error?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.announce(urgent = true)) }
         photo?.let { Image(it.asImageBitmap(), contentDescription = tr("Beleg"), contentScale = ContentScale.Fit, modifier = Modifier.fillMaxWidth().heightIn(max = 320.dp)) }

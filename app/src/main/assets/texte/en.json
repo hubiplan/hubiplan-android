@@ -246,6 +246,7 @@
  "Konto": "Account",
  "Gebucht als Nr. {displayNumber}": "Booked as no. {displayNumber}",
  "Ohne Verbindung: als Entwurf gespeichert, wird später gesendet": "No connection: saved as a draft, will be sent later",
+ "Ohne Netz: Die Buchung wird als Entwurf gespeichert und später gesendet.": "Offline: the booking will be saved as a draft and sent later.",
  "Buchen": "Book",
  "1 Quittung abgeschlossen": "1 receipt completed",
  "{n} Quittungen abgeschlossen": "{n} receipts completed",
