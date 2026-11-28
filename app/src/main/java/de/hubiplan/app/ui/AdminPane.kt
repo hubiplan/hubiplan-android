@@ -94,7 +94,14 @@ internal fun rememberAdminDraftState(key: String): androidx.compose.runtime.save
  * Freischalten (Passwort + 2FA) und jedes Mal nach Fingerabdruck/PIN; keine Bildschirmfotos.
  */
 @Composable
-fun AdminPane(main: Screen.Main, vm: AppViewModel) {
+internal fun AdminPane(
+    main: Screen.Main,
+    vm: AppViewModel,
+    /** Reiter der Leiste für Konten ohne Mitgliederbereich; null: die ganze Verwaltung */
+    reiter: VerwaltungReiter? = null,
+    /** Meldet die gewählte Einheit, damit die Leiste deren Reiter zeigt */
+    onUnit: ((AdminUnit) -> Unit)? = null,
+) {
     val context = LocalContext.current
     val actionMessages = LocalActionMessages.current
     val state by vm.admin.collectAsStateWithLifecycle()
@@ -154,7 +161,7 @@ fun AdminPane(main: Screen.Main, vm: AppViewModel) {
                     DeviceUnlock.ask(context, tr("Verwaltung öffnen"), onSuccess = vm::openAdmin, onError = {})
                 }
             }
-            else -> retained.SaveableStateProvider(retainedKey) { AdminHome(overview.allUnits, overview.until, main, vm) }
+            else -> retained.SaveableStateProvider(retainedKey) { AdminHome(overview.allUnits, overview.until, main, vm, reiter, onUnit) }
         }
     }
 }
@@ -407,7 +414,14 @@ internal fun neuAktionen(unit: AdminUnit): List<NeuAktion> = listOfNotNull(
 )
 
 @Composable
-private fun AdminHome(units: List<AdminUnit>, until: String?, main: Screen.Main, vm: AppViewModel) {
+private fun AdminHome(
+    units: List<AdminUnit>,
+    until: String?,
+    main: Screen.Main,
+    vm: AppViewModel,
+    reiter: VerwaltungReiter? = null,
+    onUnit: ((AdminUnit) -> Unit)? = null,
+) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
@@ -421,6 +435,10 @@ private fun AdminHome(units: List<AdminUnit>, until: String?, main: Screen.Main,
     val errors = remember { AdminErrors(onLocked = vm::adminRejected) }
     val sections = sectionsFor(unit)
     val hasMembers = !unit.isDepartment && showsMembers(unit)
+    LaunchedEffect(unit.key) { onUnit?.invoke(unit) }
+    // Reiter mit genau einem Bereich: dieser Bereich ist die oberste Ebene, sonst die Startliste
+    val home: Section? = reiter?.takeIf { it.einzeln }?.sections?.firstOrNull()?.takeIf { it in sections }
+    val istStart = reiter == null || reiter.key == REITER_START
     // Entwürfe der Kasse: je Konto (Server und Gerät)
     val drafts = remember(main.account.server, main.account.deviceId) {
         DraftStore(context, "${main.account.server}-${main.account.deviceId}")
@@ -452,6 +470,17 @@ private fun AdminHome(units: List<AdminUnit>, until: String?, main: Screen.Main,
     var refreshing by remember { mutableStateOf(false) }
     var card by remember { mutableStateOf<CardCheck?>(null) }
     var cardError by remember { mutableStateOf<String?>(null) }
+    // Reiterwechsel: von vorn auf der obersten Ebene des Reiters (Formulare fragt die Leiste vorher ab)
+    // Gemerkt über Drehen hinweg: nur ein wirklicher Wechsel setzt zurück
+    var reiterGesehen by rememberSaveable(unit.key) { mutableStateOf<String?>(null) }
+    LaunchedEffect(reiter?.key, unit.key, home) {
+        if (reiter == null || reiterGesehen == reiter.key + "/" + home?.name) return@LaunchedEffect
+        reiterGesehen = reiter.key + "/" + home?.name
+        member = null; requests = false; applicationId = null; meetingId = null; admitting = false
+        eventId = null; eventStart = null; creatingEvent = null; bookingId = null; newBooking = false
+        newReceipt = false; invoiceId = null; creatingTodo = false; todoId = null
+        section = home
+    }
 
     // Nach jeder Änderung: Hinweis mit „Rückgängig“ (wie im Browser)
     val onChanged: OnChanged = { text, changeSet ->
@@ -508,7 +537,7 @@ private fun AdminHome(units: List<AdminUnit>, until: String?, main: Screen.Main,
     val nested = inForm || invoiceId != null || bookingId != null || eventId != null || member != null || requests || todoId != null ||
         applicationId != null || meetingId != null
     // Aus einem Bereich führt Zurück zur Startliste, erst von dort zum Startreiter (A-03/A-04).
-    androidx.activity.compose.BackHandler(enabled = nested || section != null) {
+    androidx.activity.compose.BackHandler(enabled = nested || section != home) {
         requestLeave {
             when {
                 creatingTodo -> creatingTodo = false
@@ -525,7 +554,7 @@ private fun AdminHome(units: List<AdminUnit>, until: String?, main: Screen.Main,
                 requests -> requests = false
                 applicationId != null -> { applicationId = null; reload++ }
                 meetingId != null -> meetingId = null
-                else -> section = null
+                else -> section = home
             }
         }
     }
@@ -606,7 +635,7 @@ private fun AdminHome(units: List<AdminUnit>, until: String?, main: Screen.Main,
             }
             val current = section
             // Bereich: Pfeil zurück zur Übersicht und Name des Bereichs in der Kopfleiste (A-01)
-            if (!nested && current != null) BackHead(current.label) { requestLeave { section = null } }
+            if (!nested && current != null && current != home) BackHead(current.label) { requestLeave { section = home } }
             HorizontalDivider()
             cardError?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.announce(urgent = true).padding(Abstand.rand)) }
             val open = member
@@ -628,12 +657,13 @@ private fun AdminHome(units: List<AdminUnit>, until: String?, main: Screen.Main,
                     current == null && !nested -> AdminStart(
                         client = client,
                         server = main.account.server,
-                        sections = sections,
+                        sections = reiter?.sections?.filter { it in sections } ?: sections,
                         menuGroups = unit.menuGroups,
                         until = until,
                         vm = vm,
                         reloadKey = reload,
-                        onScan = if (hasMembers) {
+                        kacheln = istStart,
+                        onScan = if (hasMembers && istStart) {
                             {
                                 AdminAway.allow()
                                 scanner.launch(
@@ -647,7 +677,7 @@ private fun AdminHome(units: List<AdminUnit>, until: String?, main: Screen.Main,
                         } else {
                             null
                         },
-                        neu = neuAktionen(unit),
+                        neu = if (istStart) neuAktionen(unit) else emptyList(),
                         onNeu = { aktion ->
                             when (aktion) {
                                 NeuAktion.QUITTUNG -> newReceipt = true
@@ -899,6 +929,8 @@ private fun AdminStart(
     until: String?,
     vm: AppViewModel,
     reloadKey: Int,
+    /** Kacheln der Startseite zeigen (in den Reitern nur auf „Start“) */
+    kacheln: Boolean = true,
     onScan: (() -> Unit)?,
     neu: List<NeuAktion>,
     onNeu: (NeuAktion) -> Unit,
@@ -971,7 +1003,7 @@ private fun AdminStart(
             }
         }
         // Kacheln wie auf der Startseite im Browser (nur für die Einheit selbst, nicht Untereinheiten)
-        if (client.scope != "d") {
+        if (client.scope != "d" && kacheln) {
             item {
                 TilesOverview(
                     server = server,
@@ -983,7 +1015,8 @@ private fun AdminStart(
                 )
             }
         }
-        if (bereiche.isEmpty() && Section.TASKS !in sections) {
+        // Im Reiter „Start“ einer Untereinheit steht nur „Neu“; das ist kein Fehler
+        if (bereiche.isEmpty() && Section.TASKS !in sections && neu.isEmpty() && onScan == null) {
             item { Text(tr("Für diese Einheit sind in der App keine Bereiche freigegeben.")) }
         }
         // Ab einer Handvoll Bereichen lohnt die Suche

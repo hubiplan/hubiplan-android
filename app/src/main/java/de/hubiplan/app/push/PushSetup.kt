@@ -301,6 +301,15 @@ object PushSetup {
                     Notifications.showInfo(context, store.slot, accountId, access, message.title, text, logo)
                 }
             }
+            // Verwaltung: Etwas Neues wartet unter „Zu erledigen“. Der Hinweis nennt nur Art und
+            // Einheit; Antippen öffnet die App, gelesen wird in der freigeschalteten Verwaltung
+            "admin" -> {
+                if (message.v != 1) return
+                val unit = message.unit ?: return
+                store.ifCurrent(account) {
+                    Notifications.showInfo(context, store.slot, accountId, -unit, message.title, message.text)
+                }
+            }
             "info" -> {
                 val access = message.access ?: return
                 val logo = ClubLogo.load(context, account, access)

@@ -124,6 +124,8 @@ data class DeviceInfo(
     // Härtung H7: null = Server kennt keine Schlüsselpaare (ältere Instanz)
     val key: Boolean? = null,
     @SerialName("renew_due") val renewDue: Boolean = false,
+    // Hinweise der Verwaltung auf diesem Gerät; null = Server kennt sie nicht (ältere Instanz)
+    @SerialName("admin_push") val adminPush: Boolean? = null,
 )
 
 /** Neuer Geräteschlüssel nach der Erneuerung (H7). */

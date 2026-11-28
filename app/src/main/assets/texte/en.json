@@ -1451,7 +1451,7 @@
  "Nachricht an den Verein (optional)": "Message to the club (optional)",
  "Nachricht an den Verein (freiwillig)": "Message to the club (optional)",
  "Dein Ausweis ist gesperrt. Bitte wende dich an deinen Verein.": "Your card is blocked. Please contact your club.",
- "Für dieses Konto ist kein Mitgliederbereich freigeschaltet. Bitte wende dich an deinen Verein.": "No member area is enabled for this account. Please contact your club.",
+ "Für dieses Konto gibt es in der App nichts: Es hat weder Zugang zum Mitgliederbereich noch etwas zu verwalten. Bitte wende dich an deinen Verein.": "There is nothing in the app for this account: it has neither access to the member area nor anything to manage. Please contact your club.",
  "Verein oder Gruppe": "Club or group",
  "Verein oder Gruppe wählen": "Choose club or group",
  "Je Verein oder Gruppe ein eigener Kalender „HUBIplan“, nur auf diesem Gerät (nicht im Google-Konto). Er wird alle paar Stunden und nach jeder Rückmeldung aktualisiert.": "One separate “HUBIplan” calendar per club or group, only on this device (not in the Google account). It is updated every few hours and after each response.",
@@ -1697,5 +1697,12 @@
  "Keine gültige Mitgliedschaft": "No valid membership",
  "Weitere": "More",
  " Sonst löscht die App sie am {date} endgültig.": " Otherwise the app deletes them permanently on {date}.",
- "Zum Exportieren braucht das Gerät eine Bildschirmsperre (PIN, Muster oder Fingerabdruck).": "To export, the device needs a screen lock (PIN, pattern or fingerprint)."
+ "Zum Exportieren braucht das Gerät eine Bildschirmsperre (PIN, Muster oder Fingerabdruck).": "To export, the device needs a screen lock (PIN, pattern or fingerprint).",
+ "Anträge": "Applications",
+ "Versammlung": "Meeting",
+ "Jubiläen": "Anniversaries",
+ "Partner": "Partners",
+ "Nachweise": "Certificates",
+ "Mehr": "More",
+ "Hinweise der Verwaltung („Zu erledigen“)": "Administration notices (“To do”)"
 }

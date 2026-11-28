@@ -247,6 +247,13 @@ private fun PushSection(vm: AppViewModel) {
         )
     }
     push.error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall, modifier = Modifier.announce(urgent = true)) }
+    // Hinweise der Verwaltung: nur für Konten mit Verwaltungsrechten, je Gerät am Server
+    val admin by vm.admin.collectAsStateWithLifecycle()
+    val screen by vm.screen.collectAsStateWithLifecycle()
+    val adminPush = (screen as? Screen.Main)?.me?.device?.adminPush
+    if (admin.visible && push.active && adminPush != null) {
+        SwitchRow(tr("Hinweise der Verwaltung („Zu erledigen“)"), adminPush) { vm.setAdminPush(it) }
+    }
     Row(horizontalArrangement = Arrangement.spacedBy(Abstand.klein)) {
         if (distributors.isNotEmpty()) {
             Box {

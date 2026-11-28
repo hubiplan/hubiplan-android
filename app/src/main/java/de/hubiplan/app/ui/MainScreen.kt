@@ -253,13 +253,38 @@ private fun MainScreenContent(main: Screen.Main, vm: AppViewModel, leave: FormLe
     val settings by vm.settings.collectAsStateWithLifecycle()
     val tabs = barTabs(adminVisible, tasksVisible, notesVisible, wide, settings.fifthTab)
     val weitere = weitereReiter(adminVisible, tasksVisible, notesVisible, tabs)
-    val adminIcon = adminInHeader(adminVisible, tabs)
+    // Konto ohne Mitgliederbereich: Reiter der Verwaltung statt Start, Termine, Neues
+    val verwaltungAllein = nurVerwaltung(main.me != null, main.me?.portal?.size ?: 0, admin.visible)
+    val adminUnits = admin.overview?.allUnits.orEmpty()
+    var adminUnitKey by rememberSaveable(accountKey(main.account)) { mutableStateOf<String?>(null) }
+    val adminUnit = remember(adminUnits, adminUnitKey) {
+        if (adminUnits.isEmpty()) {
+            null
+        } else {
+            de.hubiplan.app.data.LastUnitStore.startUnit(
+                adminUnits,
+                adminUnitKey ?: de.hubiplan.app.data.LastUnitStore.get(context, "${main.account.server}-${main.account.deviceId}"),
+            )
+        }
+    }
+    val vReiter = if (verwaltungAllein && adminUnit != null) verwaltungReiter(sectionsFor(adminUnit), adminUnit.menuGroups) else emptyList()
+    var vTab by rememberSaveable(accountKey(main.account)) { mutableStateOf(REITER_START) }
+    val vAktiv = if (vTab == REITER_ICH) null else gewaehlterReiter(vReiter, vTab)
+    // Kopfleiste und Zurück richten sich nach [tab]: Verwaltung oder „Mein Konto“
+    LaunchedEffect(verwaltungAllein, tab, vTab) {
+        if (!verwaltungAllein) return@LaunchedEffect
+        val soll = if (vTab == REITER_ICH) Tab.KONTO else Tab.VERWALTUNG
+        if (tab != soll) tab = soll
+    }
+    val adminIcon = adminInHeader(adminVisible, tabs) && !verwaltungAllein
     LaunchedEffect(adminVisible) { if (tab == Tab.VERWALTUNG && !adminVisible) tab = Tab.START }
     LaunchedEffect(notesVisible) { if (tab == Tab.NOTEN && !notesVisible) tab = Tab.START }
     // Zurück auf oberster Ebene: zum Startreiter statt die App zu schließen (A-04). Hier vor dem
     // Inhalt angelegt, damit Zurück in Listen, Details und Formularen zuerst dort wirkt.
     val back = backTarget(tab, previousTab)
-    androidx.activity.compose.BackHandler(enabled = back != null) { back?.let { target -> leave.request { tab = target } } }
+    androidx.activity.compose.BackHandler(enabled = back != null && !verwaltungAllein) { back?.let { target -> leave.request { tab = target } } }
+    // Nur Verwaltung: Zurück führt von jedem Reiter zu „Start“, erst von dort aus der App
+    androidx.activity.compose.BackHandler(enabled = verwaltungAllein && vTab != REITER_START) { leave.request { vTab = REITER_START } }
     val stand by vm.stand.collectAsStateWithLifecycle()
     // Standmodus nur zur Instanz dieses Kontos; beim Kontowechsel schließen
     LaunchedEffect(stand, main.account.server) {
@@ -330,7 +355,7 @@ private fun MainScreenContent(main: Screen.Main, vm: AppViewModel, leave: FormLe
     CompositionLocalProvider(LocalBackHost provides backHost, LocalActionMessages provides actionMessages) {
     // Ein gemeinsamer Faktor für alle Beschriftungen der Leiste: keine sichtbar kleiner als die
     // anderen (UX-Audit 16.11., AND-29)
-    val barScale = remember(tabs.map { it.short }) { mutableFloatStateOf(1f) }
+    val barScale = remember(tabs.map { it.short }, vReiter.map { it.label }) { mutableFloatStateOf(1f) }
     NavigationSuiteScaffold(
         layoutType = if (wide) {
             androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType.NavigationRail
@@ -338,7 +363,24 @@ private fun MainScreenContent(main: Screen.Main, vm: AppViewModel, leave: FormLe
             androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType.NavigationBar
         },
         navigationSuiteItems = {
-            tabs.forEach { t ->
+            if (verwaltungAllein) {
+                vReiter.forEach { r ->
+                    item(
+                        selected = vAktiv?.key == r.key,
+                        onClick = { if (vAktiv?.key != r.key) leave.request { vTab = r.key } },
+                        icon = { Icon(strichsymbol(r.symbol), contentDescription = null) },
+                        label = { BarLabel(r.label, barScale) },
+                        colors = barColors,
+                    )
+                }
+                item(
+                    selected = vTab == REITER_ICH,
+                    onClick = { if (vTab != REITER_ICH) leave.request { vTab = REITER_ICH } },
+                    icon = { Icon(strichsymbol(Strich.ICH), contentDescription = null) },
+                    label = { BarLabel(tr("Ich"), barScale) },
+                    colors = barColors,
+                )
+            } else tabs.forEach { t ->
                 item(
                     selected = tab == t,
                     onClick = { if (t != tab) leave.request { tab = t } },
@@ -390,7 +432,7 @@ private fun MainScreenContent(main: Screen.Main, vm: AppViewModel, leave: FormLe
                         IconButton(onClick = detail.onBack, enabled = detail.enabled) {
                             Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = tr("Zurück"))
                         }
-                    } else if (tab == Tab.KONTO) {
+                    } else if (tab == Tab.KONTO && !verwaltungAllein) {
                         IconButton(onClick = { backTarget(tab, previousTab)?.let { target -> leave.request { tab = target } } }) {
                             Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = tr("Zurück"))
                         }
@@ -406,7 +448,8 @@ private fun MainScreenContent(main: Screen.Main, vm: AppViewModel, leave: FormLe
                             Icon(strichsymbol(Strich.VERWALTUNG), contentDescription = tr("Verwaltung"))
                         }
                     }
-                    if (tab != Tab.KONTO) {
+                    // Nur Verwaltung: „Mein Konto“ ist dort der Reiter „Ich“
+                    if (tab != Tab.KONTO && !verwaltungAllein) {
                         IconButton(onClick = { leave.request { previousTab = tab; tab = Tab.KONTO } }) {
                             Icon(strichsymbol(Strich.KONTO), contentDescription = tr("Mein Konto"))
                         }
@@ -449,13 +492,17 @@ private fun MainScreenContent(main: Screen.Main, vm: AppViewModel, leave: FormLe
                 val eigeneBreite = tab == Tab.TERMINE || tab == Tab.MITTEILUNGEN || tab == Tab.AUFGABEN || tab == Tab.NOTEN
                 BreiteFuer(eigeneBreite) {
                 when {
+                    verwaltungAllein && vTab == REITER_ICH -> AccountPane(main, vm)
+                    verwaltungAllein -> AdminPane(main, vm, reiter = vAktiv, onUnit = { adminUnitKey = it.key })
                     tab == Tab.KONTO -> AccountPane(main, vm)
                     tab == Tab.VERWALTUNG -> AdminPane(main, vm)
                     tab == Tab.AUFGABEN -> MemberTodosPane(main, vm, openHelpers = helpersRequest, onHelpersOpened = { helpersRequest = false })
                     tab == Tab.NOTEN && notesAccess != null -> NotenPane(notesAccess, main, vm)
                     main.me == null && !main.offline -> Loading()
+                    // Ob das Konto etwas verwaltet, steht erst mit der Übersicht der Verwaltung fest
+                    access == null && main.me != null && admin.owner != accountKey(main.account) && !main.offline -> Loading()
                     access == null && main.me != null -> Message(
-                        tr("Für dieses Konto ist kein Mitgliederbereich freigeschaltet. Bitte wende dich an deinen Verein."),
+                        tr("Für dieses Konto gibt es in der App nichts: Es hat weder Zugang zum Mitgliederbereich noch etwas zu verwalten. Bitte wende dich an deinen Verein."),
                     )
                     access != null && tab == Tab.START -> StartPane(
                         access, main, vm, weitere,

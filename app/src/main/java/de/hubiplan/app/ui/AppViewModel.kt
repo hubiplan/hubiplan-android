@@ -700,6 +700,19 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch { store.setFifthTab(name) }
     }
 
+    /** Hinweise der Verwaltung auf diesem Gerät; der Schalter gilt am Server je Gerät. */
+    fun setAdminPush(enabled: Boolean) {
+        val main = screen.value as? Screen.Main ?: return
+        val account = main.account
+        viewModelScope.launch {
+            val device = runCatching { Api(account.server, account.token).setAdminPush(enabled) }.getOrNull() ?: return@launch
+            val now = screen.value as? Screen.Main ?: return@launch
+            if (now.account.server == account.server && now.account.deviceId == account.deviceId && now.me != null) {
+                _screen.value = now.copy(me = now.me.copy(device = device))
+            }
+        }
+    }
+
     fun setAppearance(wahl: String) {
         viewModelScope.launch { store.setAppearance(wahl) }
     }
