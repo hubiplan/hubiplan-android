@@ -373,7 +373,12 @@ private fun MainScreenContent(main: Screen.Main, vm: AppViewModel, leave: FormLe
         vm.sharedEventErrorShown()
         snackbar.showSnackbar(message)
     }
-    CompositionLocalProvider(LocalBackHost provides backHost, LocalActionMessages provides actionMessages) {
+    // Zurück in der App mit altem Stand: Ansichten neu laden lassen, aber nie über einer offenen
+    // Eingabe oder einem laufenden Speichern
+    val wiederDa by vm.wiederDa.collectAsStateWithLifecycle()
+    var auffrischen by remember { mutableIntStateOf(wiederDa) }
+    LaunchedEffect(wiederDa) { if (!leave.hasDraft && !leave.busy) auffrischen = wiederDa }
+    CompositionLocalProvider(LocalBackHost provides backHost, LocalActionMessages provides actionMessages, LocalWiederDa provides auffrischen) {
     // Ein gemeinsamer Faktor für alle Beschriftungen der Leiste: keine sichtbar kleiner als die
     // anderen (UX-Audit 16.11., AND-29)
     val barScale = remember(tabs.map { it.short }, vReiter.map { it.label }) { mutableFloatStateOf(1f) }

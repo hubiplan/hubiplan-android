@@ -535,6 +535,13 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     private var backgroundSince = 0L
 
+    /** Zählt Rückkehren in die App mit einem Stand älter als eine Minute; die Ansichten laden dann neu. */
+    private val _wiederDa = MutableStateFlow(0)
+    val wiederDa: StateFlow<Int> = _wiederDa
+
+    /** Wann zuletzt alles geladen oder neu geladen wurde (monotone Uhr). */
+    private var standVon = SystemClock.elapsedRealtime()
+
     /**
      * App geht in den Hintergrund (auch beim Sperren des Telefons). Die Verwaltung wird sofort
      * gesperrt, außer sie hat selbst gerade Kamera, Scanner, Bildauswahl oder einen Betrachter
@@ -555,6 +562,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         backgroundSince = 0L
         if (since > 0 && SystemClock.elapsedRealtime() - since > BACKGROUND_LOCK_MS) lockAdminNow()
         checkAdminIdle()
+        val now = SystemClock.elapsedRealtime()
+        if (standAlt(now, standVon, since)) {
+            standVon = now
+            _wiederDa.value++
+        }
     }
 
     /**
@@ -911,6 +923,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private var refreshGeneration = 0
 
     private suspend fun refresh(account: Account) {
+        standVon = SystemClock.elapsedRealtime()
         val target = store // Konto dieser Aktualisierung, auch wenn inzwischen gewechselt wird
         val generation = target.ifCurrent(account) {
             ++refreshGeneration
@@ -1360,6 +1373,16 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
 /** Länger im Hintergrund als das: Verwaltung beim Zurückkommen gesperrt (Fachfrage 18). */
 const val BACKGROUND_LOCK_MS = 60_000L
+
+/** Ab diesem Alter gilt der Stand der Ansichten bei der Rückkehr in die App als alt. */
+const val STAND_ALT_MS = 60_000L
+
+/**
+ * Zurück im Vordergrund ([imHintergrundSeit] > 0) und zuletzt vor mehr als einer Minute geladen:
+ * Die sichtbaren Ansichten laden still neu. Kein Zeittakt, nur bei der Rückkehr.
+ */
+internal fun standAlt(now: Long, standVon: Long, imHintergrundSeit: Long): Boolean =
+    imHintergrundSeit > 0 && now - standVon > STAND_ALT_MS
 
 /**
  * Die Verwaltung öffnet gleich selbst eine andere Ansicht (Kamera für den Beleg, QR-Scanner,

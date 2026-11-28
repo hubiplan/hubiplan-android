@@ -45,6 +45,7 @@ fun CircularsPane(access: PortalAccess, vm: AppViewModel, kopf: @Composable () -
     val leave = LocalFormLeaveGuard.current
     // Liste bleibt beim Aktualisieren sichtbar; Ziehen lädt neu (UX-Audit 08.11. A-02)
     val circulars = remember(access.id) { Loadable<List<CircularItem>>() }
+    BeiRueckkehr(circulars::reload)
     var selected by rememberSaveable(access.id) { mutableStateOf<Int?>(null) }
     val canSend by vm.canSend.collectAsStateWithLifecycle()
     var notice by remember(access.id) { mutableStateOf<String?>(null) }

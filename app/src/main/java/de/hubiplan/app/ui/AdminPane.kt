@@ -476,6 +476,8 @@ private fun AdminHome(
     var invoiceId by rememberSaveable(unit.key) { mutableStateOf<Int?>(null) }
     var memberSearch by rememberSaveable(unit.key) { mutableStateOf("") }
     var reload by remember { mutableIntStateOf(0) }
+    // Zurück in der App mit altem Stand: Listen der Verwaltung still neu laden
+    BeiRueckkehr { reload++ }
     var refreshing by remember { mutableStateOf(false) }
     var card by remember { mutableStateOf<CardCheck?>(null) }
     var cardError by remember { mutableStateOf<String?>(null) }
