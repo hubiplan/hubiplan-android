@@ -1,5 +1,7 @@
 package de.hubiplan.app
 
+import de.hubiplan.app.data.AdminOverview
+import de.hubiplan.app.data.AdminUnit
 import de.hubiplan.app.data.MenuGroup
 import de.hubiplan.app.push.PushMessage
 import de.hubiplan.app.ui.MITTLERE_REITER
@@ -8,6 +10,7 @@ import de.hubiplan.app.ui.REITER_START
 import de.hubiplan.app.ui.LEERE_REITER
 import de.hubiplan.app.ui.Section
 import de.hubiplan.app.ui.Tab
+import de.hubiplan.app.ui.adminChanged
 import de.hubiplan.app.ui.ohneInhalt
 import de.hubiplan.app.ui.tasksHint
 import de.hubiplan.app.ui.gewaehlterReiter
@@ -46,6 +49,19 @@ class VerwaltungReiterTest {
         assertEquals("Was in der Verwaltung auf dich wartet", tasksHint(listOf(Section.TASKS, Section.FINANCE)))
         assertEquals(Section.TASKS.hint, tasksHint(listOf(Section.TASKS, Section.MEMBERS, Section.FINANCE)))
         assertEquals(Section.TASKS.hint, tasksHint(listOf(Section.TASKS, Section.EVENTS)))
+    }
+
+    @Test
+    fun geschlosseneVerwaltungMerktRollenentzugUndZweitenFaktor() {
+        val kasse = AdminUnit(id = 1, name = "Musterverein", permissions = listOf("finance.view"))
+        val vorher = AdminOverview(units = listOf(kasse), twoFactor = false)
+        // Unverändert (auch mit neuer Ablaufzeit): nichts neu aufbauen
+        assertFalse(adminChanged(vorher, vorher.copy(until = "2026-12-28T10:00:00Z")))
+        // Rolle entzogen, zweiter Faktor eingerichtet, Rechte geändert: neu aufbauen
+        assertTrue(adminChanged(vorher, vorher.copy(units = emptyList())))
+        assertTrue(adminChanged(vorher, vorher.copy(twoFactor = true)))
+        assertTrue(adminChanged(vorher, vorher.copy(units = listOf(kasse.copy(permissions = emptyList())))))
+        assertTrue(adminChanged(null, vorher))
     }
 
     @Test

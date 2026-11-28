@@ -95,6 +95,13 @@ data class AdminState(
     val visible: Boolean get() = overview?.allUnits?.isNotEmpty() == true
 }
 
+/** Abstand, in dem die geschlossene Verwaltung ihre Übersicht höchstens neu liest. */
+internal const val ADMIN_RECHECK_MS = 5_000L
+
+/** Hat sich an der Übersicht etwas geändert, das die geschlossene Verwaltung anders zeigen muss? */
+internal fun adminChanged(shown: AdminOverview?, fresh: AdminOverview): Boolean =
+    shown == null || shown.copy(until = fresh.until) != fresh
+
 /** Kennung eines Kontos für den Verwaltungszustand: Server und Gerät. */
 fun accountKey(account: Account): String = "${account.server}#${account.deviceId}"
 
@@ -310,6 +317,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
     private var adminUsedAt = 0L
+    private var adminCheckedAt = 0L
 
     /**
      * Konto, für das eine Verwaltungsaktion gestartet wurde (Audit 02.11., WA-S02). Antworten,
@@ -355,6 +363,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         token: String? = null,
         stillCurrent: suspend () -> Boolean,
     ) {
+        adminCheckedAt = SystemClock.elapsedRealtime()
         val overview = runCatching { Api(account.server, account.token).adminOverview() }.getOrNull()
         if (!stillCurrent()) return
         val sealed = target.sealedAdminToken()
@@ -373,6 +382,35 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     private suspend fun loadAdmin(target: AdminTarget, token: String? = null) =
         loadAdmin(target.account, target.store, token) { target.current() }
+
+    /**
+     * Solange die Verwaltung zu ist (Hinweis, Freischalten, Entsperren), fragt sonst nichts den
+     * Server: Ein Rollenentzug oder die inzwischen eingerichtete Zwei-Faktor-Anmeldung fiele erst
+     * beim nächsten Start auf. Beim Öffnen des Reiters und bei der Rückkehr in die App darum die
+     * Übersicht neu lesen, höchstens alle paar Sekunden.
+     */
+    fun recheckAdmin() {
+        val target = adminTarget() ?: return
+        val state = _admin.value
+        val now = SystemClock.elapsedRealtime()
+        if (state.token != null || state.busy || now - adminCheckedAt < ADMIN_RECHECK_MS) return
+        adminCheckedAt = now
+        viewModelScope.launch {
+            val account = target.account
+            val fresh = try {
+                Api(account.server, account.token).adminOverview()
+            } catch (e: ApiException) {
+                // Gerät abgemeldet oder ohne Recht: die ganze Aktualisierung räumt auf. Ohne Netz
+                // oder bei einem Serverfehler bleibt alles, wie es ist.
+                if ((e.status == 401 || e.status == 403) && target.current()) reload()
+                return@launch
+            }
+            if (!target.current()) return@launch
+            val shown = _admin.value
+            if (shown.token != null || shown.busy) return@launch
+            if (adminChanged(shown.overview, fresh)) loadAdmin(target)
+        }
+    }
 
     /** Nach Fingerabdruck/PIN: Vorstandsschlüssel aus dem Tresor holen. */
     fun openAdmin() {

@@ -122,6 +122,8 @@ internal fun AdminPane(
         lifecycle.addObserver(observer)
         onDispose { lifecycle.removeObserver(observer) }
     }
+    // Geschlossene Verwaltung: beim Öffnen des Reiters und nach der Rückkehr in die App neu lesen
+    LaunchedEffect(resumed, reiter?.key) { vm.recheckAdmin() }
     // Auch bei offener Ansicht im Vordergrund nach 5 Minuten Pause sperren (AND-S01)
     LaunchedEffect(Unit) {
         while (true) {
