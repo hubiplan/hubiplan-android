@@ -94,7 +94,7 @@ internal fun rememberAdminDraftState(key: String): androidx.compose.runtime.save
  * Freischalten (Passwort + 2FA) und jedes Mal nach Fingerabdruck/PIN; keine Bildschirmfotos.
  */
 @Composable
-fun AdminPane(
+internal fun AdminPane(
     main: Screen.Main,
     vm: AppViewModel,
     /** Reiter der Leiste für Konten ohne Mitgliederbereich; null: die ganze Verwaltung */
