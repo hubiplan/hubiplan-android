@@ -344,7 +344,17 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         _admin.value = AdminState()
     }
 
-    private suspend fun loadAdmin(account: Account, target: AccountStore, stillCurrent: suspend () -> Boolean) {
+    /**
+     * [token]: der gerade frisch erhaltene Verwaltungsschlüssel. Er kommt im selben Schritt in den
+     * Zustand, sonst sähe die Oberfläche kurz „versiegelt, aber zu“ und fragte gleich noch einmal
+     * nach Fingerabdruck oder PIN.
+     */
+    private suspend fun loadAdmin(
+        account: Account,
+        target: AccountStore,
+        token: String? = null,
+        stillCurrent: suspend () -> Boolean,
+    ) {
         val overview = runCatching { Api(account.server, account.token).adminOverview() }.getOrNull()
         if (!stillCurrent()) return
         val sealed = target.sealedAdminToken()
@@ -357,10 +367,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             sealed = overview?.unlocked == true && sealed != null,
             keyAlias = signedAlias,
             owner = accountKey(account),
+            token = token,
         )
     }
 
-    private suspend fun loadAdmin(target: AdminTarget) = loadAdmin(target.account, target.store) { target.current() }
+    private suspend fun loadAdmin(target: AdminTarget, token: String? = null) =
+        loadAdmin(target.account, target.store, token) { target.current() }
 
     /** Nach Fingerabdruck/PIN: Vorstandsschlüssel aus dem Tresor holen. */
     fun openAdmin() {
@@ -441,8 +453,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                     return@launch
                 }
                 adminUsedAt = SystemClock.elapsedRealtime()
-                loadAdmin(target)
-                if (target.current()) _admin.value = _admin.value.copy(token = result.token)
+                loadAdmin(target, token = result.token)
             } catch (e: ApiException) {
                 if (target.current()) _admin.value = _admin.value.copy(busy = false, error = e.userText())
             }

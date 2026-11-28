@@ -89,6 +89,16 @@ internal enum class Tab(private val labelText: () -> String, private val shortTe
 /** Die vier festen Reiter, in beiden Apps gleich (Gestaltung „Frisch mobil“). */
 internal val FESTE_REITER = listOf(Tab.START, Tab.TERMINE, Tab.MITTEILUNGEN, Tab.ICH)
 
+/** Reiter eines Kontos, für das es in der App nichts gibt: der Hinweis und das Konto selbst. */
+internal val LEERE_REITER = listOf(Tab.START, Tab.KONTO)
+
+/**
+ * Für dieses Konto gibt es in der App nichts: kein Zugang zum Mitgliederbereich und nichts zu
+ * verwalten. Erst sicher, wenn die Übersicht der Verwaltung für dieses Konto geladen ist.
+ */
+internal fun ohneInhalt(meGeladen: Boolean, zugaenge: Int, adminGeladen: Boolean, adminVisible: Boolean): Boolean =
+    meGeladen && zugaenge == 0 && adminGeladen && !adminVisible
+
 /**
  * Wer den fünften Platz der Leiste bekommen kann, in der Reihenfolge der Vorgabe: Verwaltung
  * vor Noten vor Aufgaben. Nur was dieses Konto überhaupt hat.
@@ -251,7 +261,13 @@ private fun MainScreenContent(main: Screen.Main, vm: AppViewModel, leave: FormLe
     val configuration = androidx.compose.ui.platform.LocalConfiguration.current
     val wide = wideNavigation(configuration.screenWidthDp, configuration.screenHeightDp)
     val settings by vm.settings.collectAsStateWithLifecycle()
-    val tabs = barTabs(adminVisible, tasksVisible, notesVisible, wide, settings.fifthTab)
+    // Konto ohne Mitgliederbereich und ohne Verwaltung (z. B. Rolle entzogen): keine Reiter, die
+    // ins Leere führen
+    val leer = ohneInhalt(main.me != null, main.me?.portal?.size ?: 0, admin.owner == accountKey(main.account) && admin.overview != null, adminVisible)
+    val tabs = if (leer) LEERE_REITER else barTabs(adminVisible, tasksVisible, notesVisible, wide, settings.fifthTab)
+    LaunchedEffect(leer, tab) {
+        if (leer && tab !in LEERE_REITER) tab = Tab.START
+    }
     val weitere = weitereReiter(adminVisible, tasksVisible, notesVisible, tabs)
     // Konto ohne Mitgliederbereich: Reiter der Verwaltung statt Start, Termine, Neues
     val verwaltungAllein = nurVerwaltung(main.me != null, main.me?.portal?.size ?: 0, admin.visible)
@@ -356,11 +372,14 @@ private fun MainScreenContent(main: Screen.Main, vm: AppViewModel, leave: FormLe
     // Ein gemeinsamer Faktor für alle Beschriftungen der Leiste: keine sichtbar kleiner als die
     // anderen (UX-Audit 16.11., AND-29)
     val barScale = remember(tabs.map { it.short }, vReiter.map { it.label }) { mutableFloatStateOf(1f) }
+    @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+    val tastaturOffen = androidx.compose.foundation.layout.WindowInsets.isImeVisible
     NavigationSuiteScaffold(
-        layoutType = if (wide) {
-            androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType.NavigationRail
-        } else {
-            androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType.NavigationBar
+        layoutType = when {
+            wide -> androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType.NavigationRail
+            // Beim Tippen keine Reiterleiste über der Tastatur: Die Maske braucht den Platz
+            tastaturOffen -> androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType.None
+            else -> androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType.NavigationBar
         },
         navigationSuiteItems = {
             if (verwaltungAllein) {

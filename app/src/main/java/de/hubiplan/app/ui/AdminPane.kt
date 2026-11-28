@@ -242,6 +242,13 @@ private fun UnlockForm(state: AdminState, vm: AppViewModel, withCode: Boolean, w
 }
 
 /**
+ * Untertitel von „Zu erledigen“: Datenänderungen, Fotos und Termine nennt er nur, wenn die
+ * Einheit Mitglieder oder Termine verwaltet (nicht im reinen Kassenbuch).
+ */
+internal fun tasksHint(sections: List<Section>): String =
+    if (Section.MEMBERS in sections || Section.EVENTS in sections) Section.TASKS.hint else tr("Was in der Verwaltung auf dich wartet")
+
+/**
  * Bereiche der Verwaltung. Sie stehen untereinander in einer Startliste statt als waagerecht
  * scrollende Filterchips (UX-Audit 05.11. A-03); „Zu erledigen“ hebt sich von „Aufgaben“ ab (Begriff wie auf der Web-Startseite).
  */
@@ -994,7 +1001,7 @@ private fun AdminStart(
                 Karte {
                     Zeile(
                         Section.TASKS.label,
-                        detail = Section.TASKS.hint,
+                        detail = tasksHint(sections),
                         symbol = strichsymbol(Strich.ZU_ERLEDIGEN),
                         onClick = { onOpen(Section.TASKS) },
                         ende = { Zaehler(count, Modifier.semantics { contentDescription = spoken }) },
