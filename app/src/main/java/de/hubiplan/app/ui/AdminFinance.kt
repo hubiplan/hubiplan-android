@@ -33,6 +33,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -106,21 +107,37 @@ fun FinanceSection(
     onReceipt: () -> Unit,
     onOpen: (Int) -> Unit,
     onChanged: OnChanged,
+    merker: KassenMerker = remember { KassenMerker() },
 ) {
     val scope = rememberCoroutineScope()
-    var accounts by remember(client.unitId) { mutableStateOf<List<FinanceAccount>?>(null) }
-    var bookings by remember(client.unitId) { mutableStateOf<List<BookingItem>>(emptyList()) }
-    var count by remember(client.unitId) { mutableIntStateOf(0) }
-    var page by remember(client.unitId) { mutableIntStateOf(1) }
-    var hasMore by remember(client.unitId) { mutableStateOf(false) }
-    var withoutReceipt by remember(client.unitId) { mutableStateOf(false) }
+    // Letzter Stand: Drehen lädt nicht neu, ohne Netz bleibt die Liste stehen
+    val gemerkt = remember(client.unitId) { merker.fuer(client.accountKey, client.unitId) }
+    var accounts by remember(client.unitId) { mutableStateOf(gemerkt?.accounts) }
+    var bookings by remember(client.unitId) { mutableStateOf(gemerkt?.bookings ?: emptyList()) }
+    var count by remember(client.unitId) { mutableIntStateOf(gemerkt?.count ?: 0) }
+    var page by remember(client.unitId) { mutableIntStateOf(gemerkt?.page ?: 1) }
+    var hasMore by remember(client.unitId) { mutableStateOf(gemerkt?.hasMore ?: false) }
+    var withoutReceipt by remember(client.unitId) { mutableStateOf(gemerkt?.withoutReceipt ?: false) }
+    var geladen by remember(client.unitId) { mutableStateOf(gemerkt?.geladen) }
+    var offline by remember(client.unitId) { mutableStateOf(false) }
+    val schonDa = remember(client.unitId) { booleanArrayOf(gemerkt?.frisch == true) }
     // Entwürfe lesen und entschlüsseln nicht im UI-Thread (Gesamtaudit 30.10., AND-P01)
     var drafts by remember(client.unitId) { mutableStateOf<List<BookingDraft>>(emptyList()) }
     var error by remember(client.unitId) { mutableStateOf<String?>(null) }
     var refresh by remember { mutableIntStateOf(0) }
     var sending by remember { mutableStateOf(false) }
     var receipts by remember(client.unitId) { mutableStateOf<List<ReceiptDraft>>(emptyList()) }
-    var categories by remember(client.unitId) { mutableStateOf<List<FinanceCategory>>(emptyList()) }
+    var categories by remember(client.unitId) { mutableStateOf(gemerkt?.categories ?: emptyList()) }
+    fun merken() {
+        val konten = accounts ?: return
+        val zeit = geladen ?: return
+        merker.merken(KassenStand(client.accountKey, client.unitId, konten, categories, bookings, count, page, hasMore, withoutReceipt, zeit))
+    }
+    // Verlassen (anderer Reiter, Sperre, Unteransicht) lädt beim nächsten Öffnen neu; Drehen nicht
+    val activity = LocalContext.current as? android.app.Activity
+    DisposableEffect(client.unitId) {
+        onDispose { if (activity?.isChangingConfigurations != true) merker.verlassen() }
+    }
     // Korrigieren und Verwerfen mit Rückfrage (UX-Audit 31.10. A10)
     var fixDraft by remember { mutableStateOf<BookingDraft?>(null) }
     var discardDraft by remember { mutableStateOf<BookingDraft?>(null) }
@@ -181,17 +198,34 @@ fun FinanceSection(
         if (receipts.isNotEmpty() && canEdit) sendPendingReceipts()
     }
     LaunchedEffect(client.unitId, reload, refresh, withoutReceipt) {
+        if (schonDa[0]) {
+            // Nach dem Drehen steht der eben geladene Stand schon da
+            schonDa[0] = false
+            return@LaunchedEffect
+        }
         try {
-            accounts = client.accounts()
-            categories = runCatching { client.categories() }.getOrDefault(categories)
+            // Erst alles holen, dann zeigen: Schlägt es fehl, bleibt die bisherige Liste ganz stehen
+            val konten = client.accounts()
+            val kategorien = runCatching { client.categories() }.getOrDefault(categories)
             val first = client.bookings(1, withoutReceipt)
+            accounts = konten
+            categories = kategorien
             bookings = first.results
             count = first.count
             hasMore = first.next != null
             page = 1
             error = null
+            offline = false
+            geladen = System.currentTimeMillis()
+            merken()
         } catch (e: ApiException) {
-            error = errors.message(e)
+            // Ohne Netz mit gemerkter Liste: neutraler Hinweis mit dem Stand statt Fehlertext
+            if (e.network != null && accounts != null) {
+                offline = true
+                error = null
+            } else {
+                error = errors.message(e)
+            }
         }
     }
 
@@ -271,6 +305,7 @@ fun FinanceSection(
                 }
             }
             error?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.announce(urgent = true).padding(horizontal = Abstand.rand)) }
+            if (offline) OfflineBanner(geladen, onRetry = { refresh++ })
         }
         if (unreadable > 0) {
             item {
@@ -356,6 +391,7 @@ fun FinanceSection(
                             bookings = bookings + next.results
                             hasMore = next.next != null
                             page++
+                            merken()
                         } catch (e: ApiException) {
                             error = errors.message(e)
                         }
