@@ -259,6 +259,7 @@ fun MemberScreen(
     var dialog by remember { mutableStateOf<Dialog?>(null) }
     var dialogError by remember { mutableStateOf<String?>(null) }
     var attempt by remember(id) { mutableIntStateOf(0) }
+    var stale by remember(id) { mutableStateOf(false) }
     val canEdit = MEMBERS_EDIT in permissions
     LaunchedEffect(id, reload, attempt) {
         try {
@@ -402,14 +403,21 @@ fun MemberScreen(
     when (val current = dialog) {
         null -> {}
         // Dialog bleibt offen, bis der Server bestätigt; bei Fehler bleiben die Eingaben (UX-Audit 31.10. A03)
-        Dialog.Edit -> if (d != null) EditDialog(d, busy, dialogError, onDismiss = { dialog = null; dialogError = null }) { values ->
+        Dialog.Edit -> if (d != null) EditDialog(d, busy, dialogError, onDismiss = {
+            dialog = null
+            dialogError = null
+            // Nach „inzwischen geändert“ beim Schließen neu laden; solange der Dialog offen ist,
+            // bleibt der Stand stehen, sonst gälte die neue Fassung für die alten Eingaben.
+            if (stale) { stale = false; attempt++ }
+        }) { values ->
             scope.launch {
                 busy = true
                 dialogError = null
                 try {
-                    applyChange(client.update(id, values.mapValues { JsonPrimitive(it.value) }), tr("Stammdaten gespeichert"))
+                    applyChange(client.update(id, values.mapValues { JsonPrimitive(it.value) }, d.version), tr("Stammdaten gespeichert"))
                     dialog = null
                 } catch (e: ApiException) {
+                    if (e.status == 409) stale = true
                     dialogError = errors.message(e)
                 }
                 busy = false

@@ -73,9 +73,13 @@ class AdminClient(
     suspend fun departments(): List<DepartmentItem> =
         decodeList<DepartmentItem>(get("departments/")).filter { it.isActive }
 
-    /** Stammdaten ändern (nur geänderte Felder). */
-    suspend fun update(id: Int, values: Map<String, JsonElement>): Changed<MemberDetail> =
-        change("PATCH", "members/$id/", JsonObject(values))
+    /**
+     * Stammdaten ändern (nur geänderte Felder). [version]: Fassung der geladenen Akte; der Server
+     * lehnt mit 409 ab, wenn inzwischen jemand anderes gespeichert hat. 0 = ohne Prüfung (ein
+     * einzelner Schalter, ältere Server).
+     */
+    suspend fun update(id: Int, values: Map<String, JsonElement>, version: Int = 0): Changed<MemberDetail> =
+        change("PATCH", "members/$id/", JsonObject(withVersion(values, version)))
 
     suspend fun preview(id: Int, values: Map<String, JsonElement>): Preview =
         decodeApi(use().admin("POST", "${base}members/$id/preview/", JsonObject(values).toString()).text)
@@ -364,8 +368,12 @@ class AdminClient(
 
     suspend fun deptMember(id: Int): DeptMemberDetail = decodeApi(get("members/$id/"))
 
-    suspend fun deptUpdate(id: Int, values: Map<String, JsonElement>): Changed<DeptMemberDetail> =
-        changeAs("PATCH", "members/$id/", JsonObject(values))
+    /** [version] wie bei [update]. */
+    suspend fun deptUpdate(id: Int, values: Map<String, JsonElement>, version: Int = 0): Changed<DeptMemberDetail> =
+        changeAs("PATCH", "members/$id/", JsonObject(withVersion(values, version)))
+
+    private fun withVersion(values: Map<String, JsonElement>, version: Int): Map<String, JsonElement> =
+        if (version > 0) values + ("version" to JsonPrimitive(version)) else values
 
     private suspend inline fun <reified T> changeAs(method: String, path: String, body: JsonObject): Changed<T> {
         val r = use().admin(method, base + path, body.toString())
