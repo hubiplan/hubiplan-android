@@ -390,6 +390,15 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             owner = accountKey(account),
             token = token,
         )
+        // Für den Start ohne Netz merken (Konto nur mit Verwaltung), auch nach dem Freischalten:
+        // Die gemerkte Übersicht muss wissen, dass am Gerät entsperrt werden darf
+        val zugaenge = (_screen.value as? Screen.Main)?.takeIf { it.account == account }?.me?.portal?.size
+        if (overview != null && zugaenge != null) {
+            withContext(Dispatchers.IO) {
+                de.hubiplan.app.data.OfflineStore(context, LocalAccountData.key(account.server, account.deviceId))
+                    .saveVerwaltung(overview, zugaenge)
+            }
+        }
     }
 
     /** Start ohne Netz: die zuletzt gelesene Übersicht zeigen; entsperrt wird wie sonst am Gerät. */
@@ -987,13 +996,6 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             if (!current()) return
             _canSend.value = canSend
             loadAdmin(account, target) { current() }
-            // Für den Start ohne Netz merken (Konto nur mit Verwaltung)
-            _admin.value.takeIf { it.owner == accountKey(account) }?.overview?.let { overview ->
-                withContext(Dispatchers.IO) {
-                    de.hubiplan.app.data.OfflineStore(context, LocalAccountData.key(account.server, account.deviceId))
-                        .saveVerwaltung(overview, me.portal.size)
-                }
-            }
             // Härtung H7: Schlüsselpaar nachmelden, Geräteschlüssel erneuern, wenn fällig
             runCatching { KeyMaintenance(context, accounts).maintain(target, me.device, account) }
         } catch (e: ApiException) {
