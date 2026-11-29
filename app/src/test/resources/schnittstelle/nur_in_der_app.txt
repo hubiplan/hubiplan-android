@@ -11,4 +11,4 @@
 /api/portal/<zugang>/orders/.campaigns[].articles  # nur in der Einzelansicht
 /api/portal/<zugang>/orders/.campaigns[].text  # nur in der Einzelansicht
 /api/portal/<zugang>/orders/<id>/.articles[].left  # nur bei Artikeln mit Höchstmenge; das Beispiel hat keine
-/api/portal/<zugang>/surveys/.surveys[].questions[].max_total  # nur bei Fragen mit Mengenangabe; das Beispiel hat keine
+/api/portal/<zugang>/surveys/.surveys[].results.archived  # nur bei archivierten Umfragen (Einzelangaben gelöscht)
