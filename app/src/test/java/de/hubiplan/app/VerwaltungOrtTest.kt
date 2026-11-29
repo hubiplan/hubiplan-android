@@ -1,5 +1,6 @@
 package de.hubiplan.app
 
+import androidx.compose.runtime.saveable.SaverScope
 import de.hubiplan.app.ui.Section
 import de.hubiplan.app.ui.VerwaltungOrt
 import org.junit.Assert.assertEquals
@@ -101,5 +102,33 @@ class VerwaltungOrtTest {
         ort.schliessen()
         assertFalse(ort.nested)
         assertEquals(Section.FINANCE, ort.section)
+    }
+
+    /** Drehen und Prozessende: Der Ort kommt zurück, nur Werte, die Android speichern kann. */
+    @Test
+    fun ortUeberstehtSpeichernUndWiederherstellen() {
+        val ort = VerwaltungOrt()
+        ort.section = Section.EVENTS
+        ort.eventId = 7
+        ort.eventStart = "2031-05-01T10:00:00"
+        ort.checkInOpen = true
+        ort.creatingEvent = false
+        ort.todoId = 4
+        val erlaubt = SaverScope { it is String || it is Int || it is Boolean || it is java.io.Serializable }
+        val gespeichert = with(VerwaltungOrt.Saver) { erlaubt.save(ort) }!!
+        val wieder = VerwaltungOrt.Saver.restore(gespeichert)!!
+        assertEquals(Section.EVENTS, wieder.section)
+        assertEquals(7, wieder.eventId)
+        assertEquals("2031-05-01T10:00:00", wieder.eventStart)
+        assertTrue(wieder.checkInOpen)
+        assertEquals(false, wieder.creatingEvent)
+        assertNull(wieder.member)
+        // Offene Aufgaben überstehen das Prozessende nicht (wie bisher)
+        assertNull(wieder.todoId)
+
+        val leer = with(VerwaltungOrt.Saver) { erlaubt.save(VerwaltungOrt()) }!!
+        val leerWieder = VerwaltungOrt.Saver.restore(leer)!!
+        assertNull(leerWieder.section)
+        assertFalse(leerWieder.nested)
     }
 }
