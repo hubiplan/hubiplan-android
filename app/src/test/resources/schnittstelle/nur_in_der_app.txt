@@ -1,0 +1,2 @@
+# Felder, die die Typen der App kennen, die aber in keiner aufgezeichneten Antwort des Servers
+# vorkommen (AntwortenTest.jedesFeldDerAppKommtVomServer). Je Zeile: Weg, dahinter der Grund.
