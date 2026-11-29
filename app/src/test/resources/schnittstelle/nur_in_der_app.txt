@@ -1,0 +1,14 @@
+# Felder, die die Typen der App kennen, die aber in keiner aufgezeichneten Antwort des Servers
+# vorkommen (AntwortenTest.jedesFeldDerAppKommtVomServer). Je Zeile: Weg, dahinter der Grund.
+/api/app/v1/instance/.push[].gateway  # nur bei Push über einen Vermittlungsdienst
+/api/portal/<zugang>/circulars/[].attachments  # nur in der Einzelansicht
+/api/portal/<zugang>/circulars/[].body  # nur in der Einzelansicht
+/api/portal/<zugang>/expenses/.claims[].can_edit  # nur in der Einzelansicht
+/api/portal/<zugang>/expenses/.claims[].can_withdraw  # nur in der Einzelansicht
+/api/portal/<zugang>/expenses/.claims[].events  # nur in der Einzelansicht
+/api/portal/<zugang>/expenses/.claims[].files  # nur in der Einzelansicht
+/api/portal/<zugang>/expenses/.claims[].problems  # nur in der Einzelansicht
+/api/portal/<zugang>/orders/.campaigns[].articles  # nur in der Einzelansicht
+/api/portal/<zugang>/orders/.campaigns[].text  # nur in der Einzelansicht
+/api/portal/<zugang>/orders/<id>/.articles[].left  # nur bei Artikeln mit Höchstmenge; das Beispiel hat keine
+/api/portal/<zugang>/surveys/.surveys[].questions[].max_total  # nur bei Fragen mit Mengenangabe; das Beispiel hat keine

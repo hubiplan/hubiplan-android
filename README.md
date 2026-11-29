@@ -219,6 +219,11 @@ die Gradle-Fassung ändert, ergänzt die Prüfsummen mit `scripts/pruefsummen.sh
 ein; `scripts/pruefsummen.sh --neu` baut sie neu auf. Plattformabhängige Dateien (aapt2 für Linux,
 macOS und Windows) trägt das Skript für alle Betriebssysteme ein, damit der Bau überall gelingt.
 
+`AntwortenTest` liest echte Antworten des Servers mit den Typen der App: HUBIplan zeichnet für
+den Demoverein auf, was die App im Mitgliederbereich abruft. Die Kopien liegen unter
+`app/src/test/resources/schnittstelle/`; ändert der Server eine dieser Antworten, zieht
+`scripts/schnittstelle.sh` sie aus einem lokalen Klon von `hubiplan` nach.
+
 Nur beim Herausgeber, nie im Repository:
 
 - `keystore.properties` (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`): Signatur
