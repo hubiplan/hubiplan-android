@@ -120,6 +120,7 @@ fun FinanceSection(
     var withoutReceipt by remember(client.unitId) { mutableStateOf(gemerkt?.withoutReceipt ?: false) }
     var geladen by remember(client.unitId) { mutableStateOf(gemerkt?.geladen) }
     var offline by remember(client.unitId) { mutableStateOf(false) }
+    var ohneStand by remember(client.unitId) { mutableStateOf(false) }
     val schonDa = remember(client.unitId) { booleanArrayOf(gemerkt?.frisch == true) }
     // Entwürfe lesen und entschlüsseln nicht im UI-Thread (Gesamtaudit 30.10., AND-P01)
     var drafts by remember(client.unitId) { mutableStateOf<List<BookingDraft>>(emptyList()) }
@@ -216,6 +217,7 @@ fun FinanceSection(
             page = 1
             error = null
             offline = false
+            ohneStand = false
             geladen = System.currentTimeMillis()
             merken()
             // Für die Buchung ohne Netz: Auswahl verschlüsselt beim Konto merken
@@ -224,6 +226,10 @@ fun FinanceSection(
             // Ohne Netz mit gemerkter Liste: neutraler Hinweis mit dem Stand statt Fehlertext
             if (e.network != null && accounts != null) {
                 offline = true
+                error = null
+            } else if (e.network != null) {
+                // Ohne Netz und ohne gemerkte Liste (z. B. nach einem Neustart der App)
+                ohneStand = true
                 error = null
             } else {
                 error = errors.message(e)
@@ -308,6 +314,14 @@ fun FinanceSection(
             }
             error?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.announce(urgent = true).padding(horizontal = Abstand.rand)) }
             if (offline) OfflineBanner(geladen, onRetry = { refresh++ })
+            if (ohneStand) {
+                Text(
+                    tr("Ohne Netz ist das Kassenbuch nicht zu sehen. Neue Buchungen kannst du trotzdem erfassen; sie werden gesendet, sobald wieder Netz da ist."),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.announce().padding(horizontal = Abstand.rand, vertical = Abstand.klein),
+                )
+            }
         }
         if (unreadable > 0) {
             item {
