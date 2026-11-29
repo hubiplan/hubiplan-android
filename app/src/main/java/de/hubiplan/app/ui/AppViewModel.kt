@@ -14,14 +14,10 @@ import de.hubiplan.app.data.Account
 import de.hubiplan.app.data.minAndroidVersion
 import de.hubiplan.app.data.AdminClient
 import de.hubiplan.app.data.AccountStore
-import de.hubiplan.app.data.AdminOverview
-import de.hubiplan.app.data.AdminUnlock
-import de.hubiplan.app.data.AdminVault
 import de.hubiplan.app.data.Api
 import de.hubiplan.app.data.ApiException
 import de.hubiplan.app.data.apiOrigin
 import de.hubiplan.app.data.ClubLogo
-import de.hubiplan.app.data.AppSettings
 import de.hubiplan.app.data.DeviceKeys
 import de.hubiplan.app.data.Passkeys
 import de.hubiplan.app.data.DraftStore
@@ -43,13 +39,9 @@ import de.hubiplan.app.shortcut.ClubShortcut
 import de.hubiplan.app.sync.SyncWorker
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import de.hubiplan.app.tr
@@ -88,28 +80,6 @@ data class ConnectState(
     val pendingBrowserStart: String? = null,
 )
 
-/** Verwaltung in der App (Schritt A8). [token] ist der entsperrte Vorstandsschlüssel im Speicher. */
-data class AdminState(
-    val overview: AdminOverview? = null,
-    val sealed: Boolean = false,
-    val token: String? = null,
-    val busy: Boolean = false,
-    val error: String? = null,
-    // Härtung H7: Vorstandsanfragen mit diesem Schlüsselpaar unterschreiben
-    val keyAlias: String? = null,
-    // Konto, zu dem dieser Zustand gehört (Audit 02.11., WA-S02); siehe [accountKey]
-    val owner: String? = null,
-) {
-    val visible: Boolean get() = overview?.allUnits?.isNotEmpty() == true
-}
-
-/** Abstand, in dem die geschlossene Verwaltung ihre Übersicht höchstens neu liest. */
-internal const val ADMIN_RECHECK_MS = 60_000L
-
-/** Hat sich an der Übersicht etwas geändert, das die geschlossene Verwaltung anders zeigen muss? */
-internal fun adminChanged(shown: AdminOverview?, fresh: AdminOverview): Boolean =
-    shown == null || shown.copy(until = fresh.until) != fresh
-
 /** Kennung eines Kontos für den Verwaltungszustand: Server und Gerät. */
 fun accountKey(account: Account): String = "${account.server}#${account.deviceId}"
 
@@ -118,7 +88,6 @@ data class TodoOpenRequest(val accountId: String, val target: de.hubiplan.app.da
 /** Konto, mit dem die App gerade über einen Link verbunden wurde. */
 data class PairedNotice(val name: String, val email: String, val server: String)
 
-@OptIn(ExperimentalCoroutinesApi::class)
 class AppViewModel(app: Application) : AndroidViewModel(app) {
     private val accounts = (app as HubiplanApp).accounts
     private val store get() = accounts.activeStore()
@@ -135,28 +104,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private val _connect = MutableStateFlow(ConnectState())
     val connect: StateFlow<ConnectState> = _connect
 
-    // Fachfrage 16 (Audit 31.10.): zurückgeholte Belege nach erneuter Anmeldung (Hinweis) und
-    // alte Belege in der Quarantäne (Rückfrage vor dem Löschen)
-    private val _restored = MutableStateFlow(0)
-    val restored: StateFlow<Int> = _restored
-    private val _staleQuarantine = MutableStateFlow(0)
-    val staleQuarantine: StateFlow<Int> = _staleQuarantine
-
-    /** Wann die App die alten Belege endgültig löscht (Fachfrage FQ24). */
-    private val _staleDeadline = MutableStateFlow<Long?>(null)
-    val staleDeadline: StateFlow<Long?> = _staleDeadline
-
-    /** Beim Start endgültig gelöscht: nach der Frist bzw. weil unlesbar (Hinweis). */
-    private val _swept = MutableStateFlow<LocalAccountData.Sweep?>(null)
-    val swept: StateFlow<LocalAccountData.Sweep?> = _swept
-
-    fun dismissSwept() {
-        _swept.value = null
-    }
-
-    fun dismissRestored() {
-        _restored.value = 0
-    }
+    /** Nicht gesendete Belege früherer Anmeldungen (Quarantäne). */
+    val belege = AlteBelege(app, viewModelScope, accounts)
 
     /**
      * Nach dem Verbinden über einen Link oder QR-Code: mit welchem Konto die App jetzt verbunden
@@ -187,29 +136,6 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 loggingOut.remove(slot)
             }
         }
-    }
-
-    /** Wie viele der alten Belege einem gerade angemeldeten Konto gehören: nur die lassen sich exportieren (SEC-02). */
-    private val _staleExportable = MutableStateFlow(0)
-    val staleExportable: StateFlow<Int> = _staleExportable
-
-    private suspend fun signedInAccounts(): List<Pair<String, String>> =
-        accounts.list().map { it.second.server to it.second.email }
-
-    /** Alte Belege der angemeldeten Konten als Datei; erst nach dem Entsperren des Geräts aufrufen. */
-    suspend fun exportStaleQuarantine(): Pair<java.io.File, Int>? {
-        val mine = signedInAccounts()
-        return withContext(Dispatchers.IO) { runCatching { LocalAccountData.exportStale(context, mine) }.getOrNull() }
-    }
-
-    /** Alte Belege behalten: erst beim nächsten Start wieder fragen. */
-    fun keepStaleQuarantine() {
-        _staleQuarantine.value = 0
-    }
-
-    fun discardStaleQuarantine() {
-        _staleQuarantine.value = 0
-        viewModelScope.launch(Dispatchers.IO) { runCatching { LocalAccountData.discardStale(context) } }
     }
 
     private val _theme = MutableStateFlow<Theme?>(null)
@@ -274,14 +200,14 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private val _shortcutOffer = MutableStateFlow(false)
     val shortcutOffer: StateFlow<Boolean> = _shortcutOffer
 
-    val settings: StateFlow<AppSettings> = accounts.active
-        .flatMapLatest { accounts.store(it).settings }
-        .stateIn(viewModelScope, SharingStarted.Eagerly, AppSettings())
+    /** Einstellungen des aktiven Kontos und die Sprache ([Einstellungen]). */
+    val einstellungen = Einstellungen(app, viewModelScope, accounts)
 
     private val context get() = getApplication<Application>()
 
-    private val _admin = MutableStateFlow(AdminState())
-    val admin: StateFlow<AdminState> = _admin
+    /** Zugang zur Verwaltung: freischalten, entsperren, sperren ([Verwaltungszugang]). */
+    val verwaltung = Verwaltungszugang(app, viewModelScope, accounts, screen) { reload() }
+    val admin: StateFlow<AdminState> = verwaltung.state
     // Standmodus eingebettet (Schießen in der App); liegt über allen Reitern, damit die
     // Sperre der Verwaltung nach 5 Minuten Pause ihn nicht schließt
     private val _stand = MutableStateFlow<StandSession?>(null)
@@ -317,254 +243,20 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             } ?: return@launch
             accounts.store(slot).ifCurrent(account) { accounts.setActive(slot) } ?: return@launch
             resetAdmin()
-            val generation = adminGeneration
+            val generation = verwaltung.generation
             refresh(account)
-            if (generation == adminGeneration && accounts.store(slot).currentAccount()?.generation == account.generation && accounts.active.value == slot) {
+            if (generation == verwaltung.generation && accounts.store(slot).currentAccount()?.generation == account.generation && accounts.active.value == slot) {
                 _openTodo.value = TodoOpenRequest(accountId, target)
             }
         }
     }
-    private var adminUsedAt = 0L
-    private var adminCheckedAt = 0L
 
-    /**
-     * Konto, für das eine Verwaltungsaktion gestartet wurde (Audit 02.11., WA-S02). Antworten,
-     * die nach einem Kontowechsel, Abmelden oder Neuverbinden ankommen, schreiben weder in den
-     * Speicher noch in den Zustand eines anderen Kontos.
-     */
-    private inner class AdminTarget(val slot: Int, val account: Account, val store: AccountStore) {
-        private val generation = adminGeneration
-
-        suspend fun current(): Boolean {
-            if (generation != adminGeneration || accounts.active.value != slot) return false
-            val now = store.currentAccount() ?: return false
-            return now.server == account.server && now.deviceId == account.deviceId
-        }
-    }
-
-    // Steigt bei jedem Kontowechsel und Entfernen des aktiven Kontos
-    private var adminGeneration = 0
-
-    private fun adminTarget(): AdminTarget? {
-        val main = screen.value as? Screen.Main ?: return null
-        val slot = accounts.active.value
-        return AdminTarget(slot, main.account, accounts.store(slot))
-    }
-
-    /** Verwaltungszustand verwerfen: anderes Konto gewählt oder Konto entfernt. */
-    /** Letzter Stand des Kassenbuchs, nur im Arbeitsspeicher (Drehen, ohne Netz). */
-    val kassenMerker = KassenMerker()
-
+    /** Anderes Konto gewählt oder Konto entfernt: Verwaltung und offene Aufgabe verwerfen. */
     private fun resetAdmin() {
-        kassenMerker.vergessen()
         _openTodo.value = null
         _selectedTodo.value = null
         todoFormActive.value = false
-        adminGeneration++
-        _admin.value = AdminState()
-    }
-
-    /**
-     * [token]: der gerade frisch erhaltene Verwaltungsschlüssel. Er kommt im selben Schritt in den
-     * Zustand, sonst sähe die Oberfläche kurz „versiegelt, aber zu“ und fragte gleich noch einmal
-     * nach Fingerabdruck oder PIN.
-     */
-    private suspend fun loadAdmin(
-        account: Account,
-        target: AccountStore,
-        token: String? = null,
-        stillCurrent: suspend () -> Boolean,
-    ) {
-        adminCheckedAt = SystemClock.elapsedRealtime()
-        val overview = runCatching { Api(account.server, account.token).adminOverview() }.getOrNull()
-        if (!stillCurrent()) return
-        val sealed = target.sealedAdminToken()
-        if (overview != null && !overview.unlocked && sealed != null) target.setSealedAdminToken(null)
-        val signed = target.adminSigned()
-        if (!stillCurrent()) return
-        val signedAlias = account.keyAlias?.takeIf { signed }?.let(DeviceKeys::adminAlias)
-        _admin.value = AdminState(
-            overview = overview,
-            sealed = overview?.unlocked == true && sealed != null,
-            keyAlias = signedAlias,
-            owner = accountKey(account),
-            token = token,
-        )
-        // Für den Start ohne Netz merken (Konto nur mit Verwaltung), auch nach dem Freischalten:
-        // Die gemerkte Übersicht muss wissen, dass am Gerät entsperrt werden darf
-        val zugaenge = (_screen.value as? Screen.Main)?.takeIf { it.account == account }?.me?.portal?.size
-        if (overview != null && zugaenge != null) {
-            withContext(Dispatchers.IO) {
-                de.hubiplan.app.data.OfflineStore(context, LocalAccountData.key(account.server, account.deviceId))
-                    .saveVerwaltung(overview, zugaenge)
-            }
-        }
-    }
-
-    /** Start ohne Netz: die zuletzt gelesene Übersicht zeigen; entsperrt wird wie sonst am Gerät. */
-    private suspend fun showSavedAdmin(account: Account, target: AccountStore, overview: AdminOverview, stillCurrent: suspend () -> Boolean) {
-        val sealed = target.sealedAdminToken()
-        val signed = target.adminSigned()
-        if (!stillCurrent()) return
-        _admin.value = AdminState(
-            overview = overview,
-            sealed = overview.unlocked && sealed != null,
-            keyAlias = account.keyAlias?.takeIf { signed }?.let(DeviceKeys::adminAlias),
-            owner = accountKey(account),
-        )
-    }
-
-    private suspend fun loadAdmin(target: AdminTarget, token: String? = null) =
-        loadAdmin(target.account, target.store, token) { target.current() }
-
-    /**
-     * Solange die Verwaltung zu ist (Hinweis, Freischalten, Entsperren), fragt sonst nichts den
-     * Server: Ein Rollenentzug oder die inzwischen eingerichtete Zwei-Faktor-Anmeldung fiele erst
-     * beim nächsten Start auf. Beim Öffnen des Reiters und bei der Rückkehr in die App darum die
-     * Übersicht neu lesen, höchstens einmal je Minute.
-     */
-    fun recheckAdmin() {
-        val target = adminTarget() ?: return
-        val state = _admin.value
-        val now = SystemClock.elapsedRealtime()
-        if (state.token != null || state.busy || now - adminCheckedAt < ADMIN_RECHECK_MS) return
-        adminCheckedAt = now
-        viewModelScope.launch {
-            val account = target.account
-            val fresh = try {
-                Api(account.server, account.token).adminOverview()
-            } catch (e: ApiException) {
-                // Gerät abgemeldet oder ohne Recht: die ganze Aktualisierung räumt auf. Ohne Netz
-                // oder bei einem Serverfehler bleibt alles, wie es ist.
-                if ((e.status == 401 || e.status == 403) && target.current()) reload()
-                return@launch
-            }
-            if (!target.current()) return@launch
-            val shown = _admin.value
-            if (shown.token != null || shown.busy) return@launch
-            if (adminChanged(shown.overview, fresh)) loadAdmin(target)
-        }
-    }
-
-    /** Nach Fingerabdruck/PIN: Vorstandsschlüssel aus dem Tresor holen. */
-    fun openAdmin() {
-        val target = adminTarget() ?: return
-        viewModelScope.launch {
-            val sealed = target.store.sealedAdminToken() ?: return@launch
-            try {
-                val token = AdminVault.open(sealed)
-                if (!target.current() || _admin.value.owner != accountKey(target.account)) return@launch
-                adminUsedAt = SystemClock.elapsedRealtime()
-                _admin.value = _admin.value.copy(token = token, error = null)
-            } catch (e: AdminVault.LockedException) {
-                if (!target.current()) return@launch
-                _admin.value = _admin.value.copy(error = tr("Bitte mit Fingerabdruck oder Geräte-PIN entsperren."))
-            } catch (e: AdminVault.GoneException) {
-                target.store.setSealedAdminToken(null)
-                if (!target.current()) return@launch
-                _admin.value = _admin.value.copy(sealed = false, error = tr("Bitte die Verwaltung neu freischalten."))
-            }
-        }
-    }
-
-    /** Freischalten mit Passwort und Code (direkt nach Fingerabdruck/PIN aufrufen). */
-    fun unlockAdmin(password: String, code: String) =
-        unlockAdminWith { api, adminKey -> api.unlockAdmin(password, code.trim(), adminKey) }
-
-    /**
-     * Freischalten mit Passkey statt Passwort und Code (direkt nach Fingerabdruck/PIN aufrufen,
-     * [activity] für die Auswahl des Passkeys). Bricht die Person ab, passiert nichts.
-     */
-    fun unlockAdminWithPasskey(activity: Context) = unlockAdminWith { api, adminKey ->
-        val start = api.passkeyBegin()
-        val answer = try {
-            Passkeys.get(activity, start.options)
-        } catch (e: Passkeys.Cancelled) {
-            return@unlockAdminWith null
-        }
-        api.unlockAdminWithPasskey(start, answer, adminKey)
-    }
-
-    private fun unlockAdminWith(call: suspend (Api, String) -> AdminUnlock?) {
-        val target = adminTarget() ?: return
-        val account = target.account
-        _admin.value = _admin.value.copy(busy = true, error = null)
-        viewModelScope.launch {
-            try {
-                // Härtung H7: neues Vorstands-Schlüsselpaar, nur bei entsperrtem Telefon nutzbar
-                val alias = account.keyAlias?.let(DeviceKeys::adminAlias)
-                val adminKey = alias?.let {
-                    withContext(Dispatchers.Default) {
-                        runCatching {
-                            DeviceKeys.create(it, admin = true, strongBox = DeviceKeys.hasStrongBox(context.packageManager))
-                        }.getOrNull()
-                    }
-                } ?: ""
-                val result = call(Api(account.server, account.token), adminKey)
-                if (result == null) {
-                    if (target.current()) _admin.value = _admin.value.copy(busy = false)
-                    return@launch
-                }
-                if (!target.current()) {
-                    // Inzwischen anderes Konto: den neuen Schlüssel nicht aufbewahren, sondern
-                    // bei seiner eigenen Instanz gleich wieder sperren (WA-S02)
-                    runCatching { Api(account.server, account.token).lockAdmin() }
-                    return@launch
-                }
-                try {
-                    target.store.setSealedAdminToken(AdminVault.seal(result.token), signed = result.signed && adminKey.isNotEmpty())
-                } catch (e: Exception) {
-                    // Ohne Tresor (keine Bildschirmsperre) nicht speichern und gleich wieder sperren
-                    runCatching { Api(account.server, account.token).lockAdmin() }
-                    if (target.current()) {
-                        _admin.value = _admin.value.copy(
-                            busy = false,
-                            error = tr("Für die Verwaltung braucht das Gerät eine Bildschirmsperre (PIN, Muster oder Fingerabdruck)."),
-                        )
-                    }
-                    return@launch
-                }
-                adminUsedAt = SystemClock.elapsedRealtime()
-                loadAdmin(target, token = result.token)
-            } catch (e: ApiException) {
-                if (target.current()) _admin.value = _admin.value.copy(busy = false, error = e.userText())
-            }
-        }
-    }
-
-    /** Mehr als 5 Minuten ohne Verwaltung (monotone Uhr, unabhängig von der Uhrzeit des Telefons). */
-    private fun adminIdle(): Boolean =
-        SystemClock.elapsedRealtime() - adminUsedAt > AdminVault.UNLOCK_SECONDS * 1000L
-
-    /** Nach mehr als 5 Minuten ohne Verwaltung: Schlüssel aus dem Speicher nehmen (neu entsperren). */
-    fun checkAdminIdle() {
-        if (_admin.value.token != null && adminIdle()) {
-            _admin.value = _admin.value.copy(token = null)
-        }
-    }
-
-    /** Api mit dem Vorstandsschlüssel (null: gesperrt oder zu lange nicht benutzt). */
-    fun adminApi(): Api? {
-        val main = screen.value as? Screen.Main ?: return null
-        checkAdminIdle()
-        val state = _admin.value
-        val token = state.token ?: return null
-        // Vorstandsschlüssel nur mit Server und Gerät des Kontos, dem er gehört (WA-S02)
-        if (state.owner != accountKey(main.account)) return null
-        return Api(main.account.server, token, main.account.token, state.keyAlias)
-    }
-
-    /**
-     * Echte Bedienung (Tippen, Tasten) verlängert die 5 Minuten; automatisches Nachladen nicht
-     * (Fachfrage 18, 31.10.b).
-     */
-    fun userInteracted() {
-        if (_admin.value.token != null && !adminIdle()) adminUsedAt = SystemClock.elapsedRealtime()
-    }
-
-    /** Verwaltung sofort sperren (Bildschirm aus, Telefon gesperrt). */
-    fun lockAdminNow() {
-        if (_admin.value.token != null) _admin.value = _admin.value.copy(token = null)
+        verwaltung.reset()
     }
 
     private var backgroundSince = 0L
@@ -584,7 +276,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
      */
     fun wentToBackground() {
         backgroundSince = SystemClock.elapsedRealtime()
-        if (!AdminAway.consume(backgroundSince)) lockAdminNow()
+        if (!AdminAway.consume(backgroundSince)) verwaltung.lockNow()
     }
 
     /**
@@ -594,8 +286,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun cameToForeground() {
         val since = backgroundSince
         backgroundSince = 0L
-        if (since > 0 && SystemClock.elapsedRealtime() - since > BACKGROUND_LOCK_MS) lockAdminNow()
-        checkAdminIdle()
+        if (since > 0 && SystemClock.elapsedRealtime() - since > BACKGROUND_LOCK_MS) verwaltung.lockNow()
+        verwaltung.checkIdle()
         val now = SystemClock.elapsedRealtime()
         if (standAlt(now, standVon, since)) {
             standVon = now
@@ -603,66 +295,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    /**
-     * Vor jeder Anfrage der Verwaltung: die Pause prüfen (verlängert wird nur durch Bedienung).
-     * Nach mehr als 5 Minuten (auch bei offener Ansicht im Vordergrund) wird der Schlüssel
-     * verworfen und die Anfrage nicht gesendet (Gesamtaudit 30.10., AND-S01).
-     */
-    fun useAdmin() {
-        if (_admin.value.token == null || adminIdle()) {
-            _admin.value = _admin.value.copy(token = null)
-            throw ApiException(ADMIN_IDLE, tr("Die Verwaltung wurde nach 5 Minuten Pause gesperrt. Bitte neu entsperren."))
-        }
-    }
-
-    /** Server meldet 401 für die Verwaltung: abgelaufen oder im Browser gesperrt. */
-    fun adminRejected() {
-        val target = adminTarget() ?: return
-        viewModelScope.launch {
-            if (!target.current()) return@launch
-            target.store.setSealedAdminToken(null)
-            loadAdmin(target)
-        }
-    }
-
-    /** Verwaltung auf diesem Gerät sperren (Gerät bleibt angemeldet). */
-    fun lockAdmin() {
-        val target = adminTarget() ?: return
-        viewModelScope.launch {
-            runCatching { Api(target.account.server, target.account.token).lockAdmin() }
-            // Gesperrt ist der Schlüssel dieses Kontos, auch wenn inzwischen gewechselt wurde
-            target.store.setSealedAdminToken(null)
-            if (target.current()) loadAdmin(target)
-        }
-    }
 
     /** Darf dieses Konto Kurzmitteilungen senden (Vorstand, Zugführung)? */
-    // Wählbare Sprachen (vom zuerst verbundenen Konto, Fachfrage F6); leer: keine Auswahl
-    private val _languages = MutableStateFlow<List<de.hubiplan.app.data.LanguageOption>>(emptyList())
-    val languages: StateFlow<List<de.hubiplan.app.data.LanguageOption>> = _languages
-
-    /** Sprache des zuerst verbundenen Kontos lesen und übernehmen. */
-    private suspend fun syncLanguage() {
-        val first = accounts.allStores().firstNotNullOfOrNull { it.account.first() } ?: return
-        val state = runCatching { Api(first.server, first.token).language() }.getOrNull() ?: return
-        _languages.value = state.languages
-        de.hubiplan.app.Texte.kontoSprache(context, state.language)
-        // Namen der Benachrichtigungskanäle in der neuen Sprache
-        de.hubiplan.app.sync.Notifications.createChannels(context)
-    }
-
-    /** Sprache im Konto ändern (gilt auch im Browser) und sofort anzeigen. */
-    fun setLanguage(code: String) {
-        viewModelScope.launch {
-            val first = accounts.allStores().firstNotNullOfOrNull { it.account.first() } ?: return@launch
-            val state = runCatching { Api(first.server, first.token).setLanguage(code) }.getOrNull()
-            de.hubiplan.app.Texte.kontoSprache(context, state?.language ?: code)
-            // Namen der Benachrichtigungskanäle in der neuen Sprache
-            de.hubiplan.app.sync.Notifications.createChannels(context)
-            state?.let { _languages.value = it.languages }
-        }
-    }
-
     private val _canSend = MutableStateFlow(false)
     val canSend: StateFlow<Boolean> = _canSend
 
@@ -759,41 +393,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         _sharedEventError.value = null
     }
 
-    /** Push über eine UnifiedPush-App oder Google einschalten oder (null) abschalten. */
-    fun setPushDistributor(pkg: String?) {
-        viewModelScope.launch {
-            if (pkg == null) PushSetup.turnOff(context, store) else PushSetup.enable(context, store, pkg)
-            // Ohne Push öfter abgleichen (UnifiedPush meldet seinen Endpunkt später; der Abgleich prüft erneut)
-            SyncWorker.schedule(context)
-        }
-    }
-
     /** Nach Änderungen (Rückmeldung, Einstellung) Kalender und Hinweise aktualisieren. */
     fun syncSoon() = SyncWorker.now(context)
-
-    fun setCalendarOn(on: Boolean) {
-        viewModelScope.launch {
-            store.setCalendarOn(on)
-            if (!on) store.currentAccount()?.let { DeviceCalendar(context).removeCalendarsExcept(emptySet(), it.server) }
-            syncSoon()
-        }
-    }
-
-    fun setReminderMinutes(minutes: Int?) {
-        viewModelScope.launch {
-            store.setReminderMinutes(minutes)
-            syncSoon()
-        }
-    }
-
-    fun setRsvpHints(on: Boolean) {
-        viewModelScope.launch { store.setRsvpHints(on) }
-    }
-
-    /** Fünfter Reiter der Leiste: Name des Reiters, leer für die Vorgabe je Rolle. */
-    fun setFifthTab(name: String) {
-        viewModelScope.launch { store.setFifthTab(name) }
-    }
 
     /** Hinweise der Verwaltung auf diesem Gerät; der Schalter gilt am Server je Gerät. */
     fun setAdminPush(enabled: Boolean) {
@@ -808,14 +409,6 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    fun setAppearance(wahl: String) {
-        viewModelScope.launch { store.setAppearance(wahl) }
-    }
-
-    fun setIntroSeen(stand: Int) {
-        viewModelScope.launch { store.setIntroSeen(stand) }
-    }
-
     // Verbinden-Link, der vor dem Laden des Kontos ankam (App über den Link gestartet)
     private var started = false
     private var startLink: String? = null
@@ -828,18 +421,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             val keys = accounts.list().map { (_, a) -> LocalAccountData.key(a.server, a.deviceId) }
             withContext(Dispatchers.IO) { runCatching { LocalAccountData.migrate(context, keys) } }
             // Fachfrage FQ24: nach 120 Tagen und Unlesbares endgültig löschen, dann fragen
-            val sweep = withContext(Dispatchers.IO) { runCatching { LocalAccountData.sweep(context) }.getOrNull() }
-            if (sweep != null && (sweep.expired > 0 || sweep.unreadable > 0)) _swept.value = sweep
-            _staleQuarantine.value = withContext(Dispatchers.IO) {
-                runCatching { LocalAccountData.staleCount(context) }.getOrDefault(0)
-            }
-            val mine = runCatching { signedInAccounts() }.getOrDefault(emptyList())
-            _staleExportable.value = withContext(Dispatchers.IO) {
-                runCatching { LocalAccountData.exportableStaleCount(context, mine) }.getOrDefault(0)
-            }
-            _staleDeadline.value = withContext(Dispatchers.IO) {
-                runCatching { LocalAccountData.finalDeletion(context) }.getOrNull()
-            }
+            belege.checkAtStart()
             _theme.value = store.cachedTheme.first()
             loadAccounts()
             val account = store.account.first()
@@ -990,12 +572,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             if (!current()) return
             SyncWorker.schedule(context)
             SyncWorker.now(context)
-            syncLanguage()
+            einstellungen.syncLanguage()
             for (s in accounts.allStores()) runCatching { PushSetup.refresh(context, s) }
             val canSend = runCatching { Api(account.server, account.token).senders().senders.isNotEmpty() }.getOrDefault(false)
             if (!current()) return
             _canSend.value = canSend
-            loadAdmin(account, target) { current() }
+            verwaltung.load(account, target) { current() }
             // Härtung H7: Schlüsselpaar nachmelden, Geräteschlüssel erneuern, wenn fällig
             runCatching { KeyMaintenance(context, accounts).maintain(target, me.device, account) }
         } catch (e: ApiException) {
@@ -1010,8 +592,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 }?.takeIf { it.zugaenge == 0 && it.overview.allUnits.isNotEmpty() }
                 if (!current()) return
                 _screen.value = Screen.Main(account, null, null, offline = true, problem = e.problem(), ohneZugang = gemerkt != null)
-                if (gemerkt != null && _admin.value.let { it.owner != accountKey(account) || it.overview == null }) {
-                    showSavedAdmin(account, target, gemerkt.overview) { current() }
+                if (gemerkt != null && verwaltung.state.value.let { it.owner != accountKey(account) || it.overview == null }) {
+                    verwaltung.showSaved(account, target, gemerkt.overview) { current() }
                 }
             }
         }
@@ -1305,7 +887,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                                 LocalAccountData.adopt(context, LocalAccountData.key(now.server, now.deviceId), now.server, now.email)
                             }.getOrDefault(0)
                         }
-                        if (back > 0) _restored.value = back
+                        belege.restored(back)
                     }
                     accounts.setActive(slot)
                     if (viaLink) _pairedAs.value = PairedNotice(paired.user.display, paired.user.email, server)
@@ -1348,17 +930,17 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
      */
     suspend fun sendPendingBeforeLogout(): String? {
         val current = store.currentAccount() ?: return null
-        val api = adminApi()
+        val api = verwaltung.api()
             ?: return tr("Die Verwaltung ist gesperrt. Bitte unter „Verwaltung“ entsperren und dann noch einmal abmelden.")
         val key = LocalAccountData.key(current.server, current.deviceId)
-        val units = _admin.value.overview?.allUnits.orEmpty()
+        val units = verwaltung.state.value.overview?.allUnits.orEmpty()
         return withContext(Dispatchers.IO) {
             val drafts = DraftStore(context, key)
             val receipts = ReceiptStore(context, key)
             val ids = (drafts.list().map { it.unitId } + receipts.list().map { it.unitId }).distinct()
             for (id in ids) {
                 val unit = units.firstOrNull { it.id == id } ?: continue
-                val client = AdminClient(api, id, ::useAdmin, unit.scope, key)
+                val client = AdminClient(api, id, verwaltung::use, unit.scope, key)
                 try {
                     sendDrafts(client, drafts)
                     sendReceipts(client, receipts)
@@ -1427,30 +1009,3 @@ const val STAND_ALT_MS = 60_000L
  */
 internal fun standAlt(now: Long, standVon: Long, imHintergrundSeit: Long): Boolean =
     imHintergrundSeit > 0 && now - standVon > STAND_ALT_MS
-
-/**
- * Die Verwaltung öffnet gleich selbst eine andere Ansicht (Kamera für den Beleg, QR-Scanner,
- * Bildauswahl, PDF-Betrachter). Nur dann bleibt sie im Hintergrund bis zu [BACKGROUND_LOCK_MS]
- * offen; bei jedem anderen Wechsel aus der App wird der Vorstandsschlüssel sofort verworfen.
- */
-object AdminAway {
-    /** So lange nach [allow] darf der Wechsel in den Hintergrund kommen. */
-    internal const val WINDOW_MS = 10_000L
-
-    @Volatile
-    private var allowedAt = 0L
-
-    fun allow(now: Long = SystemClock.elapsedRealtime()) {
-        allowedAt = now
-    }
-
-    /** Gilt die Erlaubnis für diesen Wechsel? Sie wird dabei verbraucht. */
-    internal fun consume(now: Long): Boolean {
-        val at = allowedAt
-        allowedAt = 0L
-        return at > 0L && now - at in 0..WINDOW_MS
-    }
-}
-
-/** Status der Ausnahme, wenn die Verwaltung wegen Pause gesperrt wurde (kein Serverfehler). */
-const val ADMIN_IDLE = 423

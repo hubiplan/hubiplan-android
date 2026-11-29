@@ -263,7 +263,7 @@ private fun MainScreenContent(main: Screen.Main, vm: AppViewModel, leave: FormLe
     val notesVisible = notesAccess != null
     val configuration = androidx.compose.ui.platform.LocalConfiguration.current
     val wide = wideNavigation(configuration.screenWidthDp, configuration.screenHeightDp)
-    val settings by vm.settings.collectAsStateWithLifecycle()
+    val settings by vm.einstellungen.settings.collectAsStateWithLifecycle()
     // Konto ohne Mitgliederbereich und ohne Verwaltung (z. B. Rolle entzogen): keine Reiter, die
     // ins Leere führen
     // Nach einem Rollenentzug liefert die Übersicht der Verwaltung nichts mehr: Es zählt, dass sie

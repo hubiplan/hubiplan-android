@@ -115,7 +115,7 @@ internal fun AdminPane(
     DisposableEffect(lifecycle) {
         val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
             if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
-                vm.checkAdminIdle()
+                vm.verwaltung.checkIdle()
                 resumed++
             }
         }
@@ -123,11 +123,11 @@ internal fun AdminPane(
         onDispose { lifecycle.removeObserver(observer) }
     }
     // Geschlossene Verwaltung: beim Öffnen des Reiters und nach der Rückkehr in die App neu lesen
-    LaunchedEffect(resumed, reiter?.key) { vm.recheckAdmin() }
+    LaunchedEffect(resumed, reiter?.key) { vm.verwaltung.recheck() }
     // Auch bei offener Ansicht im Vordergrund nach 5 Minuten Pause sperren (AND-S01)
     LaunchedEffect(Unit) {
         while (true) {
-            vm.checkAdminIdle()
+            vm.verwaltung.checkIdle()
             kotlinx.coroutines.delay(15_000)
         }
     }
@@ -157,10 +157,10 @@ internal fun AdminPane(
                 Text(tr("Zum Öffnen mit Fingerabdruck, Gesicht oder Geräte-PIN entsperren."))
                 state.error?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.announce(urgent = true)) }
                 Button(onClick = {
-                    DeviceUnlock.ask(context, tr("Verwaltung öffnen"), onSuccess = vm::openAdmin, onError = {})
+                    DeviceUnlock.ask(context, tr("Verwaltung öffnen"), onSuccess = vm.verwaltung::open, onError = {})
                 }) { Text(tr("Entsperren")) }
                 LaunchedEffect(Unit) {
-                    DeviceUnlock.ask(context, tr("Verwaltung öffnen"), onSuccess = vm::openAdmin, onError = {})
+                    DeviceUnlock.ask(context, tr("Verwaltung öffnen"), onSuccess = vm.verwaltung::open, onError = {})
                 }
             }
             else -> retained.SaveableStateProvider(retainedKey) { AdminHome(overview.allUnits, overview.until, main, vm, reiter, onUnit) }
@@ -216,7 +216,7 @@ private fun UnlockForm(state: AdminState, vm: AppViewModel, withCode: Boolean, w
                     DeviceUnlock.ask(
                         context,
                         tr("Verwaltung freischalten"),
-                        onSuccess = { vm.unlockAdmin(password, code) },
+                        onSuccess = { vm.verwaltung.unlock(password, code) },
                         onError = { error = it },
                     )
                 },
@@ -232,7 +232,7 @@ private fun UnlockForm(state: AdminState, vm: AppViewModel, withCode: Boolean, w
                     DeviceUnlock.ask(
                         context,
                         tr("Verwaltung freischalten"),
-                        onSuccess = { vm.unlockAdminWithPasskey(context) },
+                        onSuccess = { vm.verwaltung.unlockWithPasskey(context) },
                         onError = { error = it },
                     )
                 },
@@ -440,8 +440,8 @@ private fun AdminHome(
         mutableStateOf(LastUnitStore.startUnit(units, LastUnitStore.get(context, accountKey)).key)
     }
     val unit = units.firstOrNull { it.key == unitKey } ?: units.first()
-    val client = remember(unit.key, main.account.server, main.account.deviceId) { vm.adminApi()?.let { AdminClient(it, unit.id, vm::useAdmin, unit.scope, "${main.account.server}-${main.account.deviceId}") } } ?: return
-    val errors = remember { AdminErrors(onLocked = vm::adminRejected) }
+    val client = remember(unit.key, main.account.server, main.account.deviceId) { vm.verwaltung.api()?.let { AdminClient(it, unit.id, vm.verwaltung::use, unit.scope, "${main.account.server}-${main.account.deviceId}") } } ?: return
+    val errors = remember { AdminErrors(onLocked = vm.verwaltung::rejected) }
     val sections = sectionsFor(unit)
     val hasMembers = !unit.isDepartment && showsMembers(unit)
     LaunchedEffect(unit.key) { onUnit?.invoke(unit) }
@@ -597,8 +597,8 @@ private fun AdminHome(
         val today = java.time.LocalDate.now()
         val candidates = (listOf(unit) + units.filter { it.key != unit.key }).filter { showsEvents(it) }
         for (candidate in candidates) {
-            val api = vm.adminApi() ?: break
-            val probe = AdminClient(api, candidate.id, vm::useAdmin, candidate.scope, accountKey)
+            val api = vm.verwaltung.api() ?: break
+            val probe = AdminClient(api, candidate.id, vm.verwaltung::use, candidate.scope, accountKey)
             val list = runCatching { probe.events(today.toString(), today.toString()) }.getOrNull() ?: continue
             if (!list.canManage) continue
             val open = {
@@ -713,7 +713,7 @@ private fun AdminHome(
                         },
                         onOpen = { section = it },
                     )
-                    section == Section.TODOS && showsTodos(unit) -> TodoListScreen(client, errors, reload, onNew = { creatingTodo = true }, onLock = vm::lockAdmin, onOpen = { todoId = it })
+                    section == Section.TODOS && showsTodos(unit) -> TodoListScreen(client, errors, reload, onNew = { creatingTodo = true }, onLock = vm.verwaltung::lock, onOpen = { todoId = it })
                     openInvoice != null -> InvoiceScreen(client, openInvoice, BILLING_EDIT in unit.permissions, errors, onBack = {
                         invoiceId = null
                         reload++
@@ -790,7 +790,7 @@ private fun AdminHome(
                         onReceipt = { newReceipt = true },
                         onOpen = { bookingId = it },
                         onChanged = onChanged,
-                        merker = vm.kassenMerker,
+                        merker = vm.verwaltung.kassenMerker,
                     )
                     section == Section.BILLING && section in sections -> BillingSection(client, errors, reload) { invoiceId = it }
                     section == Section.COMPETITIONS && section in sections -> CompetitionsSection(
@@ -882,7 +882,7 @@ private fun TaskList(
     LaunchedEffect(client, reload, reloadKey) {
         tasks = null
         error = null
-        val api = vm.adminApi() ?: return@LaunchedEffect
+        val api = vm.verwaltung.api() ?: return@LaunchedEffect
         // Untereinheiten nutzen den eigenen Bereich „Aufgaben verteilen“, keine gemischte Übersicht.
         if (client.scope == "d") {
             tasks = emptyList()
@@ -954,7 +954,7 @@ private fun AdminStart(
     var neuOffen by remember { mutableStateOf(false) }
     LaunchedEffect(client, reload, reloadKey) {
         if (Section.TASKS !in sections) return@LaunchedEffect
-        val api = vm.adminApi() ?: return@LaunchedEffect
+        val api = vm.verwaltung.api() ?: return@LaunchedEffect
         // Die Anzahl ist nur ein Hinweis; ein Fehler zeigt sich beim Öffnen der Liste.
         openCount = try { api.adminTasks(client.unitId).items.size } catch (_: ApiException) { null }
     }
@@ -1020,9 +1020,9 @@ private fun AdminStart(
                 TilesOverview(
                     server = server,
                     reloadKey = Pair(client, reload + reloadKey),
-                    load = { vm.adminApi()?.let { api -> try { api.adminTiles(client.unitId) } catch (_: ApiException) { null } } },
+                    load = { vm.verwaltung.api()?.let { api -> try { api.adminTiles(client.unitId) } catch (_: ApiException) { null } } },
                     save = { key, state ->
-                        vm.adminApi()?.let { api -> try { api.setAdminTile(client.unitId, key, state) } catch (_: ApiException) { null } }
+                        vm.verwaltung.api()?.let { api -> try { api.setAdminTile(client.unitId, key, state) } catch (_: ApiException) { null } }
                     },
                 )
             }
@@ -1102,7 +1102,7 @@ private fun Footer(until: String?, vm: AppViewModel, onReload: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(Abstand.eng)) {
         TextButton(onClick = onReload) { Text(tr("Aktualisieren")) }
         until?.let { Text(tr("Freigeschaltet bis {x1}", "x1" to formatDate(it)), style = MaterialTheme.typography.bodySmall) }
-        TextButton(onClick = vm::lockAdmin) { Text(tr("Verwaltung auf diesem Gerät sperren")) }
+        TextButton(onClick = vm.verwaltung::lock) { Text(tr("Verwaltung auf diesem Gerät sperren")) }
     }
 }
 

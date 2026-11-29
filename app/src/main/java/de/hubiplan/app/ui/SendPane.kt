@@ -76,7 +76,7 @@ fun SendPane(vm: AppViewModel, onDone: (String) -> Unit, onCancel: () -> Unit) {
     fun call(confirm: Boolean) {
         val s = sender ?: return
         // Senden nur mit entsperrter Verwaltung (Vorstandsschlüssel), nie mit dem Geräteschlüssel allein
-        val api = vm.adminApi()
+        val api = vm.verwaltung.api()
         if (api == null) {
             preview = null
             error = verwaltungGesperrt()
@@ -110,7 +110,7 @@ fun SendPane(vm: AppViewModel, onDone: (String) -> Unit, onCancel: () -> Unit) {
                 // 401 kommt hier von der Verwaltung: gesperrt oder abgelaufen, das Gerät bleibt angemeldet
                 if (e.status == 401) {
                     preview = null
-                    vm.adminRejected()
+                    vm.verwaltung.rejected()
                     error = verwaltungGesperrt()
                 } else {
                     error = fields.receive(e)
