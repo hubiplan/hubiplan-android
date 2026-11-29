@@ -57,26 +57,26 @@ fun reminderLabel(minutes: Int?): String =
 @Composable
 fun SettingsSection(vm: AppViewModel) {
     val context = LocalContext.current
-    val settings by vm.settings.collectAsStateWithLifecycle()
+    val settings by vm.einstellungen.settings.collectAsStateWithLifecycle()
     var denied by remember { mutableStateOf(false) }
 
     val calendarPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
         val ok = result.values.all { it }
         denied = !ok
-        if (ok) vm.setCalendarOn(true)
+        if (ok) vm.einstellungen.setCalendarOn(true)
     }
     val notificationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
-        vm.setRsvpHints(ok)
+        vm.einstellungen.setRsvpHints(ok)
     }
 
-    val languages by vm.languages.collectAsStateWithLifecycle()
+    val languages by vm.einstellungen.languages.collectAsStateWithLifecycle()
 
     Column(verticalArrangement = Arrangement.spacedBy(Abstand.klein)) {
         if (languages.size > 1) {
             Text(tr("Sprache"), style = MaterialTheme.typography.titleMedium, modifier = Modifier.asHeading())
             Text(tr("Gilt für die App und dein Konto im Browser."), style = MaterialTheme.typography.bodySmall)
             for (option in languages) {
-                LabeledRadio(option.name, Texte.sprache == option.code, { vm.setLanguage(option.code) })
+                LabeledRadio(option.name, Texte.sprache == option.code, { vm.einstellungen.setLanguage(option.code) })
             }
             if (Texte.systemSprache(context) != null) {
                 Text(
@@ -91,9 +91,9 @@ fun SettingsSection(vm: AppViewModel) {
             checked = settings.calendarOn,
         ) { on ->
             if (!on) {
-                vm.setCalendarOn(false)
+                vm.einstellungen.setCalendarOn(false)
             } else if (DeviceCalendar(context).hasPermission()) {
-                vm.setCalendarOn(true)
+                vm.einstellungen.setCalendarOn(true)
             } else {
                 calendarPermission.launch(arrayOf(Manifest.permission.READ_CALENDAR, Manifest.permission.WRITE_CALENDAR))
             }
@@ -110,7 +110,7 @@ fun SettingsSection(vm: AppViewModel) {
             )
         }
         if (settings.calendarOn) {
-            ReminderPicker(settings.reminderMinutes, vm::setReminderMinutes)
+            ReminderPicker(settings.reminderMinutes, vm.einstellungen::setReminderMinutes)
         }
 
         PushSection(vm)
@@ -127,7 +127,7 @@ fun SettingsSection(vm: AppViewModel) {
             if (on && !Notifications.allowed(context) && Build.VERSION.SDK_INT >= 33) {
                 notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
             } else {
-                vm.setRsvpHints(on)
+                vm.einstellungen.setRsvpHints(on)
             }
         }
         Text(
@@ -197,7 +197,7 @@ private fun ReminderPicker(current: Int?, onPick: (Int?) -> Unit) {
 @Composable
 private fun PushSection(vm: AppViewModel) {
     val context = LocalContext.current
-    val settings by vm.settings.collectAsStateWithLifecycle()
+    val settings by vm.einstellungen.settings.collectAsStateWithLifecycle()
     val push = settings.push
     // Bei jedem Anzeigen neu suchen (Verteiler-App inzwischen installiert?)
     val distributors = remember(push.distributor) {
@@ -261,20 +261,20 @@ private fun PushSection(vm: AppViewModel) {
                     if (!Notifications.allowed(context) && Build.VERSION.SDK_INT >= 33) {
                         notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
                     }
-                    if (distributors.size == 1) vm.setPushDistributor(distributors.first().packageName) else choose = true
+                    if (distributors.size == 1) vm.einstellungen.setPushDistributor(distributors.first().packageName) else choose = true
                 }) { Text(if (push.distributor == null) tr("Push einschalten") else tr("Neu einrichten")) }
                 DropdownMenu(expanded = choose, onDismissRequest = { choose = false }) {
                     distributors.forEach { d ->
                         DropdownMenuItem(text = { Text(d.label) }, onClick = {
                             choose = false
-                            vm.setPushDistributor(d.packageName)
+                            vm.einstellungen.setPushDistributor(d.packageName)
                         })
                     }
                 }
             }
         }
         if (push.distributor != null) {
-            TextButton(onClick = { vm.setPushDistributor(null) }) { Text(tr("Push ausschalten")) }
+            TextButton(onClick = { vm.einstellungen.setPushDistributor(null) }) { Text(tr("Push ausschalten")) }
         }
     }
     if (push.active && push.distributor != GooglePush.ID) {
@@ -331,7 +331,7 @@ private fun FuenfterReiterWahl(vm: AppViewModel, wahl: String) {
     Text(tr("Fünfter Reiter"), style = MaterialTheme.typography.titleMedium, modifier = Modifier.asHeading().padding(top = Abstand.klein))
     Text(tr("Welcher Bereich unten in der Leiste steht. Die anderen erreichst du über „Start“."), style = MaterialTheme.typography.bodySmall)
     moeglich.forEach { reiter ->
-        LabeledRadio(reiter.label, reiter == gewaehlt, { vm.setFifthTab(reiter.name) })
+        LabeledRadio(reiter.label, reiter == gewaehlt, { vm.einstellungen.setFifthTab(reiter.name) })
     }
 }
 
@@ -348,6 +348,6 @@ private fun DarstellungWahl(vm: AppViewModel, wahl: String) {
     val gewaehlt = if (wahl in DARSTELLUNGEN) wahl else ""
     Text(tr("Darstellung"), style = MaterialTheme.typography.titleMedium, modifier = Modifier.asHeading().padding(top = Abstand.klein))
     DARSTELLUNGEN.forEach { d ->
-        LabeledRadio(darstellungName(d), d == gewaehlt, { vm.setAppearance(d) })
+        LabeledRadio(darstellungName(d), d == gewaehlt, { vm.einstellungen.setAppearance(d) })
     }
 }

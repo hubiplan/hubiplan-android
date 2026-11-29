@@ -35,11 +35,11 @@ import kotlinx.coroutines.launch
  */
 @Composable
 fun QuarantineDialogs(vm: AppViewModel) {
-    val restored by vm.restored.collectAsStateWithLifecycle()
-    val stale by vm.staleQuarantine.collectAsStateWithLifecycle()
-    val deadline by vm.staleDeadline.collectAsStateWithLifecycle()
-    val exportable by vm.staleExportable.collectAsStateWithLifecycle()
-    val swept by vm.swept.collectAsStateWithLifecycle()
+    val restored by vm.belege.restored.collectAsStateWithLifecycle()
+    val stale by vm.belege.stale.collectAsStateWithLifecycle()
+    val deadline by vm.belege.deadline.collectAsStateWithLifecycle()
+    val exportable by vm.belege.exportable.collectAsStateWithLifecycle()
+    val swept by vm.belege.swept.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var exportError by remember { mutableStateOf<String?>(null) }
@@ -64,7 +64,7 @@ fun QuarantineDialogs(vm: AppViewModel) {
         )
     } else if (restored > 0) {
         AlertDialog(
-            onDismissRequest = vm::dismissRestored,
+            onDismissRequest = vm.belege::dismissRestored,
             title = { Text(tr("Belege zurückgeholt")) },
             text = {
                 Text(
@@ -72,11 +72,11 @@ fun QuarantineDialogs(vm: AppViewModel) {
                         tr(" aus einer früheren Anmeldung sind wieder da. Sie stehen unter „Verwaltung“ und werden wie gewohnt gesendet."),
                 )
             },
-            confirmButton = { TextButton(onClick = vm::dismissRestored) { Text("OK") } },
+            confirmButton = { TextButton(onClick = vm.belege::dismissRestored) { Text("OK") } },
         )
     } else if (sweep != null) {
         AlertDialog(
-            onDismissRequest = vm::dismissSwept,
+            onDismissRequest = vm.belege::dismissSwept,
             title = { Text(tr("Alte Belege gelöscht")) },
             text = {
                 Text(
@@ -103,11 +103,11 @@ fun QuarantineDialogs(vm: AppViewModel) {
                     ).joinToString("\n\n") + tr(" Falls sie beim Verein fehlen, bitte neu erfassen."),
                 )
             },
-            confirmButton = { TextButton(onClick = vm::dismissSwept) { Text("OK") } },
+            confirmButton = { TextButton(onClick = vm.belege::dismissSwept) { Text("OK") } },
         )
     } else if (stale > 0) {
         AlertDialog(
-            onDismissRequest = vm::keepStaleQuarantine,
+            onDismissRequest = vm.belege::keep,
             title = { Text(tr("Alte, nicht gesendete Belege")) },
             text = {
                 Text(
@@ -140,7 +140,7 @@ fun QuarantineDialogs(vm: AppViewModel) {
                                     tr("Belege exportieren"),
                                     onSuccess = {
                                         scope.launch {
-                                            val result = vm.exportStaleQuarantine()
+                                            val result = vm.belege.export()
                                             exportError = if (result == null) tr("Nichts ließ sich öffnen. Bitte das Gerät entsperren und erneut versuchen.") else shareExport(context, result.first)
                                         }
                                     },
@@ -149,10 +149,10 @@ fun QuarantineDialogs(vm: AppViewModel) {
                             }
                         }) { Text(tr("Exportieren")) }
                     }
-                    TextButton(onClick = vm::discardStaleQuarantine) { Text(tr("Löschen")) }
+                    TextButton(onClick = vm.belege::discard) { Text(tr("Löschen")) }
                 }
             },
-            dismissButton = { TextButton(onClick = vm::keepStaleQuarantine) { Text(tr("Behalten")) } },
+            dismissButton = { TextButton(onClick = vm.belege::keep) { Text(tr("Behalten")) } },
         )
     }
 }

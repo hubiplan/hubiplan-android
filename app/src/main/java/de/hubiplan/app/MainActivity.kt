@@ -37,7 +37,7 @@ class MainActivity : FragmentActivity() {
     // Bildschirm aus (auch Sperren des Telefons): Verwaltung sofort sperren (Fachfrage 18)
     private val screenOff = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
-            vm.lockAdminNow()
+            vm.verwaltung.lockNow()
         }
     }
 
@@ -59,7 +59,7 @@ class MainActivity : FragmentActivity() {
             val theme by vm.theme.collectAsStateWithLifecycle()
             val screen by vm.screen.collectAsStateWithLifecycle()
             val connect by vm.connect.collectAsStateWithLifecycle()
-            val settings by vm.settings.collectAsStateWithLifecycle()
+            val settings by vm.einstellungen.settings.collectAsStateWithLifecycle()
             HubiplanTheme(theme, settings.appearance) {
                 Surface(Modifier.fillMaxSize()) {
                     Box(Modifier.fillMaxSize().safeDrawingPadding()) {
@@ -105,7 +105,7 @@ class MainActivity : FragmentActivity() {
 
     override fun onUserInteraction() {
         super.onUserInteraction()
-        vm.userInteracted()
+        vm.verwaltung.userInteracted()
     }
 
     override fun onNewIntent(intent: Intent) {

@@ -152,7 +152,7 @@ internal fun StartPane(
         }
     }
     val ungelesen = vm.unreadCirculars.collectAsStateWithLifecycle().value.size
-    val settings by vm.settings.collectAsStateWithLifecycle()
+    val settings by vm.einstellungen.settings.collectAsStateWithLifecycle()
     val inhalt = start.value
     val naechster = inhalt?.naechster
     Refreshable(refreshing = start.refreshing, onRefresh = start::refresh) {
@@ -162,7 +162,7 @@ internal fun StartPane(
         ) {
             // Einmal je Konto: was sich mit der neuen Oberfläche geändert hat
             if (zeigtEinfuehrung(settings.introSeen)) {
-                Einfuehrung(onClose = { vm.setIntroSeen(EINFUEHRUNG_STAND) })
+                Einfuehrung(onClose = { vm.einstellungen.setIntroSeen(EINFUEHRUNG_STAND) })
             }
             Abschnittstitel(tr("Nächster Termin"), aktion = tr("Alle Termine"), onAktion = { onTab(Tab.TERMINE) })
             when {
