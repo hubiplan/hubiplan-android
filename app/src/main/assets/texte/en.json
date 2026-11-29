@@ -247,6 +247,7 @@
  "Gebucht als Nr. {displayNumber}": "Booked as no. {displayNumber}",
  "Ohne Verbindung: als Entwurf gespeichert, wird später gesendet": "No connection: saved as a draft, will be sent later",
  "Ohne Netz: Die Buchung wird als Entwurf gespeichert und später gesendet.": "Offline: the booking will be saved as a draft and sent later.",
+ "Ohne Netz ist das Kassenbuch nicht zu sehen. Neue Buchungen kannst du trotzdem erfassen; sie werden gesendet, sobald wieder Netz da ist.": "Offline, the cash book cannot be shown. You can still enter new bookings; they are sent once the connection is back.",
  "Buchen": "Book",
  "1 Quittung abgeschlossen": "1 receipt completed",
  "{n} Quittungen abgeschlossen": "{n} receipts completed",
