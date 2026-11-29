@@ -1,41 +1,73 @@
 package de.hubiplan.app
 
+import de.hubiplan.app.data.AdminChangeRequest
+import de.hubiplan.app.data.AdminCompetition
+import de.hubiplan.app.data.AdminEvent
+import de.hubiplan.app.data.AdminEventList
+import de.hubiplan.app.data.AdminOverview
+import de.hubiplan.app.data.AdminResponses
+import de.hubiplan.app.data.AdminTasks
+import de.hubiplan.app.data.AwardItem
+import de.hubiplan.app.data.BillingInfo
+import de.hubiplan.app.data.BirthdayRow
+import de.hubiplan.app.data.BookingItem
+import de.hubiplan.app.data.BookingPage
 import de.hubiplan.app.data.BookingWeek
 import de.hubiplan.app.data.CardState
+import de.hubiplan.app.data.CashReceiptPage
 import de.hubiplan.app.data.CircularItem
+import de.hubiplan.app.data.DepartmentItem
 import de.hubiplan.app.data.EventDetail
 import de.hubiplan.app.data.EventList
 import de.hubiplan.app.data.ExpenseClaim
 import de.hubiplan.app.data.ExpenseOverview
 import de.hubiplan.app.data.FeeProofOverview
+import de.hubiplan.app.data.FieldEntry
+import de.hubiplan.app.data.FinanceAccount
+import de.hubiplan.app.data.FinanceCategory
 import de.hubiplan.app.data.HelperOverview
 import de.hubiplan.app.data.HomeTiles
 import de.hubiplan.app.data.Instance
+import de.hubiplan.app.data.InvoiceItem
+import de.hubiplan.app.data.InvoicePage
+import de.hubiplan.app.data.JubileeRow
 import de.hubiplan.app.data.LanguageState
+import de.hubiplan.app.data.MandateItem
 import de.hubiplan.app.data.MandateState
 import de.hubiplan.app.data.Me
+import de.hubiplan.app.data.MeetingLive
+import de.hubiplan.app.data.MemberDetail
+import de.hubiplan.app.data.MemberPage
+import de.hubiplan.app.data.MemberQualification
 import de.hubiplan.app.data.MemberRegistration
 import de.hubiplan.app.data.MemberTodo
 import de.hubiplan.app.data.MemberTodoList
 import de.hubiplan.app.data.MemberTraining
-import de.hubiplan.app.data.MeetingLive
+import de.hubiplan.app.data.MemberTypeItem
 import de.hubiplan.app.data.MyDocuments
 import de.hubiplan.app.data.MyEntry
 import de.hubiplan.app.data.MyInvoices
 import de.hubiplan.app.data.MyMeetings
 import de.hubiplan.app.data.MyResults
+import de.hubiplan.app.data.ObligationList
 import de.hubiplan.app.data.OrderCampaign
 import de.hubiplan.app.data.OrderCampaignList
 import de.hubiplan.app.data.OwnAbsences
+import de.hubiplan.app.data.PartnerItem
 import de.hubiplan.app.data.PhotoState
 import de.hubiplan.app.data.PinboardList
 import de.hubiplan.app.data.Profile
+import de.hubiplan.app.data.QualificationRow
 import de.hubiplan.app.data.RankingDetail
 import de.hubiplan.app.data.Rankings
+import de.hubiplan.app.data.Rows
 import de.hubiplan.app.data.ScoreFolders
 import de.hubiplan.app.data.Senders
 import de.hubiplan.app.data.StartSeite
 import de.hubiplan.app.data.SurveyList
+import de.hubiplan.app.data.TitleItem
+import de.hubiplan.app.data.TodoItem
+import de.hubiplan.app.data.TodoList
 import de.hubiplan.app.data.TrainingDetail
 import de.hubiplan.app.data.json
 import kotlinx.serialization.ExperimentalSerializationApi
@@ -55,8 +87,8 @@ import org.junit.Test
 /**
  * Die Typen der App passen zu echten Antworten des Servers.
  *
- * HUBIplan zeichnet die Antworten auf, die die App im Mitgliederbereich liest, abgerufen mit
- * dem Geräteschlüssel für den Demoverein (dort `backend/config/app_antworten.json`, dazu die
+ * HUBIplan zeichnet die Antworten auf, die die App im Mitgliederbereich und in der Verwaltung
+ * liest, abgerufen mit dem Geräteschlüssel und dem Vorstandsschlüssel für den Demoverein (dort `backend/config/app_antworten.json`, dazu die
  * Form jeder Antwort in `app_schnittstelle.json`). Die Kopien liegen unter
  * `app/src/test/resources/schnittstelle/`; `scripts/schnittstelle.sh` zieht sie nach.
  * Nur erfundene Daten.
@@ -103,6 +135,42 @@ class AntwortenTest {
         "${P}todos/<id>/" to serializer<MemberTodo>(),
         "${P}training/" to serializer<MemberTraining>(),
         "${P}training/manage/<id>/" to serializer<TrainingDetail>(),
+        // Verwaltung (Vorstandsschlüssel): Typen, mit denen `AdminClient.kt` und `Api.kt` lesen.
+        // Listen, die `decodeList` aus `results` nimmt, stehen hier als `Rows`.
+        "$V" to serializer<AdminOverview>(),
+        "${V}send/" to serializer<Senders>(),
+        "${U}billing/invoices/" to serializer<InvoicePage>(),
+        "${U}billing/invoices/<id>/" to serializer<InvoiceItem>(),
+        "${U}billing/mandates/" to serializer<Rows<MandateItem>>(),
+        "${U}billing/partners/" to serializer<List<PartnerItem>>(),
+        "${U}billing/settings/" to serializer<BillingInfo>(),
+        "${U}birthdays/" to serializer<Rows<BirthdayRow>>(),
+        "${U}change-requests/" to serializer<List<AdminChangeRequest>>(),
+        "${U}competitions/" to serializer<List<AdminCompetition>>(),
+        "${U}competitions/<id>/" to serializer<AdminCompetition>(),
+        "${U}departments/" to serializer<List<DepartmentItem>>(),
+        "${U}events/" to serializer<AdminEventList>(),
+        "${U}events/<id>/" to serializer<AdminEvent>(),
+        "${U}events/<id>/responses/" to serializer<AdminResponses>(),
+        "${U}finance/accounts/" to serializer<List<FinanceAccount>>(),
+        "${U}finance/bookings/" to serializer<BookingPage>(),
+        "${U}finance/bookings/<id>/" to serializer<BookingItem>(),
+        "${U}finance/cash-receipts/" to serializer<CashReceiptPage>(),
+        "${U}finance/categories/" to serializer<List<FinanceCategory>>(),
+        "${U}home-tiles/" to serializer<HomeTiles>(),
+        "${U}honorary-titles/" to serializer<List<TitleItem>>(),
+        "${U}jubilees/" to serializer<Rows<JubileeRow>>(),
+        "${U}member-types/" to serializer<List<MemberTypeItem>>(),
+        "${U}members/" to serializer<MemberPage>(),
+        "${U}members/<id>/" to serializer<MemberDetail>(),
+        "${U}members/<id>/fields/" to serializer<List<FieldEntry>>(),
+        "${U}members/<id>/honorary-titles/" to serializer<List<AwardItem>>(),
+        "${U}members/<id>/qualifications/" to serializer<List<MemberQualification>>(),
+        "${U}obligations/" to serializer<ObligationList>(),
+        "${U}qualifications/" to serializer<List<QualificationRow>>(),
+        "${U}tasks/" to serializer<AdminTasks>(),
+        "${U}todos/" to serializer<TodoList>(),
+        "${U}todos/<id>/" to serializer<TodoItem>(),
     )
 
     private fun datei(name: String): JsonElement =
@@ -175,5 +243,7 @@ class AntwortenTest {
 
     private companion object {
         const val P = "/api/portal/<zugang>/"
+        const val V = "/api/app/v1/admin/"
+        const val U = "/api/app/v1/admin/u/<einheit>/"
     }
 }

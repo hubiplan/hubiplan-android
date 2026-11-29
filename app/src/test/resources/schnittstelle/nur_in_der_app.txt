@@ -12,3 +12,10 @@
 /api/portal/<zugang>/orders/.campaigns[].text  # nur in der Einzelansicht
 /api/portal/<zugang>/orders/<id>/.articles[].left  # nur bei Artikeln mit Höchstmenge; das Beispiel hat keine
 /api/portal/<zugang>/surveys/.surveys[].results.archived  # nur bei archivierten Umfragen (Einzelangaben gelöscht)
+/api/app/v1/admin/.units[].scope  # setzt die App selbst ("u" Einheit, "d" Untereinheit)
+/api/app/v1/admin/send/.senders[].club  # nur bei Untereinheiten als Absender
+/api/app/v1/admin/u/<einheit>/billing/invoices/.results[].lines  # nur in der Einzelansicht
+/api/app/v1/admin/u/<einheit>/billing/invoices/.results[].payments  # nur in der Einzelansicht
+/api/app/v1/admin/u/<einheit>/competitions/[].can_manage  # nur in der Einzelansicht
+/api/app/v1/admin/u/<einheit>/competitions/[].can_stand_access  # nur in der Einzelansicht
+/api/app/v1/admin/u/<einheit>/events/<id>/.rsvp.summary.open  # nur in der Liste der Rückmeldungen
