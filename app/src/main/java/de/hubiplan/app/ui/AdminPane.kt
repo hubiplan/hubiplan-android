@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.AccountBox
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.DateRange
@@ -27,7 +26,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -243,185 +241,6 @@ private fun UnlockForm(state: AdminState, vm: AppViewModel, withCode: Boolean, w
     }
 }
 
-/**
- * Untertitel von „Zu erledigen“: Datenänderungen, Fotos und Termine nennt er nur, wenn die
- * Einheit Mitglieder oder Termine verwaltet (nicht im reinen Kassenbuch).
- */
-internal fun tasksHint(sections: List<Section>): String =
-    if (Section.MEMBERS in sections || Section.EVENTS in sections) Section.TASKS.hint else tr("Was in der Verwaltung auf dich wartet")
-
-/**
- * Bereiche der Verwaltung. Sie stehen untereinander in einer Startliste statt als waagerecht
- * scrollende Filterchips (UX-Audit 05.11. A-03); „Zu erledigen“ hebt sich von „Aufgaben“ ab (Begriff wie auf der Web-Startseite).
- */
-// Übersetzt beim Anzeigen (AND-11)
-internal enum class Section(private val labelText: () -> String, private val hintText: () -> String) {
-    TASKS({ tr("Zu erledigen") }, { tr("Datenänderungen, Fotos und Termine, die auf dich warten") }),
-    // „Aufgaben verteilen“: der Reiter „Aufgaben“ zeigt die eigenen (UX-Audit 08.11. A-04)
-    TODOS({ tr("Aufgaben verteilen") }, { tr("Aufgaben anlegen, verteilen und erledigen") }),
-    MEMBERS({ tr("Mitglieder") }, { tr("Suchen, anrufen, Mitgliedsakte öffnen") }),
-    APPLICATIONS({ tr("Beitrittsanträge") }, { tr("Anträge prüfen, zustimmen, aufnehmen oder ablehnen") }),
-    BOOKINGS({ tr("Belegung freigeben") }, { tr("Anfragen für Räume, Stand und Material bestätigen") }),
-    MEETINGS({ tr("Versammlung leiten") }, { tr("Anwesenheit, Anmeldung per QR-Code und Abstimmungen") }),
-    EVENTS({ tr("Termine") }, { tr("Termine anlegen, Zu- und Absagen eintragen") }),
-    FINANCE({ tr("Kassenbuch") }, { tr("Buchungen und Quittungen") }),
-    BILLING({ tr("Rechnungen") }, { tr("Offene und bezahlte Rechnungen der Mitglieder") }),
-    OCCASIONS({ tr("Jubiläen und Geburtstage") }, { tr("Geburtstage und Jubiläen der nächsten Wochen") }),
-    COMPETITIONS({ tr("Wettbewerbe") }, { tr("Ergebnisse am Stand erfassen, auch ohne Empfang") }),
-    PARTNERS({ tr("Geschäftspartner") }, { tr("Lieferanten, Sponsoren und Ansprechpartner nachschlagen") }),
-    QUALIFICATIONS({ tr("Qualifikationen") }, { tr("Nachweise, die bald ablaufen") }),
-    OBLIGATIONS({ tr("Fristen") }, { tr("Vereinspflichten mit Frist und Zuständigkeit") });
-
-    val label: String get() = labelText()
-    val hint: String get() = hintText()
-}
-
-/**
- * Bereiche je nach Rechten; Untereinheiten (Zugführung) haben Aufgaben, Mitglieder und Termine,
- * aber keine gemeinsame Liste offener Punkte. Die Reihenfolge folgt den Gruppen des Hauptmenüs im
- * Browser (Planen, Verein, Vereinsleben, Verwaltung), damit sich beide gleich lesen.
- */
-internal fun sectionsFor(unit: AdminUnit): List<Section> {
-    val p = unit.permissions
-    if (unit.isDepartment) {
-        return listOfNotNull(
-            Section.EVENTS.takeIf { showsEvents(unit) },
-            Section.TODOS.takeIf { showsTodos(unit) },
-            Section.MEMBERS.takeIf { showsMembers(unit) },
-            Section.MEETINGS.takeIf { showsMeetings(unit) },
-            Section.BOOKINGS.takeIf { showsBookings(unit) },
-        )
-    }
-    val members = showsMembers(unit)
-    return listOfNotNull(
-        Section.TASKS,
-        // Planen
-        Section.EVENTS.takeIf { showsEvents(unit) },
-        Section.TODOS.takeIf { showsTodos(unit) },
-        Section.OBLIGATIONS.takeIf { showsObligations(unit) },
-        // Verein
-        Section.MEMBERS.takeIf { members },
-        Section.APPLICATIONS.takeIf { showsApplications(unit) },
-        Section.OCCASIONS.takeIf { members },
-        Section.QUALIFICATIONS.takeIf { showsQualifications(unit) },
-        // Vereinsleben
-        Section.MEETINGS.takeIf { showsMeetings(unit) },
-        Section.BOOKINGS.takeIf { showsBookings(unit) },
-        Section.COMPETITIONS.takeIf { showsCompetitions(unit) },
-        // Verwaltung: Geschäftspartner gleich nach Kasse und Rechnungen
-        Section.FINANCE.takeIf { FINANCE_VIEW in p || FINANCE_EDIT in p },
-        Section.BILLING.takeIf { BILLING_VIEW in p || BILLING_EDIT in p },
-        Section.PARTNERS.takeIf { showsPartners(unit) },
-    )
-}
-
-/** Gruppen der Startliste, wie die Gruppen des Hauptmenüs im Browser (Gestaltung „Frisch mobil“). */
-internal enum class VerwaltungGruppe(private val labelText: () -> String) {
-    PLANEN({ tr("Planen") }),
-    VEREIN({ tr("Verein") }),
-    VEREINSLEBEN({ tr("Vereinsleben") }),
-    VERWALTUNG({ tr("Verwaltung") });
-
-    val label: String get() = labelText()
-}
-
-/** Gruppe eines Bereichs; null: „Zu erledigen“ steht für sich über den Gruppen. */
-internal fun sectionGroup(s: Section): VerwaltungGruppe? = when (s) {
-    Section.TASKS -> null
-    Section.EVENTS, Section.TODOS, Section.OBLIGATIONS -> VerwaltungGruppe.PLANEN
-    Section.MEMBERS, Section.APPLICATIONS, Section.OCCASIONS, Section.QUALIFICATIONS -> VerwaltungGruppe.VEREIN
-    Section.MEETINGS, Section.BOOKINGS, Section.COMPETITIONS -> VerwaltungGruppe.VEREINSLEBEN
-    Section.FINANCE, Section.BILLING, Section.PARTNERS -> VerwaltungGruppe.VERWALTUNG
-}
-
-/** Bereiche in ihren Gruppen, Reihenfolge wie in [sectionsFor]; leere Gruppen fallen weg. */
-internal fun sectionGroups(sections: List<Section>): List<Pair<VerwaltungGruppe, List<Section>>> =
-    VerwaltungGruppe.entries.map { g -> g to sections.filter { sectionGroup(it) == g } }.filter { it.second.isNotEmpty() }
-
-/** Menüpunkt der Web-Oberfläche, zu dem ein Bereich der App gehört (Menü frei anordnen). */
-internal fun sectionModule(s: Section): String? = when (s) {
-    Section.TASKS -> null
-    Section.TODOS -> "aufgaben"
-    Section.MEMBERS, Section.APPLICATIONS, Section.OCCASIONS, Section.QUALIFICATIONS -> "mitglieder"
-    Section.BOOKINGS -> "belegung"
-    Section.MEETINGS -> "versammlungen"
-    Section.EVENTS -> "termine"
-    Section.FINANCE, Section.BILLING -> "finanzen"
-    Section.COMPETITIONS -> "wettbewerbe"
-    Section.PARTNERS -> "geschaeftspartner"
-    Section.OBLIGATIONS -> "fristenkalender"
-}
-
-/** Gruppe der Startliste: Name und Bereiche. */
-internal data class BereichsGruppe(val key: String, val label: String, val sections: List<Section>)
-
-/**
- * Gruppen der Startliste: nach den Hauptmenüpunkten der Einheit, wie sie der Server liefert
- * ([menuGroups]); ohne sie (älterer Server) die festen Gruppen. Bereiche ohne Platz in den
- * Hauptmenüpunkten stehen in „Weitere“. Reihenfolge der Bereiche wie in [sectionsFor].
- */
-internal fun sectionGroupsFor(sections: List<Section>, menuGroups: List<MenuGroup>): List<BereichsGruppe> {
-    if (menuGroups.isEmpty()) {
-        return sectionGroups(sections).map { (g, liste) -> BereichsGruppe(g.name, g.label, liste) }
-    }
-    val rest = sections.filter { it != Section.TASKS }.toMutableList()
-    val result = menuGroups.mapNotNull { g ->
-        val liste = rest.filter { sectionModule(it) in g.items }
-        rest.removeAll(liste)
-        if (liste.isEmpty()) null else BereichsGruppe("m:${g.id}", g.label.ifBlank { g.id }, liste)
-    }
-    return if (rest.isEmpty()) result else result + BereichsGruppe("weitere", tr("Weitere"), rest)
-}
-
-/** Suche auf der Startliste: Bereiche, deren Name oder Beschreibung alle Wörter enthält. */
-internal fun sectionSearch(sections: List<Section>, text: String): List<Section> {
-    val words = text.trim().lowercase().split(Regex("\\s+")).filter { it.isNotEmpty() }
-    if (words.isEmpty()) return sections
-    return sections.filter { s ->
-        val hay = "${s.label} ${s.hint}".lowercase()
-        words.all { it in hay }
-    }
-}
-
-/** Strichsymbol eines Bereichs (gemeinsamer Symbolsatz beider Apps). */
-internal fun sectionSymbol(s: Section): Strich = when (s) {
-    Section.TASKS -> Strich.ZU_ERLEDIGEN
-    Section.TODOS -> Strich.AUFGABEN
-    Section.MEMBERS -> Strich.MITGLIEDER
-    Section.APPLICATIONS -> Strich.ANTRAG
-    Section.BOOKINGS -> Strich.BELEGUNG
-    Section.MEETINGS -> Strich.VERSAMMLUNG
-    Section.EVENTS -> Strich.TERMINE
-    Section.FINANCE -> Strich.KASSENBUCH
-    Section.BILLING -> Strich.RECHNUNG
-    Section.OCCASIONS -> Strich.JUBILAEUM
-    Section.COMPETITIONS -> Strich.WETTBEWERB
-    Section.PARTNERS -> Strich.PARTNER
-    Section.QUALIFICATIONS -> Strich.QUALIFIKATION
-    Section.OBLIGATIONS -> Strich.FRIST
-}
-
-/** Was der Knopf „Neu“ auf der Startliste anlegen kann. */
-internal enum class NeuAktion(private val labelText: () -> String, val symbol: Strich) {
-    QUITTUNG({ tr("Neue Quittung") }, Strich.RECHNUNG),
-    BUCHUNG({ tr("Neue Buchung") }, Strich.KASSENBUCH),
-    TERMIN({ tr("Neuer Termin") }, Strich.TERMINE),
-    AUFGABE({ tr("Neue Aufgabe") }, Strich.AUFGABEN);
-
-    val label: String get() = labelText()
-}
-
-/**
- * Aktionen unter „Neu“ je nach Rechten. Ob Termine angelegt werden dürfen, weiß erst der Server;
- * die App fragt beim Antippen nach.
- */
-internal fun neuAktionen(unit: AdminUnit): List<NeuAktion> = listOfNotNull(
-    NeuAktion.QUITTUNG.takeIf { !unit.isDepartment && FINANCE_EDIT in unit.permissions },
-    NeuAktion.BUCHUNG.takeIf { !unit.isDepartment && FINANCE_EDIT in unit.permissions },
-    NeuAktion.TERMIN.takeIf { showsEvents(unit) },
-    NeuAktion.AUFGABE.takeIf { showsTodos(unit) },
-)
-
 @Composable
 private fun AdminHome(
     units: List<AdminUnit>,
@@ -455,25 +274,10 @@ private fun AdminHome(
     val receiptStore = remember(main.account.server, main.account.deviceId) {
         ReceiptStore(context, "${main.account.server}-${main.account.deviceId}")
     }
-    // null = Startliste der Verwaltung
-    var section by rememberSaveable(unit.key) { mutableStateOf<Section?>(null) }
-    var todoId by remember(unit.key) { mutableStateOf<Int?>(null) }
-    var creatingTodo by remember(unit.key) { mutableStateOf(false) }
-    var member by rememberSaveable(unit.key) { mutableStateOf<Int?>(null) }
-    var requests by rememberSaveable(unit.key) { mutableStateOf(false) }
-    var applicationId by rememberSaveable(unit.key) { mutableStateOf<Int?>(null) }
-    var meetingId by rememberSaveable(unit.key) { mutableStateOf<Int?>(null) }
-    var admitting by rememberSaveable(unit.key) { mutableStateOf(false) }
-    var eventId by rememberSaveable(unit.key) { mutableStateOf<Int?>(null) }
-    var eventStart by rememberSaveable(unit.key) { mutableStateOf<String?>(null) }
-    var checkInOpen by rememberSaveable(unit.key, eventId) { mutableStateOf(false) }
-    var creatingEvent by rememberSaveable(unit.key) { mutableStateOf<Boolean?>(null) }
+    // Wo die Person in der Verwaltung dieser Einheit gerade ist
+    val ort = rememberSaveable(unit.key, saver = VerwaltungOrt.Saver) { VerwaltungOrt() }
     // Vorlage aus einer geteilten Kalenderdatei für „Neuer Termin“
     var sharedDraft by remember { mutableStateOf<de.hubiplan.app.data.IcsTermin?>(null) }
-    var bookingId by rememberSaveable(unit.key) { mutableStateOf<Int?>(null) }
-    var newBooking by rememberSaveable(unit.key) { mutableStateOf(false) }
-    var newReceipt by rememberSaveable(unit.key) { mutableStateOf(false) }
-    var invoiceId by rememberSaveable(unit.key) { mutableStateOf<Int?>(null) }
     var memberSearch by rememberSaveable(unit.key) { mutableStateOf("") }
     var reload by remember { mutableIntStateOf(0) }
     // Zurück in der App mit altem Stand: Listen der Verwaltung still neu laden
@@ -487,10 +291,8 @@ private fun AdminHome(
     LaunchedEffect(reiter?.key, unit.key, home) {
         if (reiter == null || reiterGesehen == reiter.key + "/" + home?.name) return@LaunchedEffect
         reiterGesehen = reiter.key + "/" + home?.name
-        member = null; requests = false; applicationId = null; meetingId = null; admitting = false
-        eventId = null; eventStart = null; creatingEvent = null; bookingId = null; newBooking = false
-        newReceipt = false; invoiceId = null; creatingTodo = false; todoId = null
-        section = home
+        ort.schliessen()
+        ort.section = home
     }
 
     // Nach jeder Änderung: Hinweis mit „Rückgängig“ (wie im Browser)
@@ -544,29 +346,11 @@ private fun AdminHome(
     // Formular erst nach Rückfrage, damit Eingaben nicht unbemerkt verloren gehen.
     val leave = LocalFormLeaveGuard.current
     fun requestLeave(action: () -> Unit) { if (leave == null) action() else leave.request(action) }
-    val inForm = newBooking || newReceipt || admitting || creatingEvent != null || creatingTodo
-    val nested = inForm || invoiceId != null || bookingId != null || eventId != null || member != null || requests || todoId != null ||
-        applicationId != null || meetingId != null
+    val nested = ort.nested
     // Aus einem Bereich führt Zurück zur Startliste, erst von dort zum Startreiter (A-03/A-04).
-    androidx.activity.compose.BackHandler(enabled = nested || section != home) {
+    androidx.activity.compose.BackHandler(enabled = nested || ort.section != home) {
         requestLeave {
-            when {
-                creatingTodo -> creatingTodo = false
-                todoId != null -> { todoId = null; reload++ }
-                invoiceId != null -> { invoiceId = null; reload++ }
-                newReceipt -> { newReceipt = false; reload++ }
-                newBooking -> newBooking = false
-                bookingId != null -> bookingId = null
-                creatingEvent != null -> creatingEvent = null
-                checkInOpen && eventId != null -> checkInOpen = false
-                eventId != null -> { eventId = null; eventStart = null }
-                admitting -> admitting = false
-                member != null -> member = null
-                requests -> requests = false
-                applicationId != null -> { applicationId = null; reload++ }
-                meetingId != null -> meetingId = null
-                else -> section = home
-            }
+            if (ort.zurueck(home)) reload++
         }
     }
     val pendingTodo by vm.openTodo.collectAsStateWithLifecycle()
@@ -584,7 +368,7 @@ private fun AdminHome(
             vm.todoHandled()
             snackbar.showSnackbar(tr("Die Aufgabe ist nicht mehr verfügbar oder nicht freigegeben."))
         } else {
-            val navigate = { creatingTodo = false; unitKey = targetUnit.key; vm.todoHandled(); vm.selectTodo(pending.target) }
+            val navigate = { ort.creatingTodo = false; unitKey = targetUnit.key; vm.todoHandled(); vm.selectTodo(pending.target) }
             if (leave == null) navigate() else leave.request(action = navigate, onStay = vm::todoHandled)
         }
     }
@@ -602,8 +386,7 @@ private fun AdminHome(
             val list = runCatching { probe.events(today.toString(), today.toString()) }.getOrNull() ?: continue
             if (!list.canManage) continue
             val open = {
-                member = null; requests = false; applicationId = null; meetingId = null; admitting = false; eventId = null; eventStart = null
-                bookingId = null; newBooking = false; newReceipt = false; invoiceId = null; creatingTodo = false
+                ort.schliessen()
                 pendingCreate = Triple(candidate.key, termin, list.rsvpAllowed)
                 unitKey = candidate.key
             }
@@ -617,18 +400,17 @@ private fun AdminHome(
         val (key, termin, rsvp) = pendingCreate ?: return@LaunchedEffect
         if (key != unit.key) return@LaunchedEffect
         pendingCreate = null
-        section = Section.EVENTS
+        ort.section = Section.EVENTS
         sharedDraft = termin
-        creatingEvent = rsvp
+        ort.creatingEvent = rsvp
     }
     val selectedTodo by vm.selectedTodo.collectAsStateWithLifecycle()
     LaunchedEffect(selectedTodo, unit.key, leave?.busy) {
         val target = selectedTodo ?: return@LaunchedEffect
         if (target.unitKey == unit.key) {
             val navigate = {
-                member = null; requests = false; applicationId = null; meetingId = null; admitting = false; eventId = null; eventStart = null; creatingEvent = null
-                bookingId = null; newBooking = false; newReceipt = false; invoiceId = null; creatingTodo = false
-                section = Section.TODOS; todoId = target.todoId; vm.selectTodo(null)
+                ort.schliessen()
+                ort.section = Section.TODOS; ort.todoId = target.todoId; vm.selectTodo(null)
             }
             if (leave == null) navigate() else leave.request(action = navigate, onStay = { vm.selectTodo(null) })
         }
@@ -644,27 +426,27 @@ private fun AdminHome(
                     }
                 }
             }
-            val current = section
+            val current = ort.section
             // Bereich: Pfeil zurück zur Übersicht und Name des Bereichs in der Kopfleiste (A-01)
-            if (!nested && current != null && current != home) BackHead(current.label) { requestLeave { section = home } }
+            if (!nested && current != null && current != home) BackHead(current.label) { requestLeave { ort.section = home } }
             HorizontalDivider()
             cardError?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.announce(urgent = true).padding(Abstand.rand)) }
-            val open = member
-            val openEvent = eventId
-            val rsvpAllowed = creatingEvent
-            val openBooking = bookingId
-            val openInvoice = invoiceId
-            val openTodo = todoId
+            val open = ort.member
+            val openEvent = ort.eventId
+            val rsvpAllowed = ort.creatingEvent
+            val openBooking = ort.bookingId
+            val openInvoice = ort.invoiceId
+            val openTodo = ort.todoId
             // Listen der Verwaltung lassen sich herunterziehen (UX-Audit 08.11. A-02); Formulare
             // und Akten nicht, damit eine Geste keine Eingaben verwirft
             val views: @Composable () -> Unit = {
                 when {
-                    creatingTodo && showsTodos(unit) -> TodoCreateScreen(client, errors, onBack = { requestLeave { creatingTodo = false } }) { id, changeSet ->
-                        creatingTodo = false
-                        todoId = id
+                    ort.creatingTodo && showsTodos(unit) -> TodoCreateScreen(client, errors, onBack = { requestLeave { ort.creatingTodo = false } }) { id, changeSet ->
+                        ort.creatingTodo = false
+                        ort.todoId = id
                         onChanged(tr("Aufgabe angelegt"), changeSet)
                     }
-                    openTodo != null && showsTodos(unit) -> TodoScreen(client, openTodo, errors, reload, onBack = { todoId = null; reload++ }, onChanged = onChanged)
+                    openTodo != null && showsTodos(unit) -> TodoScreen(client, openTodo, errors, reload, onBack = { ort.todoId = null; reload++ }, onChanged = onChanged)
                     current == null && !nested -> AdminStart(
                         client = client,
                         server = main.account.server,
@@ -691,17 +473,17 @@ private fun AdminHome(
                         neu = if (istStart) neuAktionen(unit) else emptyList(),
                         onNeu = { aktion ->
                             when (aktion) {
-                                NeuAktion.QUITTUNG -> newReceipt = true
-                                NeuAktion.BUCHUNG -> newBooking = true
-                                NeuAktion.AUFGABE -> creatingTodo = true
+                                NeuAktion.QUITTUNG -> ort.newReceipt = true
+                                NeuAktion.BUCHUNG -> ort.newBooking = true
+                                NeuAktion.AUFGABE -> ort.creatingTodo = true
                                 // Ob Rückmeldungen möglich sind, sagt die Terminliste
                                 NeuAktion.TERMIN -> scope.launch {
                                     val today = java.time.LocalDate.now().toString()
                                     try {
                                         val list = client.events(today, today)
                                         if (list.canManage) {
-                                            section = Section.EVENTS
-                                            creatingEvent = list.rsvpAllowed
+                                            ort.section = Section.EVENTS
+                                            ort.creatingEvent = list.rsvpAllowed
                                         } else {
                                             snackbar.showSnackbar(tr("Termine anlegen können nur Konten mit Verwaltungsrechten."))
                                         }
@@ -711,89 +493,89 @@ private fun AdminHome(
                                 }
                             }
                         },
-                        onOpen = { section = it },
+                        onOpen = { ort.section = it },
                     )
-                    section == Section.TODOS && showsTodos(unit) -> TodoListScreen(client, errors, reload, onNew = { creatingTodo = true }, onLock = vm.verwaltung::lock, onOpen = { todoId = it })
+                    ort.section == Section.TODOS && showsTodos(unit) -> TodoListScreen(client, errors, reload, onNew = { ort.creatingTodo = true }, onLock = vm.verwaltung::lock, onOpen = { ort.todoId = it })
                     openInvoice != null -> InvoiceScreen(client, openInvoice, BILLING_EDIT in unit.permissions, errors, onBack = {
-                        invoiceId = null
+                        ort.invoiceId = null
                         reload++
                     }, onChanged = onChanged)
-                    newReceipt -> ReceiptScreen(client, unit.name, receiptStore, errors, onBack = { requestLeave { newReceipt = false; reload++ } }, onChanged = onChanged)
-                    newBooking -> BookingForm(client, unit.name, drafts, errors, onBack = { requestLeave { newBooking = false } }) { text ->
-                        newBooking = false
+                    ort.newReceipt -> ReceiptScreen(client, unit.name, receiptStore, errors, onBack = { requestLeave { ort.newReceipt = false; reload++ } }, onChanged = onChanged)
+                    ort.newBooking -> BookingForm(client, unit.name, drafts, errors, onBack = { requestLeave { ort.newBooking = false } }) { text ->
+                        ort.newBooking = false
                         reload++
                         onChanged(text, null)
                     }
-                    openBooking != null -> BookingScreen(client, openBooking, FINANCE_EDIT in unit.permissions, errors, onBack = { bookingId = null }, onChanged = onChanged)
-                    rsvpAllowed != null -> EventCreateScreen(client, errors, rsvpAllowed, initial = sharedDraft, onBack = { requestLeave { creatingEvent = null; sharedDraft = null } }) { id, text, changeSet ->
-                        creatingEvent = null
+                    openBooking != null -> BookingScreen(client, openBooking, FINANCE_EDIT in unit.permissions, errors, onBack = { ort.bookingId = null }, onChanged = onChanged)
+                    rsvpAllowed != null -> EventCreateScreen(client, errors, rsvpAllowed, initial = sharedDraft, onBack = { requestLeave { ort.creatingEvent = null; sharedDraft = null } }) { id, text, changeSet ->
+                        ort.creatingEvent = null
                         sharedDraft = null
-                        eventId = id
-                        eventStart = null
+                        ort.eventId = id
+                        ort.eventStart = null
                         onChanged(text, changeSet)
                     }
-                    openEvent != null && checkInOpen -> CheckInScreen(client, openEvent, errors, onBack = { checkInOpen = false }) {
-                        invoiceId = it
+                    openEvent != null && ort.checkInOpen -> CheckInScreen(client, openEvent, errors, onBack = { ort.checkInOpen = false }) {
+                        ort.invoiceId = it
                     }
-                    openEvent != null -> EventScreen(client, openEvent, eventStart, errors, onBack = {
-                        eventId = null
-                        eventStart = null
-                    }, onChanged = onChanged, reload = reload, onCheckIn = { checkInOpen = true })
-                    admitting -> AdmitScreen(client, errors, onBack = { requestLeave { admitting = false } }) { id, text ->
-                        admitting = false
-                        member = id
+                    openEvent != null -> EventScreen(client, openEvent, ort.eventStart, errors, onBack = {
+                        ort.eventId = null
+                        ort.eventStart = null
+                    }, onChanged = onChanged, reload = reload, onCheckIn = { ort.checkInOpen = true })
+                    ort.admitting -> AdmitScreen(client, errors, onBack = { requestLeave { ort.admitting = false } }) { id, text ->
+                        ort.admitting = false
+                        ort.member = id
                         onChanged(text, null)
                     }
-                    open != null && unit.isDepartment -> DeptMemberScreen(client, unit.permissions, open, errors, onBack = { member = null }, onChanged = onChanged, reload = reload)
+                    open != null && unit.isDepartment -> DeptMemberScreen(client, unit.permissions, open, errors, onBack = { ort.member = null }, onChanged = onChanged, reload = reload)
                     open != null -> MemberScreen(
-                        client, unit.permissions, open, errors, onBack = { member = null }, onChanged = onChanged, reload = reload,
+                        client, unit.permissions, open, errors, onBack = { ort.member = null }, onChanged = onChanged, reload = reload,
                         qualifications = showsQualifications(unit),
-                        onOpenMember = { member = it },
+                        onOpenMember = { ort.member = it },
                     )
-                    applicationId != null -> ApplicationScreen(client, applicationId!!, errors, onBack = { applicationId = null; reload++ }, onChanged = onChanged)
-                    meetingId != null -> MeetingLeadScreen(
+                    ort.applicationId != null -> ApplicationScreen(client, ort.applicationId!!, errors, onBack = { ort.applicationId = null; reload++ }, onChanged = onChanged)
+                    ort.meetingId != null -> MeetingLeadScreen(
                         client,
-                        meetingId!!,
+                        ort.meetingId!!,
                         server = main.account.server,
                         canScanCards = !unit.isDepartment && showsMembers(unit),
                         canAttendance = canMeetingAttendance(unit),
                         errors = errors,
-                        onBack = { meetingId = null },
+                        onBack = { ort.meetingId = null },
                     )
-                    section == Section.APPLICATIONS && section in sections -> ApplicationsSection(client, errors, reload) { applicationId = it }
-                    section == Section.BOOKINGS && section in sections -> BookingRequestsSection(client, errors, reload, onChanged)
-                    section == Section.MEETINGS && section in sections -> MeetingsSection(client, errors, reload) { meetingId = it }
-                    requests -> ChangeRequestsScreen(client, errors, onBack = { requests = false }, onOpen = {
-                        requests = false
-                        member = it
+                    ort.section == Section.APPLICATIONS && ort.section in sections -> ApplicationsSection(client, errors, reload) { ort.applicationId = it }
+                    ort.section == Section.BOOKINGS && ort.section in sections -> BookingRequestsSection(client, errors, reload, onChanged)
+                    ort.section == Section.MEETINGS && ort.section in sections -> MeetingsSection(client, errors, reload) { ort.meetingId = it }
+                    ort.requests -> ChangeRequestsScreen(client, errors, onBack = { ort.requests = false }, onOpen = {
+                        ort.requests = false
+                        ort.member = it
                     }, onChanged = onChanged)
-                    section == Section.MEMBERS && section in sections -> MemberList(
+                    ort.section == Section.MEMBERS && ort.section in sections -> MemberList(
                         client,
                         errors,
                         onAdmit = if (!unit.isDepartment && MEMBERS_EDIT in unit.permissions) {
-                            { admitting = true }
+                            { ort.admitting = true }
                         } else {
                             null
                         },
                         initialSearch = memberSearch,
                         onSearch = { memberSearch = it },
-                    ) { member = it }
-                    section == Section.OCCASIONS && hasMembers -> OccasionsSection(client, errors, reload) { member = it }
-                    section == Section.FINANCE && section in sections -> FinanceSection(
+                    ) { ort.member = it }
+                    ort.section == Section.OCCASIONS && hasMembers -> OccasionsSection(client, errors, reload) { ort.member = it }
+                    ort.section == Section.FINANCE && ort.section in sections -> FinanceSection(
                         client,
                         canEdit = FINANCE_EDIT in unit.permissions,
                         store = drafts,
                         receiptStore = receiptStore,
                         errors = errors,
                         reload = reload,
-                        onNew = { newBooking = true },
-                        onReceipt = { newReceipt = true },
-                        onOpen = { bookingId = it },
+                        onNew = { ort.newBooking = true },
+                        onReceipt = { ort.newReceipt = true },
+                        onOpen = { ort.bookingId = it },
                         onChanged = onChanged,
                         merker = vm.verwaltung.kassenMerker,
                     )
-                    section == Section.BILLING && section in sections -> BillingSection(client, errors, reload) { invoiceId = it }
-                    section == Section.COMPETITIONS && section in sections -> CompetitionsSection(
+                    ort.section == Section.BILLING && ort.section in sections -> BillingSection(client, errors, reload) { ort.invoiceId = it }
+                    ort.section == Section.COMPETITIONS && ort.section in sections -> CompetitionsSection(
                         client,
                         server = main.account.server,
                         deviceName = android.os.Build.MODEL.take(60),
@@ -811,23 +593,23 @@ private fun AdminHome(
                         },
                         onOpenStand = vm::openStand,
                     )
-                    section == Section.PARTNERS && section in sections -> PartnersSection(client, errors, reload)
-                    section == Section.QUALIFICATIONS && section in sections -> QualificationsSection(client, errors, reload) { member = it }
-                    section == Section.OBLIGATIONS && section in sections -> ObligationsSection(client, errors, reload)
-                    section == Section.EVENTS -> EventsSection(client, errors, reload, onCreate = { creatingEvent = it }) { o ->
-                        eventId = o.eventId
-                        eventStart = if (o.isSeries) o.originalStart ?: o.startsAt else null
+                    ort.section == Section.PARTNERS && ort.section in sections -> PartnersSection(client, errors, reload)
+                    ort.section == Section.QUALIFICATIONS && ort.section in sections -> QualificationsSection(client, errors, reload) { ort.member = it }
+                    ort.section == Section.OBLIGATIONS && ort.section in sections -> ObligationsSection(client, errors, reload)
+                    ort.section == Section.EVENTS -> EventsSection(client, errors, reload, onCreate = { ort.creatingEvent = it }) { o ->
+                        ort.eventId = o.eventId
+                        ort.eventStart = if (o.isSeries) o.originalStart ?: o.startsAt else null
                     }
                     else -> TaskList(client, errors, until, vm, reload) { task ->
                         when {
-                            task.kind == "change_request" -> requests = true
-                            task.kind == "application" && task.ref != null && showsApplications(unit) -> applicationId = task.ref
-                            task.kind == "booking" && showsBookings(unit) -> section = Section.BOOKINGS
-                            task.kind == "todo" -> { if (showsTodos(unit)) todoId = task.ref }
-                            task.kind == "photo" && task.membership != null -> member = task.membership
+                            task.kind == "change_request" -> ort.requests = true
+                            task.kind == "application" && task.ref != null && showsApplications(unit) -> ort.applicationId = task.ref
+                            task.kind == "booking" && showsBookings(unit) -> ort.section = Section.BOOKINGS
+                            task.kind == "todo" -> { if (showsTodos(unit)) ort.todoId = task.ref }
+                            task.kind == "photo" && task.membership != null -> ort.member = task.membership
                             task.kind == "event" && task.ref != null -> {
-                                eventId = task.ref
-                                eventStart = null
+                                ort.eventId = task.ref
+                                ort.eventStart = null
                             }
                             // Wechselanfragen: im Browser
                             // Nur Pfade auf der eigenen Instanz (Gesamtaudit 11.11.2026, H-08)
@@ -860,7 +642,7 @@ private fun AdminHome(
             loadPublic = { path -> Api(server).image(path) },
             onOpen = {
                 card = null
-                member = it
+                ort.member = it
             },
             onDismiss = { card = null },
         )
