@@ -1,0 +1,4 @@
+• Konten nur mit Vereinsaufgabe (z. B. Kasse ohne eigene Mitgliedschaft) sehen gleich die Verwaltung in der unteren Leiste.
+• Kassenbuch ohne Netz: Die zuletzt geladene Liste bleibt stehen, Buchungen nutzen die gemerkten Konten und Kategorien.
+• Bearbeiten zwei Personen gleichzeitig die Stammdaten, wird die spätere Änderung abgelehnt statt die frühere zu überschreiben.
+• Nach der Rückkehr in die App laden Ansichten still neu.

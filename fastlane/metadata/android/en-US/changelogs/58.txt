@@ -1,0 +1,4 @@
+• Accounts with a club role only (e.g. treasurer without own membership) see administration directly in the bottom bar.
+• Cash book offline: the last loaded list stays visible, bookings use the remembered accounts and categories.
+• If two people edit master data at the same time, the later change is rejected instead of overwriting the earlier one.
+• Views reload quietly when you return to the app.
