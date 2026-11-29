@@ -7,16 +7,20 @@ import de.hubiplan.app.data.AdminEventList
 import de.hubiplan.app.data.AdminOverview
 import de.hubiplan.app.data.AdminResponses
 import de.hubiplan.app.data.AdminTasks
+import de.hubiplan.app.data.ApplicationList
+import de.hubiplan.app.data.AttendanceList
 import de.hubiplan.app.data.AwardItem
 import de.hubiplan.app.data.BillingInfo
 import de.hubiplan.app.data.BirthdayRow
 import de.hubiplan.app.data.BookingItem
 import de.hubiplan.app.data.BookingPage
+import de.hubiplan.app.data.BookingRequests
 import de.hubiplan.app.data.BookingWeek
 import de.hubiplan.app.data.CardState
 import de.hubiplan.app.data.CashReceiptPage
 import de.hubiplan.app.data.CircularItem
 import de.hubiplan.app.data.DepartmentItem
+import de.hubiplan.app.data.DuplicateItem
 import de.hubiplan.app.data.EventDetail
 import de.hubiplan.app.data.EventList
 import de.hubiplan.app.data.ExpenseClaim
@@ -32,9 +36,11 @@ import de.hubiplan.app.data.InvoiceItem
 import de.hubiplan.app.data.InvoicePage
 import de.hubiplan.app.data.JubileeRow
 import de.hubiplan.app.data.LanguageState
+import de.hubiplan.app.data.LeadLive
 import de.hubiplan.app.data.MandateItem
 import de.hubiplan.app.data.MandateState
 import de.hubiplan.app.data.Me
+import de.hubiplan.app.data.MeetingItem
 import de.hubiplan.app.data.MeetingLive
 import de.hubiplan.app.data.MemberDetail
 import de.hubiplan.app.data.MemberPage
@@ -63,6 +69,7 @@ import de.hubiplan.app.data.Rankings
 import de.hubiplan.app.data.Rows
 import de.hubiplan.app.data.ScoreFolders
 import de.hubiplan.app.data.Senders
+import de.hubiplan.app.data.StandAccess
 import de.hubiplan.app.data.StartSeite
 import de.hubiplan.app.data.SurveyList
 import de.hubiplan.app.data.TitleItem
@@ -138,6 +145,8 @@ class AntwortenTest {
         // Verwaltung (Vorstandsschlüssel): Typen, mit denen `AdminClient.kt` und `Api.kt` lesen.
         // Listen, die `decodeList` aus `results` nimmt, stehen hier als `Rows`.
         "$V" to serializer<AdminOverview>(),
+        "${U}admission/" to serializer<ApplicationList>(),
+        "${U}bookings/" to serializer<BookingRequests>(),
         "${V}send/" to serializer<Senders>(),
         "${U}billing/invoices/" to serializer<InvoicePage>(),
         "${U}billing/invoices/<id>/" to serializer<InvoiceItem>(),
@@ -148,6 +157,7 @@ class AntwortenTest {
         "${U}change-requests/" to serializer<List<AdminChangeRequest>>(),
         "${U}competitions/" to serializer<List<AdminCompetition>>(),
         "${U}competitions/<id>/" to serializer<AdminCompetition>(),
+        "${U}competitions/<id>/stand-access/" to serializer<List<StandAccess>>(),
         "${U}departments/" to serializer<List<DepartmentItem>>(),
         "${U}events/" to serializer<AdminEventList>(),
         "${U}events/<id>/" to serializer<AdminEvent>(),
@@ -160,9 +170,14 @@ class AntwortenTest {
         "${U}home-tiles/" to serializer<HomeTiles>(),
         "${U}honorary-titles/" to serializer<List<TitleItem>>(),
         "${U}jubilees/" to serializer<Rows<JubileeRow>>(),
+        "${U}meetings/" to serializer<List<MeetingItem>>(),
+        "${U}meetings/<id>/" to serializer<MeetingItem>(),
+        "${U}meetings/<id>/attendance/" to serializer<AttendanceList>(),
+        "${U}meetings/<id>/live/" to serializer<LeadLive>(),
         "${U}member-types/" to serializer<List<MemberTypeItem>>(),
         "${U}members/" to serializer<MemberPage>(),
         "${U}members/<id>/" to serializer<MemberDetail>(),
+        "${U}members/duplicates/" to serializer<List<DuplicateItem>>(),
         "${U}members/<id>/fields/" to serializer<List<FieldEntry>>(),
         "${U}members/<id>/honorary-titles/" to serializer<List<AwardItem>>(),
         "${U}members/<id>/qualifications/" to serializer<List<MemberQualification>>(),

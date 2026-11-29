@@ -19,3 +19,6 @@
 /api/app/v1/admin/u/<einheit>/competitions/[].can_manage  # nur in der Einzelansicht
 /api/app/v1/admin/u/<einheit>/competitions/[].can_stand_access  # nur in der Einzelansicht
 /api/app/v1/admin/u/<einheit>/events/<id>/.rsvp.summary.open  # nur in der Liste der Rückmeldungen
+/api/app/v1/admin/u/<einheit>/meetings/<id>/live/.code  # nur bei geöffnetem Einlass
+/api/app/v1/admin/u/<einheit>/meetings/<id>/live/.refresh_in  # nur bei geöffnetem Einlass
+/api/app/v1/admin/u/<einheit>/meetings/[].agenda  # nur in der Einzelansicht
