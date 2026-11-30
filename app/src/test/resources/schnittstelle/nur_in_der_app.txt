@@ -13,6 +13,10 @@
 /api/portal/<zugang>/orders/<id>/.articles[].left  # nur bei Artikeln mit Höchstmenge; das Beispiel hat keine
 /api/portal/<zugang>/surveys/.surveys[].results.archived  # nur bei archivierten Umfragen (Einzelangaben gelöscht)
 /api/app/v1/admin/.units[].scope  # setzt die App selbst ("u" Einheit, "d" Untereinheit)
+/api/app/v1/admin/d/<untereinheit>/events/<id>/.rsvp.summary.open  # nur in der Liste der Rückmeldungen
+/api/app/v1/admin/d/<untereinheit>/meetings/<id>/live/.code  # nur bei geöffnetem Einlass
+/api/app/v1/admin/d/<untereinheit>/meetings/<id>/live/.refresh_in  # nur bei geöffnetem Einlass
+/api/app/v1/admin/d/<untereinheit>/meetings/[].agenda  # nur in der Einzelansicht
 /api/app/v1/admin/send/.senders[].club  # nur bei Untereinheiten als Absender
 /api/app/v1/admin/u/<einheit>/billing/invoices/.results[].lines  # nur in der Einzelansicht
 /api/app/v1/admin/u/<einheit>/billing/invoices/.results[].payments  # nur in der Einzelansicht
