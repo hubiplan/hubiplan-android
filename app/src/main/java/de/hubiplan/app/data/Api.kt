@@ -43,7 +43,12 @@ class ApiException(
 }
 
 /** Kennung von Server und Schlüssel einer Anfrage, ohne den Schlüssel selbst. */
-fun apiOrigin(server: String, token: String?): String = "$server#${token?.hashCode()}"
+/**
+ * Gerätschlüssel folgen ihrer Erneuerung: Eine Ablehnung über ein Objekt mit dem alten Schlüssel
+ * gehört zum selben Konto wie der neu gespeicherte (Sicherheitsprüfung 29.11.2026, AND-M02).
+ */
+fun apiOrigin(server: String, token: String?): String =
+    "$server#${token?.let { if (it.startsWith(TOKEN_PREFIX)) DeviceTokens.current(it) else it }?.hashCode()}"
 
 /** Antwort der Verwaltung mit Änderungspaket (für „Rückgängig“). */
 data class AdminResponse(val text: String, val changeSet: String?, val undoable: Boolean, val label: String?, val task: Int? = null)

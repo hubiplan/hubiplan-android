@@ -219,4 +219,29 @@ class QuarantineRetentionTest {
         assertTrue(quarantine(source("neu.bin"), target))
         assertEquals(now - 30 * day, since(target))
     }
+
+    @Test
+    fun auswahlcacheKommtNichtInQuarantaeneUndNichtInDenExport() {
+        // Sicherheitsprüfung 29.11.2026, AND-M01: Kontostände und Unterschrift bleiben nicht liegen
+        val source = source("auswahl-7.dat")
+        val target = target()
+        assertFalse(quarantine(source, target))
+        assertFalse(source.exists())
+        assertFalse(target.exists())
+
+        val mixed = source("auswahl-7.dat", "eins.bin")
+        assertTrue(quarantine(mixed, target))
+        assertFalse(File(target, "auswahl-7.dat").exists())
+        assertTrue(File(target, "eins.bin").exists())
+        assertFalse(mixed.exists())
+
+        // Altbestand mit Auswahlcache in der Quarantäne: zählt nicht und wird nicht exportiert
+        File(target, "auswahl-8.dat").writeBytes(seal("{\"konto\":\"Erfundene Kasse\"}"))
+        File(target, ".konto").writeText("https://verein.example\nfiktiv@example.org\n$alias\n${now - 100 * day}")
+        assertEquals(1, LocalAccountData.staleCount(filesDir, now))
+        val mine = listOf("https://verein.example" to "fiktiv@example.org")
+        val (file, count) = LocalAccountData.exportStale(filesDir, cacheDir, mine, now, ::open)!!
+        assertEquals(1, count)
+        assertFalse(file.readText().contains("Erfundene Kasse"))
+    }
 }

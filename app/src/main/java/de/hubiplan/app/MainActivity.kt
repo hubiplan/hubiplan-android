@@ -105,7 +105,7 @@ class MainActivity : FragmentActivity() {
 
     override fun onUserInteraction() {
         super.onUserInteraction()
-        vm.verwaltung.userInteracted()
+        vm.userInteracted()
     }
 
     override fun onNewIntent(intent: Intent) {
