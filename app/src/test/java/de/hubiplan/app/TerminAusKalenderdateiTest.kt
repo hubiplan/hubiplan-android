@@ -98,5 +98,23 @@ class TerminAusKalenderdateiTest {
     @Test fun videolinkImOrt() {
         assertEquals("https://zoom.us/j/123456", IcsLeser.videoLink("Online (https://zoom.us/j/123456)."))
         assertNull(IcsLeser.videoLink("https://www.example.org/anfahrt"))
+        assertEquals("https://cloud.example.org/call/ab12", IcsLeser.videoLink("Raum: <https://cloud.example.org/call/ab12> oder https://zoom.us/j/1"))
+        assertEquals("https://meet.jit.si/Vorstand", IcsLeser.videoLink("Siehe https://www.example.org/x und https://meet.jit.si/Vorstand"))
+        assertEquals("HTTPS://MEET.JIT.SI/Vorstand", IcsLeser.videoLink("HTTPS://MEET.JIT.SI/Vorstand"))
+    }
+
+    /** Sicherheitsprüfung 29.11.2026, AND-L03: lange Einladungen ohne Videolink in linearer Zeit. */
+    @Test fun videolinkLinear() {
+        val start = System.nanoTime()
+        assertNull(IcsLeser.videoLink("https://".repeat(60_000)))
+        assertNull(IcsLeser.videoLink("https://a ".repeat(60_000)))
+        val lang = "BEGIN:VEVENT\nSUMMARY:Sitzung\nDTSTART:20990310T170000Z\nDESCRIPTION:x\n" + " y\n".repeat(100_000) + "END:VEVENT"
+        assertEquals("Sitzung", IcsLeser.lesen(lang, berlin)!!.title)
+        assertTrue((System.nanoTime() - start) / 1_000_000_000.0 < 10)
+    }
+
+    @Test fun konferenzNurSicherNachAussen() {
+        val ics = "BEGIN:VEVENT\nSUMMARY:Sitzung\nDTSTART:20990310T170000Z\nCONFERENCE;VALUE=URI:https://nutzer@cloud.example.org/call/ab12\nEND:VEVENT"
+        assertEquals("", IcsLeser.lesen(ics, berlin)!!.videoUrl)
     }
 }

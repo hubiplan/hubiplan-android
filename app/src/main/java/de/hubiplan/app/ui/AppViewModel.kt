@@ -390,11 +390,14 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     val sharedEventError: StateFlow<String?> = _sharedEventError
 
     fun openSharedEvent(text: String?) {
-        val termin = text?.let { de.hubiplan.app.data.IcsLeser.lesen(it) }
-        if (termin == null) {
-            _sharedEventError.value = tr("In der Datei ist kein Termin, den HUBIplan übernehmen kann.")
-        } else {
-            _sharedEvent.value = termin
+        viewModelScope.launch {
+            // Bis 1 MB fremder Text: nicht auf dem Hauptthread lesen (AND-L03)
+            val termin = text?.let { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { de.hubiplan.app.data.IcsLeser.lesen(it) } }
+            if (termin == null) {
+                _sharedEventError.value = tr("In der Datei ist kein Termin, den HUBIplan übernehmen kann.")
+            } else {
+                _sharedEvent.value = termin
+            }
         }
     }
 

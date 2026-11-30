@@ -78,7 +78,7 @@ class SyncWorker(context: Context, params: WorkerParameters) : CoroutineWorker(c
             }
             // Noten: Mappen abgleichen, Verwaistes löschen, am Vortag über WLAN vorladen
             // (ohne Kontosperre: das Laden kann dauern und soll keinen Kontowechsel aufhalten)
-            if (store.ifCurrent(account) { true } == true) syncNoten(account, api, me.portal)
+            if (store.ifCurrent(account) { true } == true) syncNoten(store, account, api, me.portal)
             missedPushes(store, account, api, me.portal.map { it.id }, firstSync = settings.lastSync == null)
             store.ifCurrent(account) {
                 if (settings.calendarOn) calendar.removeCalendarsExcept(keep, account.server)
@@ -117,7 +117,12 @@ class SyncWorker(context: Context, params: WorkerParameters) : CoroutineWorker(c
     }
 
     /** Noten in der App (Konzept Abschnitt 5, E10): nie mehr behalten, als der Server liefert. */
-    private suspend fun syncNoten(account: de.hubiplan.app.data.Account, api: Api, portal: List<de.hubiplan.app.data.PortalAccess>) {
+    private suspend fun syncNoten(
+        store: AccountStore,
+        account: de.hubiplan.app.data.Account,
+        api: Api,
+        portal: List<de.hubiplan.app.data.PortalAccess>,
+    ) {
         val notes = de.hubiplan.app.data.NotenStore(
             applicationContext,
             de.hubiplan.app.data.LocalAccountData.key(account.server, account.deviceId),
@@ -126,9 +131,11 @@ class SyncWorker(context: Context, params: WorkerParameters) : CoroutineWorker(c
         val connectivity = applicationContext.getSystemService(android.net.ConnectivityManager::class.java)
         val unmetered = connectivity?.isActiveNetworkMetered == false
         val musician = portal.filter { it.hasScores }.map { it.id }.toSet()
-        notes.storedAccesses().filter { it !in musician }.forEach { notes.forgetAccess(it) }
+        store.ifCurrent(account) { notes.storedAccesses().filter { it !in musician }.forEach { notes.forgetAccess(it) } }
+        // Jedes Schreiben nur, solange das Konto noch verbunden ist (AND-L01)
+        val writeIf: suspend (suspend () -> Unit) -> Unit = { write -> store.ifCurrent(account) { write() } }
         for (id in musician) {
-            runCatching { de.hubiplan.app.data.NotenSync(api, notes, id).background(unmetered, prefs.prefetch, prefs.lastLayout) }
+            runCatching { de.hubiplan.app.data.NotenSync(api, notes, id, writeIf).background(unmetered, prefs.prefetch, prefs.lastLayout) }
         }
     }
 

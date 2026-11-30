@@ -82,6 +82,9 @@ object LocalAccountData {
         Einmalablage.forget(context.cacheDir, WALLET_PASS, accountKey)
         Ansicht.forget(context, accountKey)
         Kamerafotos.clearAll(context.cacheDir)
+        // Export der nicht gesendeten Vorgänge (Klartext) nicht bis zum nächsten Aufräumen
+        // liegen lassen (Sicherheitsprüfung 29.11.2026, AND-L02)
+        File(context.cacheDir, EXPORT).deleteRecursively()
     }
 
     /**
