@@ -1,0 +1,2 @@
+• Mehr Sicherheit: Die Anmeldung mit Passkey gilt nur für die verbundene Instanz, und im Standmodus ist die Verwaltung gesperrt.
+• Beim erneuten Verbinden derselben Instanz räumt die App das alte Konto auf; Abmelden löscht auch nicht gesendete Vorgänge.
