@@ -212,13 +212,26 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     // Sperre der Verwaltung nach 5 Minuten Pause ihn nicht schließt
     private val _stand = MutableStateFlow<StandSession?>(null)
     val stand: StateFlow<StandSession?> = _stand
-    fun openStand(session: StandSession) { _stand.value = session }
+    // Stand und Pult gehen durch fremde Hände: die Verwaltung wird beim Öffnen gesperrt und
+    // Tippen dort verlängert sie nicht (Sicherheitsprüfung 29.11.2026, AND-H02)
+    fun openStand(session: StandSession) {
+        verwaltung.lockNow()
+        _stand.value = session
+    }
     fun closeStand() { _stand.value = null }
 
     // Notenpult im Vollbild statt der Reiter (Noten in der App, N4), wie der Standmodus
     private val _pult = MutableStateFlow<PultSession?>(null)
     val pult: StateFlow<PultSession?> = _pult
-    fun openPult(session: PultSession) { _pult.value = session }
+    fun openPult(session: PultSession) {
+        verwaltung.lockNow()
+        _pult.value = session
+    }
+
+    /** Echte Bedienung zählt für die Verwaltung nur, solange weder Stand noch Pult offen ist. */
+    fun userInteracted() {
+        if (_stand.value == null && _pult.value == null) verwaltung.userInteracted()
+    }
     fun closePult() { _pult.value = null }
     private val _openTodo = MutableStateFlow<TodoOpenRequest?>(null)
     val openTodo: StateFlow<TodoOpenRequest?> = _openTodo
@@ -825,7 +838,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             }
             val start = api.passkeyBegin()
             val answer = try {
-                Passkeys.get(activity, start.options)
+                Passkeys.get(activity, api.server, start.options)
             } catch (e: Passkeys.Cancelled) {
                 return@passkey null
             }
@@ -874,12 +887,25 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 if (paired != null) {
                     val slot = accounts.slotFor(server)
                     val target = accounts.store(slot)
-                    target.currentAccount()?.let { old ->
+                    val previous = target.currentAccount()
+                    previous?.let { old ->
                         // Dieselbe Instanz neu verbunden: altes Gerät abmelden
                         runCatching { PushSetup.disable(context, target) }
                         runCatching { Api(old.server, old.token).logout(old.deviceId) }
+                        // und wie beim Abmelden durch den Server aufräumen: Ausweise, Stand,
+                        // Noten und Zwischenspeicher weg, ungesendete Belege in die Quarantäne
+                        // (gleiches Mitglied holt sie gleich zurück); Verwaltung sofort zu, das
+                        // Konto wird gleich ohnehin das gewählte (Sicherheitsprüfung 29.11.2026, AND-H03)
+                        withContext(Dispatchers.IO) {
+                            de.hubiplan.app.sync.Kontobereinigung.local(context, old, byServer = true)
+                        }
+                        resetAdmin()
                     }
                     target.save(server, paired, alias.takeIf { created })
+                    if (previous != null) {
+                        val others = accounts.list().filter { it.first != slot }.map { it.second }
+                        de.hubiplan.app.sync.Kontobereinigung.webData(context, previous.server, others)
+                    }
                     // Belege aus einer früheren Anmeldung desselben Mitglieds zurückholen (Fachfrage 16)
                     target.currentAccount()?.let { now ->
                         val back = withContext(Dispatchers.IO) {

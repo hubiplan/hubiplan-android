@@ -100,6 +100,8 @@ object LocalAccountData {
         now: Long,
         move: (File, File) -> Boolean = { from, to -> from.renameTo(to) },
     ): Boolean {
+        // Auswahlcaches gehören nicht in die Quarantäne: sofort löschen (AND-M01)
+        source.listFiles().orEmpty().filter { it.isFile && it.name.endsWith(".dat") }.forEach { it.delete() }
         val files = entries(source)
         if (files.isEmpty()) {
             source.deleteRecursively()
@@ -169,8 +171,7 @@ object LocalAccountData {
             if (folder !in FOLDERS) continue
             val target = dir(context, folder, accountKey).apply { mkdirs() }
             var complete = true
-            for (file in box.listFiles().orEmpty()) {
-                if (file.name == OWNER || file.name.endsWith(".tmp")) continue
+            for (file in entries(box)) {
                 val ok = runCatching {
                     val plain = DraftCrypto.open(who.alias, file.readBytes())
                     val tmp = File(target, file.name + ".tmp")
@@ -210,7 +211,12 @@ object LocalAccountData {
     private fun keyAlias(box: File, who: Owner?): String? =
         who?.alias ?: box.name.substringAfter("-k-", "").takeIf { it.isNotEmpty() }?.let { "hubiplan-daten-$it" }
 
-    private fun entries(box: File) = box.listFiles().orEmpty().filter { it.name != OWNER && !it.name.endsWith(".tmp") }
+    /**
+     * Nur ungesendete Vorgänge (`.bin`). Zwischengespeicherte Auswahlen (`auswahl-*.dat`:
+     * Kontostände, Kategorien, Unterschrift) zählen nie als Vorgang: Sie kommen nicht in die
+     * Quarantäne, nicht zurück und nicht in den Export (Sicherheitsprüfung 29.11.2026, AND-M01).
+     */
+    private fun entries(box: File) = box.listFiles().orEmpty().filter { it.isFile && it.name.endsWith(".bin") }
 
     /** Ergebnis von [sweep]: endgültig gelöscht nach [FINAL_DAYS] bzw. weil unlesbar. */
     data class Sweep(val expired: Int, val unreadable: Int)

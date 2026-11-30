@@ -212,7 +212,7 @@ class Verwaltungszugang(
     fun unlockWithPasskey(activity: Context) = unlockWith { api, adminKey ->
         val start = api.passkeyBegin()
         val answer = try {
-            Passkeys.get(activity, start.options)
+            Passkeys.get(activity, api.server, start.options)
         } catch (e: Passkeys.Cancelled) {
             return@unlockWith null
         }

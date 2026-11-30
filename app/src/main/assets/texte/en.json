@@ -1707,5 +1707,6 @@
  "Nachweise": "Certificates",
  "Mehr": "More",
  "Hinweise der Verwaltung („Zu erledigen“)": "Administration notices (“To do”)",
- "Was in der Verwaltung auf dich wartet": "What is waiting for you in administration"
+ "Was in der Verwaltung auf dich wartet": "What is waiting for you in administration",
+ "Dieser Passkey gehört nicht zu der verbundenen Adresse. Die Anmeldung wurde abgebrochen.": "This passkey does not belong to the connected address. Sign-in was cancelled."
 }

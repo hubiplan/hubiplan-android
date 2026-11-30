@@ -87,7 +87,6 @@ fun StandScreen(session: StandSession, onClose: () -> Unit) {
         val file = de.hubiplan.app.data.Kamerafotos.neu(context, "stand")
         val uri = FileProvider.getUriForFile(context, "${context.packageName}.dateien", file)
         photo = uri
-        AdminAway.allow()
         takePicture.launch(uri)
     }
 
@@ -221,12 +220,10 @@ fun StandScreen(session: StandSession, onClose: () -> Unit) {
                                             startCamera()
                                         } else {
                                             notice = tr("Ohne Zugriff auf die Kamera bitte ein Bild aus der Galerie wählen.")
-                                            AdminAway.allow()
                                             pickImage.launch("image/*")
                                         }
                                     }
                                 } else {
-                                    AdminAway.allow()
                                     pickImage.launch("image/*")
                                 }
                                 return true
