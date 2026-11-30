@@ -71,4 +71,22 @@ class Sicherheitspruefung1129Test {
         val danach = vm.substringAfter("target.save(server, paired").substringBefore("LocalAccountData.adopt")
         assertTrue(danach.contains("Kontobereinigung.webData("))
     }
+
+    @Test
+    fun hintergrundNotenSchreibenNurFuerVerbundenesKonto() {
+        // AND-L01: jedes Schreiben des Hintergrund-Abgleichs über ifCurrent
+        val worker = File("src/main/java/de/hubiplan/app/sync/SyncWorker.kt").readText()
+        assertTrue(worker.contains("NotenSync(api, notes, id, writeIf)"))
+        assertTrue(worker.contains("store.ifCurrent(account) { write() }"))
+        val sync = quelle("data/NotenSync.kt")
+        assertFalse(sync.contains("\n        withContext(Dispatchers.IO) { runCatching { store.save("))
+    }
+
+    @Test
+    fun abmeldenLoeschtExport() {
+        // AND-L02: Klartext-Export nicht bis zum nächsten Aufräumen
+        val daten = quelle("data/LocalAccountData.kt")
+        val forget = daten.substringAfter("private fun forgetShared(").substringBefore("\n    }")
+        assertTrue(forget.contains("File(context.cacheDir, EXPORT).deleteRecursively()"))
+    }
 }
