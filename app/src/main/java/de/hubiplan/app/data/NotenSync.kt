@@ -3,15 +3,27 @@ package de.hubiplan.app.data
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-/** Mappen abgleichen und Dateien laden; gemeinsam für Oberfläche und Hintergrund-Abgleich. */
-class NotenSync(private val api: Api, private val store: NotenStore, private val accessId: Int) {
+/**
+ * Mappen abgleichen und Dateien laden; gemeinsam für Oberfläche und Hintergrund-Abgleich.
+ * [writeIf]: jedes Schreiben auf das Gerät läuft hierdurch. Der Hintergrund-Abgleich schreibt
+ * nur, solange das Konto noch verbunden ist; sonst legte ein laufender Download nach dem
+ * Abmelden gelöschte Noten und ihren Schlüssel neu an (Sicherheitsprüfung 29.11.2026, AND-L01).
+ */
+class NotenSync(
+    private val api: Api,
+    private val store: NotenStore,
+    private val accessId: Int,
+    private val writeIf: suspend (suspend () -> Unit) -> Unit = { it() },
+) {
 
     /** Mappen vom Server holen, speichern und Verwaistes löschen. */
     suspend fun refresh(): ScoreFolders {
         val folders = api.scoreFolders(accessId)
-        withContext(Dispatchers.IO) {
-            store.saveFolders(accessId, folders)
-            store.prune(accessId, folders)
+        writeIf {
+            withContext(Dispatchers.IO) {
+                store.saveFolders(accessId, folders)
+                store.prune(accessId, folders)
+            }
         }
         return folders
     }
@@ -35,7 +47,7 @@ class NotenSync(private val api: Api, private val store: NotenStore, private val
     private suspend fun load(score: ScoreFile, variant: String, format: String, transpose: String, layout: String): ByteArray {
         withContext(Dispatchers.IO) { store.read(accessId, score, variant) }?.let { return it }
         val download = api.scoreFile(accessId, score.url, format, transpose, layout = layout)
-        withContext(Dispatchers.IO) { runCatching { store.save(accessId, score, variant, download.body) } }
+        writeIf { withContext(Dispatchers.IO) { runCatching { store.save(accessId, score, variant, download.body) } } }
         return download.body
     }
 

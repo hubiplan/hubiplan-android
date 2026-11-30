@@ -80,7 +80,7 @@ object IcsLeser {
         val location = text(first("LOCATION")?.value)
         val description = text(first("DESCRIPTION")?.value)
         val conference = event.filter { it.name == "CONFERENCE" }.map { it.value.trim() }
-            .firstOrNull { it.startsWith("https://") && it.length <= 500 }
+            .firstOrNull { it.length <= 500 && safeExternalUrl(it) != null }
         val video = conference ?: listOf(location, description).firstNotNullOfOrNull { videoLink(it) } ?: ""
         val endTime = if (allDay) null else to?.takeIf { it.toLocalDate() == from.toLocalDate() && it.isAfter(from) }?.toLocalTime()
         return IcsTermin(
@@ -96,21 +96,36 @@ object IcsLeser {
         )
     }
 
-    /** Videolink (Nextcloud Talk, Jitsi, Teams, Zoom, Meet, BigBlueButton) im Text. */
-    fun videoLink(text: String): String? =
-        VIDEO_LINK.find(text)?.value?.trimEnd('.', ',', ';', ')')?.takeIf { it.length <= 500 }
+    /**
+     * Videolink (Nextcloud Talk, Jitsi, Teams, Zoom, Meet, BigBlueButton) im Text. Linear
+     * (Sicherheitsprüfung 29.11.2026, AND-L03): Der Text wird an Leer- und Trennzeichen geteilt,
+     * und je Stück wird nur ab dem ersten `https://` gesucht. Ein Treffer reicht nie über ein
+     * Trennzeichen hinaus, und ein späterer Anfang im selben Stück fände nichts anderes.
+     */
+    fun videoLink(text: String): String? {
+        for (token in text.split(TRENNER)) {
+            val start = token.indexOf("https://", ignoreCase = true)
+            if (start < 0) continue
+            val match = VIDEO_LINK.matchAt(token, start) ?: continue
+            return match.value.trimEnd('.', ',', ';', ')').takeIf { it.length <= 500 }
+        }
+        return null
+    }
+
+    private val TRENNER = Regex("[\\s<>\"'\\\\]+")
 
     private fun entfalten(text: String): List<Zeile> {
         val raw = text.replace("\r\n", "\n").replace('\r', '\n').split('\n')
-        val joined = mutableListOf<String>()
+        // StringBuilder statt wiederholtem Anhängen an Strings (AND-L03)
+        val joined = mutableListOf<StringBuilder>()
         for (line in raw) {
             if ((line.startsWith(" ") || line.startsWith("\t")) && joined.isNotEmpty()) {
-                joined[joined.lastIndex] = joined.last() + line.substring(1)
+                joined.last().append(line, 1, line.length)
             } else if (line.isNotBlank()) {
-                joined += line
+                joined += StringBuilder(line)
             }
         }
-        return joined.mapNotNull(::zeile)
+        return joined.mapNotNull { zeile(it.toString()) }
     }
 
     /** „NAME;PARAM=WERT;…:Wert“; Doppelpunkte in Anführungszeichen gehören zum Parameter. */
