@@ -1,0 +1,2 @@
+• More security: passkey sign-in only works for the connected instance, and administration is locked in stand mode.
+• Reconnecting the same instance cleans up the old account; signing out also deletes unsent items.
