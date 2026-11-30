@@ -20,6 +20,7 @@ import de.hubiplan.app.data.CardState
 import de.hubiplan.app.data.CashReceiptPage
 import de.hubiplan.app.data.CircularItem
 import de.hubiplan.app.data.DepartmentItem
+import de.hubiplan.app.data.DeptMemberDetail
 import de.hubiplan.app.data.DuplicateItem
 import de.hubiplan.app.data.EventDetail
 import de.hubiplan.app.data.EventList
@@ -95,7 +96,8 @@ import org.junit.Test
  * Die Typen der App passen zu echten Antworten des Servers.
  *
  * HUBIplan zeichnet die Antworten auf, die die App im Mitgliederbereich und in der Verwaltung
- * liest, abgerufen mit dem Geräteschlüssel und dem Vorstandsschlüssel für den Demoverein (dort `backend/config/app_antworten.json`, dazu die
+ * liest, abgerufen mit dem Geräteschlüssel und dem Vorstandsschlüssel für den Demoverein, auch für eine
+ * Untereinheit (dort `backend/config/app_antworten.json`, dazu die
  * Form jeder Antwort in `app_schnittstelle.json`). Die Kopien liegen unter
  * `app/src/test/resources/schnittstelle/`; `scripts/schnittstelle.sh` zieht sie nach.
  * Nur erfundene Daten.
@@ -186,6 +188,20 @@ class AntwortenTest {
         "${U}tasks/" to serializer<AdminTasks>(),
         "${U}todos/" to serializer<TodoList>(),
         "${U}todos/<id>/" to serializer<TodoItem>(),
+        // Verwaltung einer Untereinheit (Rolle nur dort, z. B. Zugführung): dieselben Typen,
+        // nur die Akte liest `deptMember` mit eigenem Typ
+        "${D}bookings/" to serializer<BookingRequests>(),
+        "${D}events/" to serializer<AdminEventList>(),
+        "${D}events/<id>/" to serializer<AdminEvent>(),
+        "${D}events/<id>/responses/" to serializer<AdminResponses>(),
+        "${D}meetings/" to serializer<List<MeetingItem>>(),
+        "${D}meetings/<id>/" to serializer<MeetingItem>(),
+        "${D}meetings/<id>/attendance/" to serializer<AttendanceList>(),
+        "${D}meetings/<id>/live/" to serializer<LeadLive>(),
+        "${D}members/" to serializer<MemberPage>(),
+        "${D}members/<id>/" to serializer<DeptMemberDetail>(),
+        "${D}todos/" to serializer<TodoList>(),
+        "${D}todos/<id>/" to serializer<TodoItem>(),
     )
 
     private fun datei(name: String): JsonElement =
@@ -260,5 +276,6 @@ class AntwortenTest {
         const val P = "/api/portal/<zugang>/"
         const val V = "/api/app/v1/admin/"
         const val U = "/api/app/v1/admin/u/<einheit>/"
+        const val D = "/api/app/v1/admin/d/<untereinheit>/"
     }
 }
