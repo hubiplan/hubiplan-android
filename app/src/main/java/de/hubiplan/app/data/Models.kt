@@ -35,8 +35,6 @@ data class AdminUnit(
     val permissions: List<String> = emptyList(),
     /** "u": Einheit mit Rollen dort · "d": Untereinheit mit Rollen nur dort (Zugführung, B4) */
     val scope: String = "u",
-    /** Rechte als Bereiche mit Stufen (Server ab November 2026): neue Codes gelten */
-    val stufen: Boolean = false,
     /** Eingeschaltete Module (Server ab 08.11.2026; ältere: leer) */
     val modules: List<String> = emptyList(),
     /** Hauptmenüpunkte der Einheit wie im Browser (Menü frei anordnen; ältere Server: leer) */
@@ -62,11 +60,10 @@ data class AdminDepartment(
     @SerialName("club_name") val clubName: String = "",
     val events: Boolean = true,
     val permissions: List<String> = emptyList(),
-    val stufen: Boolean = false,
     /** Module des Vereins (Server ab 21.11.2026; ältere: leer) */
     val modules: List<String> = emptyList(),
 ) {
-    fun asUnit(): AdminUnit = AdminUnit(id, name, "department", permissions, "d", stufen, modules)
+    fun asUnit(): AdminUnit = AdminUnit(id, name, "department", permissions, "d", modules)
 }
 
 @Serializable

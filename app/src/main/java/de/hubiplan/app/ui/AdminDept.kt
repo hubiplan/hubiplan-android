@@ -37,8 +37,6 @@ import de.hubiplan.app.tr
 
 // Verwaltung in der App, Schritt B4: Mitglied einer Untereinheit (Zugführung)
 
-const val DEPT_MEMBERS_EDIT = "dept.members.edit"
-
 private val CONTACT_KEYS = listOf("phone", "email", "street", "postal_code", "city")
 
 /** Kontaktdaten der Untereinheit-Ansicht als Feldwerte (für das Bearbeiten). */

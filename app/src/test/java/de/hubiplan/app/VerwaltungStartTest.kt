@@ -22,7 +22,6 @@ class VerwaltungStartTest {
         1,
         "Verein",
         permissions = listOf("todos.view", "members.view", "events.view", "finance.view", "finance.edit", "billing.view"),
-        stufen = true,
     )
 
     @Test
@@ -89,8 +88,8 @@ class VerwaltungStartTest {
         val ohneKasse = verein.copy(permissions = listOf("todos.view", "events.view", "finance.view"))
         assertEquals(listOf(NeuAktion.TERMIN, NeuAktion.AUFGABE), neuAktionen(ohneKasse))
         // Untereinheit: nie Kasse
-        val zug = AdminUnit(4, "Zug", scope = "d", permissions = listOf("todos.view", "events.view", "finance.edit"), stufen = true)
+        val zug = AdminUnit(4, "Zug", scope = "d", permissions = listOf("todos.view", "events.view", "finance.edit"))
         assertEquals(listOf(NeuAktion.TERMIN, NeuAktion.AUFGABE), neuAktionen(zug))
-        assertEquals(emptyList<NeuAktion>(), neuAktionen(AdminUnit(2, "Verein", permissions = listOf("members.view"), stufen = true)))
+        assertEquals(emptyList<NeuAktion>(), neuAktionen(AdminUnit(2, "Verein", permissions = listOf("members.view"))))
     }
 }

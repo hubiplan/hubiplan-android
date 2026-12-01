@@ -55,8 +55,6 @@ import de.hubiplan.app.trk
 
 // Verwaltung in der App, Schritt B3: Termine der Einheit und Rückmeldungen
 
-const val EVENTS_MANAGE = "events.manage"
-
 /** Kommende Termine (ein halbes Jahr), mit „Neuer Termin“ für alle mit Terminrecht. */
 @Composable
 fun EventsSection(

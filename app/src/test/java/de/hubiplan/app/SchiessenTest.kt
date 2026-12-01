@@ -61,7 +61,7 @@ class SchiessenTest {
 
     @Test
     fun bereichNurMitModulUndRecht() {
-        val schiessmeister = AdminUnit(1, "Verein", permissions = listOf("competitions.results"), stufen = true, modules = listOf("competitions"))
+        val schiessmeister = AdminUnit(1, "Verein", permissions = listOf("results.edit"), modules = listOf("competitions"))
         assertTrue(showsCompetitions(schiessmeister))
         assertTrue(Section.COMPETITIONS in sectionsFor(schiessmeister))
         assertTrue(showsCompetitions(schiessmeister.copy(permissions = listOf("results.edit"))))
