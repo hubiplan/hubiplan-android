@@ -42,15 +42,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.graphics.vector.addPathNodes
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.unit.dp
 import de.hubiplan.app.data.ApiException
 import de.hubiplan.app.data.FolderItem
 import de.hubiplan.app.data.LocalAccountData
@@ -66,16 +62,6 @@ import de.hubiplan.app.trn
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-
-/** Notenschlüssel-Symbol für die Navigationsleiste (Material „music_note“, Apache 2.0). */
-val NotenSymbol: ImageVector by lazy {
-    ImageVector.Builder("Noten", 24.dp, 24.dp, 24f, 24f).apply {
-        addPath(
-            pathData = addPathNodes("M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"),
-            fill = SolidColor(androidx.compose.ui.graphics.Color.Black),
-        )
-    }.build()
-}
 
 /**
  * Bereich „Noten“ (Konzept Noten in der App, N3): feste Mappen und Termine, Suche über alles,

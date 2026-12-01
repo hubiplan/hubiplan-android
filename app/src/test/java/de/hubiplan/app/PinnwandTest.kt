@@ -6,7 +6,6 @@ import de.hubiplan.app.data.json
 import de.hubiplan.app.push.PushMessage
 import de.hubiplan.app.ui.IchBereich
 import de.hubiplan.app.ui.ichBereiche
-import de.hubiplan.app.ui.pinboardSummary
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -32,9 +31,6 @@ class PinnwandTest {
         assertEquals(1, list.newCount)
         assertEquals("/api/portal/9/pinboard/2/photos/5/", list.notices[0].photos[0].url)
         assertEquals(4, list.targets.single().department)
-        assertEquals("1 neuer Beitrag", pinboardSummary(list))
-        assertEquals("Kurze Neuigkeiten aus dem Verein", pinboardSummary(list.copy(notices = list.notices.map { it.copy(new = false) })))
-        assertEquals("Noch keine Beiträge", pinboardSummary(PinboardList()))
     }
 
     @Test

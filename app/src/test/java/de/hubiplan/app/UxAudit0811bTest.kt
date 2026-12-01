@@ -5,13 +5,11 @@ import de.hubiplan.app.data.MyPlacing
 import de.hubiplan.app.data.Network
 import de.hubiplan.app.data.errorMessage
 import de.hubiplan.app.ui.Section
-import de.hubiplan.app.ui.Symbole
 import de.hubiplan.app.ui.Tab
 import de.hubiplan.app.ui.formatSince
 import de.hubiplan.app.ui.offlineText
 import de.hubiplan.app.ui.placingLine
 import de.hubiplan.app.ui.problem
-import de.hubiplan.app.ui.sectionIcon
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -87,9 +85,6 @@ class UxAudit0811bTest {
         assertEquals("Datenänderungen, Fotos und Termine, die auf dich warten", Section.TASKS.hint)
         assertEquals("Aufgaben verteilen", Section.TODOS.label)
         assertNotEquals(Tab.AUFGABEN.label, Section.TODOS.label)
-        assertEquals(Symbole.ZuErledigen, sectionIcon(Section.TASKS))
-        assertEquals(Symbole.Kassenbuch, sectionIcon(Section.FINANCE))
-        assertEquals(Symbole.Rechnungen, sectionIcon(Section.BILLING))
         listOf("AdminPane.kt", "MainScreen.kt").forEach { f ->
             listOf("ShoppingCart", "Icons.Filled.Notifications", "Icons.Filled.Build").forEach { assertFalse("$f: $it", it in src(f)) }
         }

@@ -49,18 +49,10 @@ import de.hubiplan.app.data.PinboardList
 import de.hubiplan.app.data.PortalAccess
 import de.hubiplan.app.data.SafeBitmap
 import de.hubiplan.app.tr
-import de.hubiplan.app.trn
 import java.util.UUID
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-
-/** Kurzstand rechts neben „Pinnwand“. */
-internal fun pinboardSummary(list: PinboardList): String = when {
-    list.newCount > 0 -> trn("1 neuer Beitrag", "{n} neue Beiträge", list.newCount)
-    list.notices.isEmpty() -> tr("Noch keine Beiträge")
-    else -> tr("Kurze Neuigkeiten aus dem Verein")
-}
 
 /** Zweite Zeile eines Beitrags: wer, wann, bis wann. */
 internal fun pinNoticeLine(n: PinNotice): String = listOfNotNull(

@@ -128,10 +128,6 @@ class NotenStore(private val context: Context, accountKey: String) {
         prefs.edit().putString(key, ids.joinToString(",")).apply()
     }
 
-    fun forgetPrefs() {
-        prefs.edit().clear().apply()
-    }
-
     companion object {
         const val FOLDER = "noten"
         private const val RECENT = 12

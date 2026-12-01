@@ -12,7 +12,6 @@ import de.hubiplan.app.data.trainingTime
 import de.hubiplan.app.ui.IchBereich
 import de.hubiplan.app.ui.ichBereiche
 import de.hubiplan.app.ui.trainingScan
-import de.hubiplan.app.ui.trainingSummary
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -53,8 +52,6 @@ class TrainingTest {
         val log = t.shooting!!
         assertTrue(log.entries.single().canWithdraw)
         assertEquals("Kurzwaffe · .22 lr · Schießstand Beispielhausen · anderer Verein", shootingDetails(log.entries.single()))
-        assertEquals("Einchecken ist offen", trainingSummary(t))
-        assertEquals("Dieses Jahr 14-mal da", trainingSummary(t.copy(checkin = emptyList())))
         val lines = evaluationLines(log.evaluation)
         assertEquals("Erwerb (Abs. 3): letzte 12 Monate: erfüllt", lines.first())
         assertTrue(lines.any { it.startsWith("Längere Pause: 140 Tage") })

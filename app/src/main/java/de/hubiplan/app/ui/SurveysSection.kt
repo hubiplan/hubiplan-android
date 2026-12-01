@@ -82,16 +82,6 @@ internal fun surveyLine(s: MemberSurvey): String = listOfNotNull(
     if (s.anonymous) tr("anonym") else null,
 ).joinToString(" · ")
 
-/** Kurzstand rechts neben „Umfragen“. */
-internal fun surveySummary(list: SurveyList): String {
-    val waiting = list.surveys.count { it.waiting }
-    return when {
-        waiting > 0 -> trn("1 wartet auf dich", "{n} warten auf dich", waiting)
-        list.surveys.any { it.isOpen } -> tr("alle beantwortet")
-        else -> tr("Keine offenen Umfragen")
-    }
-}
-
 /**
  * Umfragen unter „Ich“ (HUBIplan Umfragen, Stufe U2): offene zuerst, Antworten abgeben, ändern
  * oder zurückziehen, Ergebnis und „Zusage übernehmen“. Nichts wird auf dem Gerät gespeichert.

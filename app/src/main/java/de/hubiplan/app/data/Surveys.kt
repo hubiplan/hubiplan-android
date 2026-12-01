@@ -176,6 +176,3 @@ fun MemberSurvey.answerPayload(draft: Map<Int, SurveyAnswerRow>): JsonObject {
     }
     return JsonObject(mapOf("answers" to JsonArray(rows)))
 }
-
-/** Zahl der Umfragen, die noch auf eine Antwort warten (Kurzstand unter „Ich“). */
-fun SurveyList.waitingCount(): Int = surveys.count { it.waiting }

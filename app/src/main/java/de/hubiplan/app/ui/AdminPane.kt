@@ -12,13 +12,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AccountBox
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.DateRange
-import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Star
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
@@ -859,24 +853,6 @@ private fun BereichKarte(bereiche: List<Section>, onOpen: (Section) -> Unit) {
             Zeile(s.label, detail = s.hint, symbol = strichsymbol(sectionSymbol(s)), onClick = { onOpen(s) })
         }
     }
-}
-
-/** Symbole nach `docs/begriffe.md` (UX-Audit 08.11. A-04): keine Glocke, kein Einkaufswagen. */
-internal fun sectionIcon(s: Section) = when (s) {
-    Section.TASKS -> Symbole.ZuErledigen
-    Section.TODOS -> Icons.Filled.CheckCircle
-    Section.MEMBERS -> Icons.Filled.Person
-    Section.APPLICATIONS -> Icons.Filled.AccountBox
-    Section.BOOKINGS -> Icons.Filled.LocationOn
-    Section.MEETINGS -> Icons.Filled.Star
-    Section.EVENTS -> Icons.Filled.DateRange
-    Section.FINANCE -> Symbole.Kassenbuch
-    Section.BILLING -> Symbole.Rechnungen
-    Section.OCCASIONS -> Icons.Filled.Star
-    Section.COMPETITIONS -> Icons.Filled.LocationOn
-    Section.PARTNERS -> Icons.Filled.AccountBox
-    Section.QUALIFICATIONS -> Icons.Filled.CheckCircle
-    Section.OBLIGATIONS -> Icons.Filled.DateRange
 }
 
 @Composable
