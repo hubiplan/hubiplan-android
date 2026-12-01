@@ -12,8 +12,11 @@ class KeyMaintenance(private val context: Context, private val accounts: Account
     suspend fun renew(server: String, token: String): String? {
         val store = accounts.allStores().firstOrNull { it.currentAccount()?.server == server } ?: return null
         val account = store.currentAccount() ?: return null
-        // Schon erneuert (z. B. vor einem Neustart der App)
-        if (account.token != token) return account.token
+        // Der gespeicherte Schlüssel ist ein anderer: [token] gehört zu einem Konto, das
+        // inzwischen abgemeldet oder neu verbunden wurde. Dessen Anfrage darf nicht mit dem
+        // Schlüssel des jetzigen Kontos wiederholt werden. Eine Erneuerung in dieser Sitzung
+        // kennt [DeviceTokens] schon und fragt hier gar nicht erst.
+        if (account.token != token) return null
         val alias = account.keyAlias ?: return null
         return try {
             val api = Api(server, token)

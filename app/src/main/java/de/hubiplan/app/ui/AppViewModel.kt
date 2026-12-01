@@ -233,6 +233,13 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         if (_stand.value == null && _pult.value == null) verwaltung.userInteracted()
     }
     fun closePult() { _pult.value = null }
+
+    /** Stand und Pult gehören zum Konto, das sie geöffnet hat: beim Wechsel, Abmelden und
+     *  Neuverbinden schließen, auch wenn das nächste Konto auf derselben Instanz liegt. */
+    private fun closeFullscreen() {
+        _stand.value = null
+        _pult.value = null
+    }
     private val _openTodo = MutableStateFlow<TodoOpenRequest?>(null)
     val openTodo: StateFlow<TodoOpenRequest?> = _openTodo
     private val _selectedTodo = MutableStateFlow<de.hubiplan.app.data.TodoTarget?>(null)
@@ -455,6 +462,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     private suspend fun switchTo(slot: Int) {
         accounts.setActive(slot)
+        closeFullscreen()
         _canSend.value = false
         _unreadCirculars.value = emptySet()
         resetAdmin()
@@ -514,6 +522,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             runCatching { DeviceCalendar(context).removeCalendarsExcept(emptySet(), server) }
         }
         if (!removed) return
+        if (wasActive) closeFullscreen()
         runCatching { pushCleanup?.invoke() }
         // Speicher der eingebetteten Webansicht (Standmodus) nicht über die Abmeldung hinaus
         // behalten (Gesamtaudit 19.11.2026, S-09)
@@ -916,6 +925,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                         belege.restored(back)
                     }
                     accounts.setActive(slot)
+                    closeFullscreen()
                     if (viaLink) _pairedAs.value = PairedNotice(paired.user.display, paired.user.email, server)
                     _connect.value = ConnectState()
                     _theme.value = null

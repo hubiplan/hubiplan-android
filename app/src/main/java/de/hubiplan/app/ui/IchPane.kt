@@ -386,8 +386,11 @@ internal class Viewer(
         messages?.show(tr("„{name}“ wird geladen …", "name" to name))
         scope.launch {
             try {
+                val konto = vm.localAccountKey()
                 val bytes = load(api)
-                val file = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { Ansicht.store(context, vm.localAccountKey().orEmpty(), name, bytes) }
+                // Inzwischen abgemeldet oder Konto gewechselt: nichts im Ordner des anderen ablegen
+                if (vm.localAccountKey() != konto) return@launch
+                val file = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { Ansicht.store(context, konto.orEmpty(), name, bytes) }
                 messages?.host?.currentSnackbarData?.dismiss()
                 fail(openForViewing(context, file, mime))
             } catch (e: ApiException) {
