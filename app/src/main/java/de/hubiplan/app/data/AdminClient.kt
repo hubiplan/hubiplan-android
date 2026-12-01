@@ -289,9 +289,6 @@ class AdminClient(
 
     // --- Quittung mit Unterschrift ---
 
-    suspend fun cashReceipts(page: Int): CashReceiptPage =
-        decodeApi(get("finance/cash-receipts/?page=$page&page_size=30"))
-
     suspend fun cashReceiptItem(id: Int): CashReceiptItem = decodeApi(get("finance/cash-receipts/$id/"))
 
     /** PDF der Quittung (Entwurf: Vorschau, abgeschlossen: das gespeicherte, storniert: mit Vermerk). */
@@ -300,9 +297,6 @@ class AdminClient(
     /** Eigene hinterlegte Unterschrift (gilt für alle Einheiten). */
     suspend fun storedSignature(): StoredSignature =
         decodeApi(use().admin("GET", SIGNATURE_PATH).text)
-
-    suspend fun saveStoredSignature(strokes: SignatureStrokes): StoredSignature =
-        decodeApi(use().admin("PUT", SIGNATURE_PATH, json.encodeToString(SignatureStrokes.serializer(), strokes)).text)
 
     /**
      * Auf dem Telefon vorbereitete Quittung senden und abschließen: anlegen, beide
@@ -360,11 +354,6 @@ class AdminClient(
     }
 
     // --- B4: Untereinheit (Zugführung) ---
-
-    suspend fun deptMembers(search: String, page: Int): MemberPage {
-        val q = URLEncoder.encode(search.trim(), "UTF-8")
-        return decodeApi(get("members/?suche=$q&page=$page&page_size=50"))
-    }
 
     suspend fun deptMember(id: Int): DeptMemberDetail = decodeApi(get("members/$id/"))
 

@@ -49,12 +49,6 @@ import java.util.UUID
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-/** Kurzstand rechts neben „Training“. */
-internal fun trainingSummary(t: MemberTraining): String = when {
-    t.checkin.any { !it.present } -> tr("Einchecken ist offen")
-    else -> tr("Dieses Jahr {n}-mal da", "n" to t.countYear)
-}
-
 /** Ergebnis eines Scans prüfen: eigene Instanz, eigener Verein, gültiger Code. */
 internal fun trainingScan(text: String, server: String, access: PortalAccess): Pair<TrainingLink?, String?> {
     val link = TrainingLink.parse(text) ?: return null to tr("Das ist kein QR-Code zum Einchecken ins Training.")

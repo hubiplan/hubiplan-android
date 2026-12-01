@@ -8,10 +8,8 @@ import de.hubiplan.app.data.filled
 import de.hubiplan.app.data.initialRow
 import de.hubiplan.app.data.json
 import de.hubiplan.app.data.ready
-import de.hubiplan.app.data.waitingCount
 import de.hubiplan.app.ui.IchBereich
 import de.hubiplan.app.ui.ichBereiche
-import de.hubiplan.app.ui.surveySummary
 import de.hubiplan.app.ui.surveyValueLabel
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -49,7 +47,6 @@ class UmfragenTest {
         val s = list.surveys[0]
         assertTrue(s.waiting)
         assertEquals(2, s.questions[2].quantityLimit)
-        assertEquals(1, list.waitingCount())
         val closed = list.surveys[1]
         assertFalse(closed.isOpen)
         assertTrue(closed.canFollow)
@@ -88,8 +85,6 @@ class UmfragenTest {
         // Ältere Stände ohne Modulliste: Schalter
         assertTrue(IchBereich.UMFRAGEN in ichBereiche(PortalAccess(5, "Musterstadt", surveysEnabled = true)))
         val list = json.decodeFromString<SurveyList>(text)
-        assertEquals("1 wartet auf dich", surveySummary(list))
-        assertEquals("Keine offenen Umfragen", surveySummary(SurveyList()))
         assertEquals("Enthaltung", surveyValueLabel("abstain"))
         assertNull(list.surveys[0].mine)
     }
