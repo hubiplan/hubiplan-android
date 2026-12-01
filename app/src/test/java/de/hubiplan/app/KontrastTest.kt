@@ -1,15 +1,15 @@
 package de.hubiplan.app
 
-import de.hubiplan.app.ui.BLACK
-import de.hubiplan.app.ui.DARK_SURFACE
-import de.hubiplan.app.ui.LIGHT_SURFACE
-import de.hubiplan.app.ui.WHITE
-import de.hubiplan.app.ui.contrast
+import de.hubiplan.app.logik.BLACK
+import de.hubiplan.app.logik.DARK_SURFACE
+import de.hubiplan.app.logik.LIGHT_SURFACE
+import de.hubiplan.app.logik.WHITE
+import de.hubiplan.app.logik.contrast
 import de.hubiplan.app.ui.germanDate
-import de.hubiplan.app.ui.mix
-import de.hubiplan.app.ui.parseHexColor
-import de.hubiplan.app.ui.readableOn
-import de.hubiplan.app.ui.withContrast
+import de.hubiplan.app.logik.mix
+import de.hubiplan.app.logik.parseHexColor
+import de.hubiplan.app.logik.readableOn
+import de.hubiplan.app.logik.withContrast
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

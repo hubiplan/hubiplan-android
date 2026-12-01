@@ -20,6 +20,8 @@ import de.hubiplan.app.data.MyPlacing
 import de.hubiplan.app.data.MyResults
 import de.hubiplan.app.data.PortalAccess
 import de.hubiplan.app.tr
+import de.hubiplan.app.logik.formatPlainDate
+import de.hubiplan.app.logik.userText
 
 /**
  * „Meine Ergebnisse“ im Profil (Wettbewerbe Schritt 5): eigene Starts mit Platz und Wert,

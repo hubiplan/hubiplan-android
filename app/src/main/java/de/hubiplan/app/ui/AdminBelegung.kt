@@ -30,6 +30,8 @@ import de.hubiplan.app.data.bookingRequests
 import de.hubiplan.app.data.decideBooking
 import de.hubiplan.app.tr
 import kotlinx.coroutines.launch
+import de.hubiplan.app.logik.formatDate
+import de.hubiplan.app.logik.formatDayTime
 
 /** Zeitraum einer Anfrage: ganztägig nur mit Datum (Ende ist 0 Uhr des Folgetags). */
 fun bookingRequestWhen(b: BookingRequest): String {

@@ -16,7 +16,7 @@ import de.hubiplan.app.ui.Section
 import de.hubiplan.app.ui.prizeLine
 import de.hubiplan.app.ui.rankingRowLine
 import de.hubiplan.app.ui.sectionsFor
-import de.hubiplan.app.ui.showsCompetitions
+import de.hubiplan.app.logik.showsCompetitions
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull

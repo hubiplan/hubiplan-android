@@ -28,6 +28,10 @@ import de.hubiplan.app.data.CompanyOverview
 import de.hubiplan.app.data.PortalAccess
 import de.hubiplan.app.tr
 import kotlinx.coroutines.launch
+import de.hubiplan.app.logik.formatPlainDate
+import de.hubiplan.app.logik.Problem
+import de.hubiplan.app.logik.problem
+import de.hubiplan.app.logik.userText
 
 /** Zeitraum und Beitrag eines Mitarbeiters in einer Zeile (wie im Browser). */
 fun companyMemberLine(m: CompanyMember): String = listOfNotNull(

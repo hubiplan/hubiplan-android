@@ -35,6 +35,8 @@ import de.hubiplan.app.data.ApiException
 import de.hubiplan.app.data.Sender
 import kotlinx.coroutines.launch
 import de.hubiplan.app.tr
+import de.hubiplan.app.logik.recipientSummary
+import de.hubiplan.app.logik.recipientTotal
 
 private fun verwaltungGesperrt(): String =
     tr("Die Verwaltung ist gesperrt. Bitte unter „Verwaltung“ entsperren und dann erneut senden.")

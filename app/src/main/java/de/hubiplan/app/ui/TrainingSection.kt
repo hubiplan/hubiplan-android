@@ -48,6 +48,11 @@ import de.hubiplan.app.trn
 import java.util.UUID
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import de.hubiplan.app.logik.formatPlainDate
+import de.hubiplan.app.logik.parseGermanDate
+import de.hubiplan.app.logik.Problem
+import de.hubiplan.app.logik.problem
+import de.hubiplan.app.logik.userText
 
 /** Ergebnis eines Scans prüfen: eigene Instanz, eigener Verein, gültiger Code. */
 internal fun trainingScan(text: String, server: String, access: PortalAccess): Pair<TrainingLink?, String?> {

@@ -1,4 +1,4 @@
-package de.hubiplan.app.ui
+package de.hubiplan.app.logik
 
 /** Farbe aus HUBIplan (#RRGGBB) als ARGB-Wert; null bei ungültiger Angabe. */
 fun parseHexColor(hex: String?): Long? {

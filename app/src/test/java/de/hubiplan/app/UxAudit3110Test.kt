@@ -1,9 +1,9 @@
 package de.hubiplan.app
 
 import de.hubiplan.app.data.FinanceCategory
-import de.hubiplan.app.ui.WHITE
+import de.hubiplan.app.logik.WHITE
 import de.hubiplan.app.ui.categoriesFor
-import de.hubiplan.app.ui.contrast
+import de.hubiplan.app.logik.contrast
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

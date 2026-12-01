@@ -42,8 +42,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import de.hubiplan.app.tr
+import de.hubiplan.app.logik.DAY_INPUT_FORMAT
+import de.hubiplan.app.logik.userText
 
-const val MEMBERS_EDIT = "members.edit"
 
 /** Nach einer Änderung: Hinweis mit „Rückgängig“ zeigen. */
 typealias OnChanged = (text: String, changeSet: String?) -> Unit

@@ -27,6 +27,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import de.hubiplan.app.tr
+import de.hubiplan.app.logik.luminance
 
 /**
  * Pfeil zurück und Titel einer Detailansicht stehen in der Kopfleiste, nicht als „‹ Zurück“ im

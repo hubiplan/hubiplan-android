@@ -2,11 +2,11 @@ package de.hubiplan.app
 
 import de.hubiplan.app.data.AdminDepartment
 import de.hubiplan.app.data.AdminUnit
-import de.hubiplan.app.ui.canEditDeptMembers
-import de.hubiplan.app.ui.canEditPhotos
-import de.hubiplan.app.ui.showsEvents
-import de.hubiplan.app.ui.showsMembers
-import de.hubiplan.app.ui.showsPartners
+import de.hubiplan.app.logik.canEditDeptMembers
+import de.hubiplan.app.logik.canEditPhotos
+import de.hubiplan.app.logik.showsEvents
+import de.hubiplan.app.logik.showsMembers
+import de.hubiplan.app.logik.showsPartners
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test

@@ -56,9 +56,16 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.contentOrNull
 import de.hubiplan.app.tr
+import de.hubiplan.app.logik.BILLING_EDIT
+import de.hubiplan.app.logik.BILLING_VIEW
+import de.hubiplan.app.logik.formatPlainDate
+import de.hubiplan.app.logik.DAY_INPUT_FORMAT
+import de.hubiplan.app.logik.FIELD_LABELS
+import de.hubiplan.app.logik.GENDERS
+import de.hubiplan.app.logik.genderLabel
+import de.hubiplan.app.logik.parseGermanDate
+import de.hubiplan.app.logik.problem
 
-const val BILLING_VIEW = "billing.view"
-const val BILLING_EDIT = "billing.edit"
 
 private fun todayInput(): String = LocalDate.now().format(DAY_INPUT_FORMAT)
 

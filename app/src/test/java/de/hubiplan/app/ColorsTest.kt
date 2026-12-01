@@ -1,9 +1,9 @@
 package de.hubiplan.app
 
-import de.hubiplan.app.ui.BLACK
-import de.hubiplan.app.ui.WHITE
-import de.hubiplan.app.ui.mix
-import de.hubiplan.app.ui.parseHexColor
+import de.hubiplan.app.logik.BLACK
+import de.hubiplan.app.logik.WHITE
+import de.hubiplan.app.logik.mix
+import de.hubiplan.app.logik.parseHexColor
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test

@@ -65,6 +65,13 @@ import de.hubiplan.app.trn
 import java.io.File
 import kotlinx.coroutines.launch
 import androidx.compose.ui.window.DialogProperties
+import de.hubiplan.app.logik.formatDate
+import de.hubiplan.app.logik.formatDayTime
+import de.hubiplan.app.logik.formatPlainDate
+import de.hubiplan.app.logik.formatMoney
+import de.hubiplan.app.logik.Problem
+import de.hubiplan.app.logik.problem
+import de.hubiplan.app.logik.userText
 
 /**
  * Bereiche unter „Ich“ in der Reihenfolge der Liste (Konzept app-ich, S-06/X-03). Begriffe wie

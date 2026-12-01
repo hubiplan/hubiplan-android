@@ -4,7 +4,7 @@ import de.hubiplan.app.ui.RADIUS
 import de.hubiplan.app.ui.RADIUS_DIALOG
 import de.hubiplan.app.ui.RADIUS_GROSS
 import de.hubiplan.app.ui.Zustand
-import de.hubiplan.app.ui.contrast
+import de.hubiplan.app.logik.contrast
 import de.hubiplan.app.ui.datumKaestchen
 import de.hubiplan.app.ui.zustandFarben
 import org.junit.Assert.assertEquals

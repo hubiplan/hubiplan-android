@@ -6,10 +6,10 @@ import de.hubiplan.app.data.Network
 import de.hubiplan.app.data.errorMessage
 import de.hubiplan.app.ui.Section
 import de.hubiplan.app.ui.Tab
-import de.hubiplan.app.ui.formatSince
+import de.hubiplan.app.logik.formatSince
 import de.hubiplan.app.ui.offlineText
 import de.hubiplan.app.ui.placingLine
-import de.hubiplan.app.ui.problem
+import de.hubiplan.app.logik.problem
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

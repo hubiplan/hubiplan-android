@@ -86,6 +86,10 @@ import kotlinx.coroutines.withContext
 import java.time.OffsetDateTime
 import java.util.UUID
 import de.hubiplan.app.tr
+import de.hubiplan.app.logik.formatPlainDate
+import de.hubiplan.app.logik.formatMoney
+import de.hubiplan.app.logik.parseAmount
+import de.hubiplan.app.logik.userText
 
 // Quittung mit Unterschrift: vorbereiten, beide
 // unterschreiben (Gegenseite im Vollbild, quer), abschließen mit Belegnummer aus dem
@@ -308,27 +312,6 @@ fun confirmationText(receives: Boolean, amount: String, unitName: String, purpos
     val money = formatMoney(amount)
     val text = if (receives) tr("Ich habe {money} an {unitName} gezahlt.", "money" to money, "unitName" to unitName) else tr("Ich habe {money} von {unitName} erhalten.", "money" to money, "unitName" to unitName)
     return "$text Zweck: $purpose"
-}
-
-/** Quittungen, die auf dem Telefon warten, senden und abschließen. Rückgabe: wie viele. */
-suspend fun sendReceipts(client: AdminClient, store: ReceiptStore): Int {
-    var sent = 0
-    for (draft in store.list().filter { it.unitId == client.unitId }) {
-        var current = draft
-        try {
-            client.submitReceipt(current) { id ->
-                current = current.copy(serverId = id)
-                store.save(current)
-            }
-            store.delete(draft.key)
-            sent++
-        } catch (e: ApiException) {
-            if (e.status == 0) break
-            if (e.status == 401) throw e
-            store.save(current.copy(error = e.userText()))
-        }
-    }
-    return sent
 }
 
 /** Quittung ausstellen: Angaben, zwei Unterschriften, Bestätigung, Abschluss. */

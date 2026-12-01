@@ -6,6 +6,7 @@ import de.hubiplan.app.data.Theme
 import de.hubiplan.app.ui.*
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import de.hubiplan.app.logik.contrast
 
 class SemanticColorsTest {
     private fun argb(color: Color) = color.toArgb().toLong() and 0xFFFFFFFFL

@@ -1,4 +1,4 @@
-package de.hubiplan.app.ui
+package de.hubiplan.app.logik
 
 /** Identität der Rechnungsauswahl, einschließlich expliziter Neuabfragen. */
 internal data class InvoiceQuery(

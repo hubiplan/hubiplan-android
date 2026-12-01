@@ -41,6 +41,7 @@ import de.hubiplan.app.push.GooglePush
 import de.hubiplan.app.push.UnifiedPush
 import de.hubiplan.app.sync.Notifications
 import de.hubiplan.app.tr
+import de.hubiplan.app.logik.formatStamp
 
 private val REMINDER_CHOICES: List<Pair<Int?, String>> get() = listOf(
     null to tr("keine"),

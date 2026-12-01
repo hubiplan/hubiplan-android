@@ -53,6 +53,10 @@ import java.util.UUID
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import de.hubiplan.app.logik.formatDayTime
+import de.hubiplan.app.logik.formatPlainDate
+import de.hubiplan.app.logik.Problem
+import de.hubiplan.app.logik.problem
 
 /** Zweite Zeile eines Beitrags: wer, wann, bis wann. */
 internal fun pinNoticeLine(n: PinNotice): String = listOfNotNull(

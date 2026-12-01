@@ -17,8 +17,8 @@ import de.hubiplan.app.ui.ichBereiche
 import de.hubiplan.app.ui.obligationLine
 import de.hubiplan.app.ui.qualificationStatusLabel
 import de.hubiplan.app.ui.qualificationUntil
-import de.hubiplan.app.ui.showsObligations
-import de.hubiplan.app.ui.showsQualifications
+import de.hubiplan.app.logik.showsObligations
+import de.hubiplan.app.logik.showsQualifications
 import de.hubiplan.app.ui.sortObligations
 import org.junit.After
 import org.junit.Assert.assertEquals

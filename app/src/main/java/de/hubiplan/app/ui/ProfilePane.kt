@@ -56,6 +56,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import de.hubiplan.app.tr
+import de.hubiplan.app.logik.changedFields
+import de.hubiplan.app.logik.formatPlainDate
+import de.hubiplan.app.logik.userText
 
 /**
  * „Meine Daten“ unter „Ich“: ansehen, Änderung melden, Foto aufnehmen (wartet auf Freigabe).

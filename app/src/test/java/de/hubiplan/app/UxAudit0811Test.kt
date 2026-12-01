@@ -10,8 +10,8 @@ import de.hubiplan.app.ui.brandFor
 import de.hubiplan.app.ui.statusIconsDark
 import de.hubiplan.app.ui.breakableCoordinate
 import de.hubiplan.app.ui.colorSchemeFor
-import de.hubiplan.app.ui.contrast
-import de.hubiplan.app.ui.formatStamp
+import de.hubiplan.app.logik.contrast
+import de.hubiplan.app.logik.formatStamp
 import de.hubiplan.app.ui.missingLoginFields
 import org.junit.After
 import org.junit.Assert.assertEquals

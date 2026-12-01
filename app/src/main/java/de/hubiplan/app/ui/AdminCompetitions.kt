@@ -43,6 +43,7 @@ import de.hubiplan.app.tr
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.OffsetDateTime
+import de.hubiplan.app.logik.formatPlainDate
 
 /**
  * Bereich „Wettbewerbe“ (hubiplan konzepte/schiessen-android.md): eigene, nicht abgeschlossene

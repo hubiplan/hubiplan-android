@@ -1,4 +1,4 @@
-package de.hubiplan.app.ui
+package de.hubiplan.app.logik
 
 import de.hubiplan.app.data.AdminUnit
 import de.hubiplan.app.data.canReadTodos
@@ -10,6 +10,11 @@ import de.hubiplan.app.data.canReadTodos
 const val EVENTS_VIEW = "events.view"
 const val EVENTS_EDIT = "events.edit"
 const val PHOTOS_EDIT = "photos.edit"
+const val MEMBERS_EDIT = "members.edit"
+const val FINANCE_VIEW = "finance.view"
+const val FINANCE_EDIT = "finance.edit"
+const val BILLING_VIEW = "billing.view"
+const val BILLING_EDIT = "billing.edit"
 
 fun showsTodos(unit: AdminUnit): Boolean = canReadTodos(unit.permissions)
 /** Bereich „Mitglieder“ zeigen: mindestens lesen. */

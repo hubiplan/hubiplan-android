@@ -43,6 +43,8 @@ import de.hubiplan.app.data.TodoTarget
 import de.hubiplan.app.data.memberAccess
 import de.hubiplan.app.tr
 import kotlinx.coroutines.launch
+import de.hubiplan.app.logik.Problem
+import de.hubiplan.app.logik.problem
 
 /** Mitgliedersicht ohne Vorstandsschlüssel; Inhalte werden nie auf Datenträger gespeichert. */
 @Composable

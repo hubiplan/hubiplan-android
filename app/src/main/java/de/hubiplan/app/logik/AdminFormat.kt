@@ -1,10 +1,11 @@
-package de.hubiplan.app.ui
+package de.hubiplan.app.logik
 
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.ResolverStyle
 import de.hubiplan.app.tr
 import de.hubiplan.app.trn
+import de.hubiplan.app.logik.formatPlainDate
 
 private val GERMAN_DATE = DateTimeFormatter.ofPattern("d.M.uuuu").withResolverStyle(ResolverStyle.STRICT)
 private val BRITISH_DATE = DateTimeFormatter.ofPattern("d/M/uuuu").withResolverStyle(ResolverStyle.STRICT)

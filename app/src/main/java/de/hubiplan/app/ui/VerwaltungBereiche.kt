@@ -3,6 +3,20 @@ package de.hubiplan.app.ui
 import de.hubiplan.app.data.AdminUnit
 import de.hubiplan.app.data.MenuGroup
 import de.hubiplan.app.tr
+import de.hubiplan.app.logik.BILLING_EDIT
+import de.hubiplan.app.logik.BILLING_VIEW
+import de.hubiplan.app.logik.FINANCE_EDIT
+import de.hubiplan.app.logik.FINANCE_VIEW
+import de.hubiplan.app.logik.showsApplications
+import de.hubiplan.app.logik.showsBookings
+import de.hubiplan.app.logik.showsCompetitions
+import de.hubiplan.app.logik.showsEvents
+import de.hubiplan.app.logik.showsMeetings
+import de.hubiplan.app.logik.showsMembers
+import de.hubiplan.app.logik.showsObligations
+import de.hubiplan.app.logik.showsPartners
+import de.hubiplan.app.logik.showsQualifications
+import de.hubiplan.app.logik.showsTodos
 
 /**
  * Untertitel von „Zu erledigen“: Datenänderungen, Fotos und Termine nennt er nur, wenn die

@@ -46,6 +46,11 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import de.hubiplan.app.tr
 import de.hubiplan.app.trn
+import de.hubiplan.app.logik.Problem
+import de.hubiplan.app.logik.problem
+import de.hubiplan.app.logik.sendDrafts
+import de.hubiplan.app.logik.sendReceipts
+import de.hubiplan.app.logik.userText
 
 sealed interface Screen {
     data object Loading : Screen

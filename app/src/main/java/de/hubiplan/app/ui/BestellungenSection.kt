@@ -41,6 +41,10 @@ import de.hubiplan.app.data.PortalAccess
 import de.hubiplan.app.tr
 import de.hubiplan.app.trn
 import kotlinx.coroutines.launch
+import de.hubiplan.app.logik.formatPlainDate
+import de.hubiplan.app.logik.formatMoney
+import de.hubiplan.app.logik.Problem
+import de.hubiplan.app.logik.problem
 
 /** Kurzstand rechts neben „Bestellungen“. */
 internal fun ordersSummary(list: OrderCampaignList): String = when {

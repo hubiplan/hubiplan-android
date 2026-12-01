@@ -3,9 +3,9 @@ package de.hubiplan.app
 import de.hubiplan.app.data.Licenses
 import de.hubiplan.app.ui.Abstand
 import de.hubiplan.app.ui.GETOENT
-import de.hubiplan.app.ui.NEUTRAL_DUNKEL
-import de.hubiplan.app.ui.NEUTRAL_HELL
-import de.hubiplan.app.ui.Neutral
+import de.hubiplan.app.logik.NEUTRAL_DUNKEL
+import de.hubiplan.app.logik.NEUTRAL_HELL
+import de.hubiplan.app.logik.Neutral
 import de.hubiplan.app.ui.RADIUS
 import de.hubiplan.app.ui.RADIUS_DIALOG
 import de.hubiplan.app.ui.RADIUS_GROSS
@@ -15,7 +15,7 @@ import de.hubiplan.app.ui.Strich
 import de.hubiplan.app.ui.Strichsymbole
 import de.hubiplan.app.ui.ZEILE_HOEHE
 import de.hubiplan.app.ui.Zustand
-import de.hubiplan.app.ui.parseHexColor
+import de.hubiplan.app.logik.parseHexColor
 import de.hubiplan.app.ui.zaehlerText
 import de.hubiplan.app.ui.zustandFarben
 import kotlinx.serialization.json.Json

@@ -70,29 +70,18 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import de.hubiplan.app.tr
 import de.hubiplan.app.trn
+import de.hubiplan.app.logik.KassenMerker
+import de.hubiplan.app.logik.KassenStand
+import de.hubiplan.app.logik.formatPlainDate
+import de.hubiplan.app.logik.DAY_INPUT_FORMAT
+import de.hubiplan.app.logik.formatMoney
+import de.hubiplan.app.logik.parseAmount
+import de.hubiplan.app.logik.parseGermanDate
+import de.hubiplan.app.logik.sendDrafts
+import de.hubiplan.app.logik.sendReceipts
 
 // Verwaltung in der App, Schritt B4: Kasse mit Belegfoto
 
-const val FINANCE_VIEW = "finance.view"
-const val FINANCE_EDIT = "finance.edit"
-
-/** Entwürfe senden: gesendete löschen, bei fehlendem Netz aufhören, sonst Fehler merken. */
-suspend fun sendDrafts(client: AdminClient, store: DraftStore): Int {
-    var sent = 0
-    for (draft in store.list().filter { it.unitId == client.unitId }) {
-        try {
-            val jpeg = Base64.decode(draft.photo, Base64.NO_WRAP)
-            client.book(draft, jpeg)
-            store.delete(draft.key)
-            sent++
-        } catch (e: ApiException) {
-            if (e.status == 0) break
-            if (e.status == 401) throw e
-            store.save(draft.copy(error = e.userText()))
-        }
-    }
-    return sent
-}
 
 /** Kontostände, nicht gesendete Entwürfe und letzte Buchungen. */
 @Composable

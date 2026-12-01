@@ -35,6 +35,9 @@ import de.hubiplan.app.data.ApiException
 import de.hubiplan.app.data.CircularItem
 import de.hubiplan.app.data.PortalAccess
 import de.hubiplan.app.tr
+import de.hubiplan.app.logik.formatDate
+import de.hubiplan.app.logik.Problem
+import de.hubiplan.app.logik.problem
 
 /**
  * Rundschreiben und Mitteilungen der Einheit (wie „Rundschreiben“ im Mitgliederbereich).

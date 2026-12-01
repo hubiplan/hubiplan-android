@@ -18,9 +18,9 @@ import de.hubiplan.app.data.AccountStore
 import de.hubiplan.app.data.Account
 import de.hubiplan.app.data.Api
 import de.hubiplan.app.data.ApiException
-import de.hubiplan.app.ui.DEFAULT_PRIMARY
-import de.hubiplan.app.ui.formatWhen
-import de.hubiplan.app.ui.parseHexColor
+import de.hubiplan.app.logik.DEFAULT_PRIMARY
+import de.hubiplan.app.logik.formatWhen
+import de.hubiplan.app.logik.parseHexColor
 import kotlinx.coroutines.flow.first
 import java.time.LocalDate
 import java.time.OffsetDateTime

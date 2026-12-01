@@ -10,6 +10,18 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import de.hubiplan.app.data.Theme
+import de.hubiplan.app.logik.BLACK
+import de.hubiplan.app.logik.DEFAULT_ACCENT
+import de.hubiplan.app.logik.DEFAULT_PRIMARY
+import de.hubiplan.app.logik.NEUTRAL_DUNKEL
+import de.hubiplan.app.logik.NEUTRAL_HELL
+import de.hubiplan.app.logik.Neutral
+import de.hubiplan.app.logik.WHITE
+import de.hubiplan.app.logik.contrast
+import de.hubiplan.app.logik.mix
+import de.hubiplan.app.logik.parseHexColor
+import de.hubiplan.app.logik.readableOn
+import de.hubiplan.app.logik.withContrast
 
 /**
  * Farbschema aus den Vereinsfarben in HUBIplan (Primär- und Akzentfarbe, mit Vererbung

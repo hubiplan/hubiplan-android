@@ -17,6 +17,8 @@ import de.hubiplan.app.data.FinanceAccount
 import de.hubiplan.app.data.FinanceCategory
 import de.hubiplan.app.data.ReceiptDraft
 import de.hubiplan.app.tr
+import de.hubiplan.app.logik.formatPlainDate
+import de.hubiplan.app.logik.formatMoney
 
 // Lokale Entwürfe der Kasse korrigieren statt nur verwerfen (UX-Audit 31.10. A10, F08):
 // Konto und Kategorie lassen sich ändern; Betrag, Person und Zweck nicht, weil die

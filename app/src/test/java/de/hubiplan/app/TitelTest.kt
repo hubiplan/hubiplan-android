@@ -2,11 +2,11 @@ package de.hubiplan.app
 
 import de.hubiplan.app.data.MemberDetail
 import de.hubiplan.app.data.json
-import de.hubiplan.app.ui.FIELD_LABELS
+import de.hubiplan.app.logik.FIELD_LABELS
 import de.hubiplan.app.ui.TITLES
-import de.hubiplan.app.ui.displayValue
+import de.hubiplan.app.logik.displayValue
 import de.hubiplan.app.ui.isFreeTitle
-import de.hubiplan.app.ui.masterDataChanges
+import de.hubiplan.app.logik.masterDataChanges
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

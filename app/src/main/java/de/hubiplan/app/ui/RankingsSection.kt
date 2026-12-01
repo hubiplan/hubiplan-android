@@ -26,6 +26,8 @@ import de.hubiplan.app.data.RankingSummary
 import de.hubiplan.app.data.Rankings
 import de.hubiplan.app.tr
 import kotlinx.coroutines.delay
+import de.hubiplan.app.logik.formatPlainDate
+import de.hubiplan.app.logik.userText
 
 /**
  * „Ranglisten“ unter „Ich › Meine Ergebnisse“ (Schießen in der App, SB4): genau das, was die Webseite des

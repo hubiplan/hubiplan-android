@@ -35,6 +35,8 @@ import de.hubiplan.app.data.TodoItem
 import de.hubiplan.app.data.obj
 import de.hubiplan.app.tr
 import kotlinx.coroutines.launch
+import de.hubiplan.app.logik.parseGermanDate
+import de.hubiplan.app.logik.parseTime
 
 /** Inhalte bleiben nur in der entsperrten Ansicht, ohne lokale Speicherung. */
 @Composable

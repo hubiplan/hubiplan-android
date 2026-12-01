@@ -18,6 +18,7 @@ import de.hubiplan.app.data.RegistrationOffer
 import de.hubiplan.app.tr
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
+import de.hubiplan.app.logik.formatMoney
 
 // Zusatzleistungen, Zusatzfragen, Allergien und Erziehungsberechtigte bei der Anmeldung
 // (HUBIplan A5, F11, F13), wie im Mitgliederbereich.

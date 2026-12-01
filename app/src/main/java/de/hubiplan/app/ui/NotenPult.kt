@@ -106,6 +106,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
+import de.hubiplan.app.logik.problem
 
 /** Geöffnetes Notenpult: Konto, Zugang, alle Mappen (für Suche und Sprünge) und Startstelle. */
 data class PultSession(

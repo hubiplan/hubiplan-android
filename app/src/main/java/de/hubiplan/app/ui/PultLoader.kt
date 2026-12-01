@@ -19,6 +19,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.File
+import de.hubiplan.app.logik.WHITE
 
 /** Eine Notendatei im Notenpult: PDF (mehrere Seiten) oder ein Bild. */
 internal sealed class SheetDoc(val id: String) {

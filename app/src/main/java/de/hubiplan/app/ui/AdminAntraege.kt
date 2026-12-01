@@ -45,6 +45,8 @@ import de.hubiplan.app.data.askApplication
 import de.hubiplan.app.data.rejectApplication
 import de.hubiplan.app.tr
 import kotlinx.coroutines.launch
+import de.hubiplan.app.logik.formatDate
+import de.hubiplan.app.logik.formatPlainDate
 
 /** Zeile der Antragsliste: Stand, Mitgliedsart, was noch fehlt. */
 fun applicationLine(row: ApplicationRow): String = listOfNotNull(

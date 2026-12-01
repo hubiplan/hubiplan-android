@@ -1,7 +1,7 @@
 package de.hubiplan.app
 
-import de.hubiplan.app.ui.formatPlainDate
-import de.hubiplan.app.ui.formatWhen
+import de.hubiplan.app.logik.formatPlainDate
+import de.hubiplan.app.logik.formatWhen
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
