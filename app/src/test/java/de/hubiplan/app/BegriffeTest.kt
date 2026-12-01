@@ -50,7 +50,7 @@ class BegriffeTest {
     @Test
     fun ganztaegigOhneZeitzone() {
         val fest = { zone: String ->
-            de.hubiplan.app.ui.formatWhen("2027-07-11T00:00:00+02:00", "2027-07-14T00:00:00+02:00", true, java.time.ZoneId.of(zone))
+            de.hubiplan.app.logik.formatWhen("2027-07-11T00:00:00+02:00", "2027-07-14T00:00:00+02:00", true, java.time.ZoneId.of(zone))
         }
         assertEquals("So., 11.7. – Mi., 14. Juli 2027", fest("Europe/Berlin"))
         assertEquals(fest("Europe/Berlin"), fest("UTC"))
@@ -58,7 +58,7 @@ class BegriffeTest {
         // auch wenn der Server in UTC liefert
         assertEquals(
             fest("Europe/Berlin"),
-            de.hubiplan.app.ui.formatWhen("2027-07-10T22:00:00Z", "2027-07-13T22:00:00Z", true, java.time.ZoneId.of("UTC")),
+            de.hubiplan.app.logik.formatWhen("2027-07-10T22:00:00Z", "2027-07-13T22:00:00Z", true, java.time.ZoneId.of("UTC")),
         )
     }
 
@@ -66,7 +66,7 @@ class BegriffeTest {
     @Test
     fun uhrzeitMitZusatzInAndererZeitzone() {
         val abend = { zone: String ->
-            de.hubiplan.app.ui.formatWhen("2026-11-13T19:00:00+01:00", "2026-11-13T22:00:00+01:00", false, java.time.ZoneId.of(zone))
+            de.hubiplan.app.logik.formatWhen("2026-11-13T19:00:00+01:00", "2026-11-13T22:00:00+01:00", false, java.time.ZoneId.of(zone))
         }
         assertTrue("Zeit an deinem Gerät" !in abend("Europe/Berlin"))
         assertTrue("Europe/Vienna hat denselben Abstand", "Zeit an deinem Gerät" !in abend("Europe/Vienna"))
