@@ -55,7 +55,7 @@ class HaushalteFristenTest {
 
     @Test
     fun bereicheNurMitModulUndRecht() {
-        val unit = AdminUnit(1, "Verein", permissions = listOf("members.view", "obligations.view"), stufen = true, modules = listOf("qualifications", "obligations"))
+        val unit = AdminUnit(1, "Verein", permissions = listOf("members.view", "obligations.view"), modules = listOf("qualifications", "obligations"))
         assertTrue(showsQualifications(unit))
         assertTrue(showsObligations(unit))
         assertFalse(showsQualifications(unit.copy(modules = listOf("obligations"))))

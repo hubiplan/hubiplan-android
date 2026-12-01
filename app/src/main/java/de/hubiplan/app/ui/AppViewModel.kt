@@ -433,9 +433,6 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             // Aktives Konto fehlt (abgemeldet), aber andere sind da: zum ersten wechseln
             if (store.currentAccount() == null) accounts.list().firstOrNull()?.let { accounts.setActive(it.first) }
-            // Lokale Daten aus dem alten Ordnerschema übernehmen (AND-S02)
-            val keys = accounts.list().map { (_, a) -> LocalAccountData.key(a.server, a.deviceId) }
-            withContext(Dispatchers.IO) { runCatching { LocalAccountData.migrate(context, keys) } }
             // Fachfrage FQ24: nach 120 Tagen und Unlesbares endgültig löschen, dann fragen
             belege.checkAtStart()
             _theme.value = store.cachedTheme.first()

@@ -50,7 +50,7 @@ class UxAudit0511Test {
 
     @Test
     fun untereinheitOhneOffenePunkte() {
-        val dept = AdminUnit(id = 1, name = "Zug", scope = "d", permissions = listOf("members.view", "events.view"), stufen = true)
+        val dept = AdminUnit(id = 1, name = "Zug", scope = "d", permissions = listOf("members.view", "events.view"))
         assertFalse(Section.TASKS in sectionsFor(dept))
     }
 

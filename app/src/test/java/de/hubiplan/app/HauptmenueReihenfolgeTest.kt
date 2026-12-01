@@ -15,9 +15,8 @@ class HauptmenueReihenfolgeTest {
             "Verein",
             permissions = listOf(
                 "todos.view", "members.view", "events.view", "finance.view", "billing.view",
-                "competitions.results", "partners.view", "obligations.view",
+                "results.edit", "partners.view", "obligations.view",
             ),
-            stufen = true,
             modules = listOf("competitions", "qualifications", "obligations"),
         )
         assertEquals(
@@ -34,7 +33,7 @@ class HauptmenueReihenfolgeTest {
 
     @Test
     fun untereinheitTermineZuerst() {
-        val zug = AdminUnit(4, "Zug", scope = "d", permissions = listOf("todos.view", "members.view", "events.view"), stufen = true)
+        val zug = AdminUnit(4, "Zug", scope = "d", permissions = listOf("todos.view", "members.view", "events.view"))
         assertEquals(listOf(Section.EVENTS, Section.TODOS, Section.MEMBERS), sectionsFor(zug))
     }
 }

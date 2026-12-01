@@ -44,7 +44,6 @@ import kotlinx.coroutines.withContext
 import de.hubiplan.app.tr
 
 const val MEMBERS_EDIT = "members.edit"
-const val PHOTOS_MANAGE = "photos.manage"
 
 /** Nach einer Änderung: Hinweis mit „Rückgängig“ zeigen. */
 typealias OnChanged = (text: String, changeSet: String?) -> Unit

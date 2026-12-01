@@ -3,40 +3,31 @@ package de.hubiplan.app.ui
 import de.hubiplan.app.data.AdminUnit
 import de.hubiplan.app.data.canReadTodos
 
-// Rechte der Verwaltung in der App. Seit November 2026 hat HUBIplan je Bereich die Stufen
-// „lesen“ (<bereich>.view) und „bearbeiten“ (<bereich>.edit), auch in Untereinheiten
-// (hubiplan docs/berechtigungen.md). Solche Server melden „stufen“; ältere Server schicken
-// nur die früheren Codes (events.manage, photos.manage, dept.*). Die App versteht beide.
+// Rechte der Verwaltung in der App. HUBIplan hat je Bereich die Stufen „lesen“
+// (<bereich>.view) und „bearbeiten“ (<bereich>.edit), auch in Untereinheiten
+// (hubiplan docs/berechtigungen.md).
 
 const val EVENTS_VIEW = "events.view"
 const val EVENTS_EDIT = "events.edit"
 const val PHOTOS_EDIT = "photos.edit"
 
 fun showsTodos(unit: AdminUnit): Boolean = canReadTodos(unit.permissions)
-private const val DEPT_MEMBERS = "dept.members."
-
 /** Bereich „Mitglieder“ zeigen: mindestens lesen. */
-fun showsMembers(unit: AdminUnit): Boolean {
-    val p = unit.permissions
-    if (!unit.isDepartment) return p.any { it.startsWith("members.") }
-    return if (unit.stufen) p.any { it.startsWith("members.") } else p.any { it.startsWith(DEPT_MEMBERS) }
-}
+fun showsMembers(unit: AdminUnit): Boolean = unit.permissions.any { it.startsWith("members.") }
 
-/** Bereich „Termine“ zeigen: mit Stufen nur bei „lesen“, früher sah jede Rolle die Termine. */
+/** Bereich „Termine“ zeigen: mindestens lesen. */
 fun showsEvents(unit: AdminUnit): Boolean =
-    !unit.stufen || EVENTS_VIEW in unit.permissions || EVENTS_EDIT in unit.permissions
+    EVENTS_VIEW in unit.permissions || EVENTS_EDIT in unit.permissions
 
-/** Fotos ändern: „bearbeiten“ im Bereich Fotos (früher photos.manage). */
-fun canEditPhotos(permissions: List<String>): Boolean =
-    PHOTOS_EDIT in permissions || PHOTOS_MANAGE in permissions
+/** Fotos ändern: „bearbeiten“ im Bereich Fotos. */
+fun canEditPhotos(permissions: List<String>): Boolean = PHOTOS_EDIT in permissions
 
-/** Kontaktdaten im Zug ändern: Mitglieder „bearbeiten“ (früher dept.members.edit). */
-fun canEditDeptMembers(permissions: List<String>): Boolean =
-    MEMBERS_EDIT in permissions || DEPT_MEMBERS_EDIT in permissions
+/** Kontaktdaten im Zug ändern: Mitglieder „bearbeiten“. */
+fun canEditDeptMembers(permissions: List<String>): Boolean = MEMBERS_EDIT in permissions
 
-// Wettbewerbe (Schießen in der App): Standmodus mit „Ergebnisse erfassen“ oder „Wettbewerbe
-// verwalten“; mit Stufen heißen sie results.edit bzw. competitions.edit
-private val COMPETITION_RIGHTS = setOf("competitions.manage", "competitions.results", "competitions.edit", "results.edit")
+// Wettbewerbe (Schießen in der App): Standmodus mit „Ergebnisse erfassen“ (results.edit) oder
+// „Wettbewerbe verwalten“ (competitions.edit)
+private val COMPETITION_RIGHTS = setOf("competitions.edit", "results.edit")
 
 /** Bereich „Wettbewerbe“: Modul an (Server ab 08.11.2026 melden Module) und Recht zum Erfassen. */
 fun showsCompetitions(unit: AdminUnit): Boolean =
@@ -72,4 +63,4 @@ fun showsBookings(unit: AdminUnit): Boolean = "bookings" in unit.modules && "boo
 fun showsMeetings(unit: AdminUnit): Boolean = "meetings" in unit.modules && "meetings.edit" in unit.permissions
 
 /** Anwesenheit und Einlass brauchen zusätzlich das Recht, Mitglieder zu lesen. */
-fun canMeetingAttendance(unit: AdminUnit): Boolean = unit.permissions.any { it.startsWith("members.") || it.startsWith("dept.members.") }
+fun canMeetingAttendance(unit: AdminUnit): Boolean = unit.permissions.any { it.startsWith("members.") }
