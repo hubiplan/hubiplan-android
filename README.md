@@ -13,7 +13,7 @@ nur mit der HUBIplan-Instanz des eigenen Vereins, nie mit einem fremden Dienst. 
 > English; the developer documentation is in German. Issues and security reports in English
 > are welcome.
 
-Paketname `de.hubiplan.app`, Version 1.11.1, ab Android 9, für Telefon und Tablet. Für iPhone und
+Paketname `de.hubiplan.app`, Version 1.13.1, ab Android 9, für Telefon und Tablet. Für iPhone und
 iPad gibt es [hubiplan-ios](https://github.com/hubiplan/hubiplan-ios) mit demselben Umfang und
 derselben Gestaltung („Frisch mobil“).
 
@@ -96,8 +96,15 @@ Der Reiter „Verwaltung“ erscheint nur mit den passenden Rechten. Er wird ein
 und Zwei-Faktor-Code oder mit Passkey freigeschaltet, danach mit Fingerabdruck oder PIN
 geöffnet; Bildschirmfotos sind dort gesperrt. Die Verwaltung beginnt als Arbeitsplatz: oben
 „Ausweis prüfen“ und „Neu“ (Quittung, Buchung, Termin, Aufgabe je nach Rechten), darunter „Zu
-erledigen“ mit Anzahl, die Kacheln der Startseite und die Bereiche in den Gruppen des
-Hauptmenüs im Browser (Planen, Verein, Vereinsleben, Verwaltung), mit Suche.
+erledigen“ mit Anzahl, die Kacheln der Startseite und die Bereiche in denselben Gruppen und
+derselben Reihenfolge wie die Hauptmenüpunkte der Einheit im Browser (auch wenn der Verein sein
+Menü frei anordnet), mit Suche. Auf Wunsch meldet sich das Telefon, wenn in „Zu erledigen“
+etwas Neues wartet (etwa eine eingegangene Rechnung). Ändern zwei Personen dieselben Stammdaten
+gleichzeitig, lehnt der Server die zweite Änderung ab, statt die erste zu überschreiben.
+
+Konten mit Rolle, aber ohne Mitgliederbereich (etwa ein Kassierer, der selbst kein Mitglied
+ist, oder ein Verein, der nur das Kassenbuch nutzt), sehen statt Termine und Neues die
+Verwaltung auf eigenen Reitern ([Einzelheiten](docs/bedienung.md#konten-ohne-mitgliederbereich)).
 
 - Kurzmitteilung an alle Mitglieder der Einheit, mit Empfängerzahl vorab
 - offene Aufgaben, Geburtstage und Jubiläen
@@ -122,8 +129,9 @@ Hauptmenüs im Browser (Planen, Verein, Vereinsleben, Verwaltung), mit Suche.
   Geräte
 - Geschäftspartner nachschlagen (Suche, Akte, anrufen, mailen; nur lesen)
 - Haushalt und Firma in der Akte, Qualifikationen (was bald abläuft) und Fristenkalender (nur lesen)
-- Kassenbuch mit Belegfoto (ohne Netz als verschlüsselter Entwurf; meldet der Server das Gerät
-  ab, kommen nicht gesendete Entwürfe in eine Quarantäne und nach erneuter Anmeldung zurück)
+- Kassenbuch mit Belegfoto (ohne Netz als verschlüsselter Entwurf mit den zuletzt geladenen
+  Konten und Kategorien, die letzte Liste bleibt stehen; meldet der Server das Gerät ab, kommen
+  nicht gesendete Entwürfe in eine Quarantäne und nach erneuter Anmeldung zurück)
 - offene Rechnungen suchen, Barzahlung verbuchen, Quittung als PDF teilen
 - Quittung mit Unterschrift auf dem Display (Gegenseite im Vollbild, ohne Netz speicherbar,
   Belegnummer aus dem Kassenbuch)
@@ -147,7 +155,7 @@ eintragen, dann „Passwort vergessen? Im Browser zurücksetzen“
 
 | Variante | Vertrieb | Push |
 | --- | --- | --- |
-| `foss` | vorgesehen für F-Droid, Google Play und als APK zum Herunterladen | UnifiedPush oder Abruf; **ohne Google-Dienste** (kein Firebase, keine Play-Dienste) |
+| `foss` | Google Play; vorgesehen auch für F-Droid und als APK zum Herunterladen | UnifiedPush oder Abruf; **ohne Google-Dienste** (kein Firebase, keine Play-Dienste) |
 | `play` | derzeit nicht veröffentlicht | zusätzlich Firebase Cloud Messaging über das Push-Gateway von HUBIplan |
 
 `scripts/test.sh` prüft bei jedem Lauf, dass `foss` weder Firebase noch Play-Dienste enthält.
@@ -220,7 +228,8 @@ ein; `scripts/pruefsummen.sh --neu` baut sie neu auf. Plattformabhängige Dateie
 macOS und Windows) trägt das Skript für alle Betriebssysteme ein, damit der Bau überall gelingt.
 
 `AntwortenTest` liest echte Antworten des Servers mit den Typen der App: HUBIplan zeichnet für
-den Demoverein auf, was die App im Mitgliederbereich abruft. Die Kopien liegen unter
+den Demoverein auf, was die App im Mitgliederbereich und in der Verwaltung (Verein und
+Untereinheit) abruft. Die Kopien liegen unter
 `app/src/test/resources/schnittstelle/`; ändert der Server eine dieser Antworten, zieht
 `scripts/schnittstelle.sh` sie aus einem lokalen Klon von `hubiplan` nach.
 
