@@ -348,6 +348,11 @@ fun NotenPult(session: PultSession, vm: AppViewModel, onClose: () -> Unit) {
                     state.pollSeconds.coerceIn(2, 30) * 1000L
                 } catch (e: ApiException) {
                     liveOk = false
+                    if (e.status == 401) {
+                        // Gerät abgemeldet: wie überall sonst aufräumen statt weiter zu fragen
+                        vm.deviceRevoked(e)
+                        return@repeatOnLifecycle
+                    }
                     if (e.status == 404 || e.status == 403) return@repeatOnLifecycle
                     5000L
                 }

@@ -79,6 +79,9 @@ internal object DraftCrypto {
 
     private fun store() = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
 
+    // Suchen und Erzeugen unter einer Sperre: Zwei gleichzeitige erste Zugriffe erzeugten
+    // sonst zwei Schlüssel, und was mit dem ersten verschlüsselt wurde, wäre verloren.
+    @Synchronized
     private fun key(alias: String): SecretKey {
         (store().getKey(alias, null) as? SecretKey)?.let { return it }
         val builder = KeyGenParameterSpec.Builder(alias, KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)

@@ -3,6 +3,8 @@ package de.hubiplan.app.data
 import android.content.Context
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 /**
  * Mehrere Konten auf einem Gerät (Schritt A7), je HUBIplan-Instanz eines. Jedes Konto hat
@@ -12,6 +14,7 @@ import kotlinx.coroutines.flow.StateFlow
 class Accounts(private val context: Context) {
     private val prefs = context.getSharedPreferences("konten", Context.MODE_PRIVATE)
     private val stores = mutableMapOf<Int, AccountStore>()
+    private val slotLock = Mutex()
 
     private val _active = MutableStateFlow(prefs.getInt(ACTIVE, 0))
 
@@ -35,14 +38,12 @@ class Accounts(private val context: Context) {
     }
 
     /** Platz für ein neues Konto auf [server]: derselbe Server nimmt seinen bisherigen Platz. */
-    suspend fun slotFor(server: String): Int {
-        for (slot in slots()) {
-            val account = store(slot).currentAccount()
-            if (account == null || account.server == server) return slot
-        }
+    suspend fun slotFor(server: String): Int = slotLock.withLock {
+        val known = slots().map { slot -> slot to store(slot).currentAccount()?.server }
+        chooseSlot(known, server)?.let { return@withLock it }
         val next = (slots().maxOrNull() ?: -1) + 1
         prefs.edit().putString(SLOTS, (slots() + next).joinToString(",")).apply()
-        return next
+        next
     }
 
     /** Konto entfernen (Speicher leeren); der Platz wird frei. */
@@ -63,3 +64,12 @@ class Accounts(private val context: Context) {
         const val ACTIVE = "aktiv"
     }
 }
+
+/**
+ * Platz für [server] unter den bekannten Plätzen ([known]: Platz und Instanz des Kontos dort,
+ * null: leer). Zuerst zählt der Platz, auf dem die Instanz schon liegt, auch wenn davor ein
+ * leerer steht: Sonst zeigten zwei Plätze auf dieselbe Instanz, und das alte Gerät bliebe
+ * angemeldet. Erst danach der erste leere Platz; null: neuen Platz anlegen.
+ */
+internal fun chooseSlot(known: List<Pair<Int, String?>>, server: String): Int? =
+    known.firstOrNull { it.second == server }?.first ?: known.firstOrNull { it.second == null }?.first
