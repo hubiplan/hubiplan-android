@@ -74,8 +74,6 @@ class DraftStore(context: Context, accountKey: String) {
 
 /** Schlüssel aus dem Android-Keystore für lokale Daten, je Konto ein eigener (AND-S02). */
 internal object DraftCrypto {
-    /** Gemeinsamer Schlüssel bis App 0.18 (nur noch zum Übernehmen alter Dateien). */
-    const val LEGACY_ALIAS = "hubiplan-entwuerfe"
     private const val TRANSFORMATION = "AES/GCM/NoPadding"
     private const val IV_BYTES = 12
 
@@ -104,12 +102,6 @@ internal object DraftCrypto {
         val cipher = Cipher.getInstance(TRANSFORMATION)
         cipher.init(Cipher.DECRYPT_MODE, key(alias), GCMParameterSpec(128, data, 0, IV_BYTES))
         return cipher.doFinal(data, IV_BYTES, data.size - IV_BYTES)
-    }
-
-    /** Alte Datei (gemeinsamer Schlüssel) lesen; nur beim Übernehmen. */
-    fun openLegacy(data: ByteArray): ByteArray {
-        if (store().getKey(LEGACY_ALIAS, null) == null) throw IllegalStateException(tr("kein alter Schlüssel"))
-        return open(LEGACY_ALIAS, data)
     }
 
     /** Gibt es den Schlüssel noch? (Ohne ihn anzulegen, anders als [key].) */

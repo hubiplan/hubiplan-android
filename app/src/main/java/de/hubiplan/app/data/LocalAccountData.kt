@@ -35,9 +35,6 @@ object LocalAccountData {
 
     fun alias(accountKey: String) = "hubiplan-daten-${id(accountKey)}"
 
-    /** Bisheriger Ordnername (bis App 0.18): konnte bei verschiedenen Konten gleich sein. */
-    private fun legacyName(accountKey: String) = accountKey.filter { it.isLetterOrDigit() }.take(60)
-
     /** Abmelden: alle lokalen Daten dieses Kontos und seinen Schlüssel löschen. */
     fun forget(context: Context, accountKey: String) {
         FOLDERS.forEach { dir(context, it, accountKey).deleteRecursively() }
@@ -376,64 +373,13 @@ object LocalAccountData {
             val who = owner(box)
             if (box.deleteRecursively()) keyAlias(box, who)?.let { freed += it }
         }
-        // Schlüssel gelöschter Konten freigeben (den Altschlüssel räumt migrate() auf)
+        // Schlüssel gelöschter Konten freigeben
         val inUse = quarantine.listFiles().orEmpty().mapNotNull { keyAlias(it, owner(it)) }.toSet()
         (freed - inUse).forEach { DraftCrypto.deleteKey(it) }
     }
 
     /** Altbestände, die keinem Konto sicher gehören: unverändert verschlüsselt, nie angezeigt. */
     const val QUARANTINE = "quarantaene"
-
-    /**
-     * Einmalig beim Start: Ordner im alten Namensschema übernehmen, aber nur, wenn genau ein
-     * angemeldetes Konto dazu passt und der Name nicht gekürzt war. Mehrdeutige oder
-     * herrenlose Ordner werden nicht gelöscht (Audit 31.10., CL-02), sondern unverändert in
-     * die Quarantäne verschoben; der alte Schlüssel bleibt, solange dort noch etwas liegt.
-     */
-    fun migrate(context: Context, accountKeys: List<String>) {
-        val byLegacy = accountKeys.groupBy(::legacyName)
-        val quarantine = File(context.filesDir, QUARANTINE)
-        for (folder in FOLDERS) {
-            val root = File(context.filesDir, folder)
-            for (old in root.listFiles().orEmpty()) {
-                if (!old.isDirectory || old.name.startsWith("k-")) continue
-                val owners = byLegacy[old.name].orEmpty()
-                val owner = owners.singleOrNull()?.takeIf { legacyName(it).length < 60 }
-                if (owner == null) {
-                    val target = File(quarantine, "$folder-${old.name}")
-                    quarantine.mkdirs()
-                    if (!target.exists() && old.renameTo(target)) continue
-                    // Umbenennen ging nicht: Dateien einzeln dazulegen, nichts löschen
-                    target.mkdirs()
-                    for (file in old.listFiles().orEmpty()) {
-                        val dest = File(target, file.name)
-                        if (!dest.exists()) file.renameTo(dest)
-                    }
-                    if (old.listFiles().isNullOrEmpty()) old.delete()
-                    continue
-                }
-                var complete = true
-                val target = dir(context, folder, owner).apply { mkdirs() }
-                for (file in old.listFiles().orEmpty()) {
-                    if (file.name.endsWith(".tmp")) continue
-                    val moved = runCatching {
-                        val plain = DraftCrypto.openLegacy(file.readBytes())
-                        val tmp = File(target, file.name + ".tmp")
-                        tmp.writeBytes(DraftCrypto.seal(alias(owner), plain))
-                        replace(tmp, File(target, file.name))
-                        file.delete()
-                    }
-                    if (moved.isFailure) complete = false
-                }
-                // Nicht lesbar (z. B. Telefon gesperrt): beim nächsten Start erneut versuchen
-                if (complete) old.deleteRecursively()
-            }
-        }
-        val legacyLeft = FOLDERS.any { folder ->
-            File(context.filesDir, folder).listFiles().orEmpty().any { it.isDirectory && !it.name.startsWith("k-") }
-        } || quarantine.listFiles().orEmpty().any { !it.name.contains("-k-") }
-        if (!legacyLeft) DraftCrypto.deleteKey(DraftCrypto.LEGACY_ALIAS)
-    }
 
     /** Datei sicher ersetzen: erst vollständig schreiben, dann umbenennen (Fehler melden). */
     fun replace(tmp: File, target: File) {
