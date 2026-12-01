@@ -45,6 +45,9 @@ import de.hubiplan.app.data.cancellableAfterSignup
 import de.hubiplan.app.data.canSignup
 import de.hubiplan.app.tr
 import kotlinx.coroutines.launch
+import de.hubiplan.app.logik.formatWhen
+import de.hubiplan.app.logik.Problem
+import de.hubiplan.app.logik.problem
 
 /**
  * Umschalter im Reiter „Aufgaben“, wenn der Verein Helferdienste nutzt: Ansichtswechsel als

@@ -59,6 +59,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import de.hubiplan.app.tr
 import de.hubiplan.app.trn
+import de.hubiplan.app.logik.formatSince
+import de.hubiplan.app.logik.problem
 
 /**
  * Hauptziele der App. [short] steht in der Navigationsleiste: einzeilig, ohne Umbruch im Wort

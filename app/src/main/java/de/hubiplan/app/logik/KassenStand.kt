@@ -1,4 +1,4 @@
-package de.hubiplan.app.ui
+package de.hubiplan.app.logik
 
 import de.hubiplan.app.data.BookingItem
 import de.hubiplan.app.data.FinanceAccount

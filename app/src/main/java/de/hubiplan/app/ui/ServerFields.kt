@@ -23,6 +23,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import de.hubiplan.app.data.ApiException
 import de.hubiplan.app.tr
+import de.hubiplan.app.logik.userText
 
 class ServerFields {
     var messages by mutableStateOf<Map<String, String>>(emptyMap())

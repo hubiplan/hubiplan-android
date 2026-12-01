@@ -36,6 +36,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import de.hubiplan.app.logik.luminance
 
 /*
  * Bausteine der Gestaltung „Frisch mobil“ (wie die iOS-App, Werte in assets/design/werte.json):

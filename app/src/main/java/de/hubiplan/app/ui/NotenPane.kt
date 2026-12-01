@@ -62,6 +62,8 @@ import de.hubiplan.app.trn
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import de.hubiplan.app.logik.formatDate
+import de.hubiplan.app.logik.problem
 
 /**
  * Bereich „Noten“ (Konzept Noten in der App, N3): feste Mappen und Termine, Suche über alles,

@@ -27,6 +27,7 @@ import de.hubiplan.app.trn
 import java.io.File
 import java.time.Instant
 import kotlinx.coroutines.launch
+import de.hubiplan.app.logik.formatDate
 
 /**
  * Hinweise zur Quarantäne nicht gesendeter Belege (Fachfrage 16, Audit 31.10.; FQ24, Audit

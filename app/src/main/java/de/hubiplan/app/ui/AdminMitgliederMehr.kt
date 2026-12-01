@@ -45,6 +45,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Icon
+import de.hubiplan.app.logik.formatDate
+import de.hubiplan.app.logik.formatPlainDate
+import de.hubiplan.app.logik.FIELD_LABELS
+import de.hubiplan.app.logik.displayValue
+import de.hubiplan.app.logik.upcomingRange
 
 @Composable
 fun ChangeRequestsScreen(client: AdminClient, errors: AdminErrors, onBack: () -> Unit, onOpen: (Int) -> Unit, onChanged: OnChanged) {

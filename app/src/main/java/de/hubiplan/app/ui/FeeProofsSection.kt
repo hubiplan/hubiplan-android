@@ -43,6 +43,9 @@ import de.hubiplan.app.trn
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import de.hubiplan.app.logik.formatPlainDate
+import de.hubiplan.app.logik.Problem
+import de.hubiplan.app.logik.problem
 
 /** Kurzstand rechts neben „Beitragsnachweise“. */
 internal fun feeProofSummary(due: Int): String =

@@ -72,6 +72,17 @@ import de.hubiplan.app.data.ReceiptStore
 import de.hubiplan.app.data.serverLink
 import kotlinx.coroutines.launch
 import de.hubiplan.app.tr
+import de.hubiplan.app.logik.BILLING_EDIT
+import de.hubiplan.app.logik.FINANCE_EDIT
+import de.hubiplan.app.logik.MEMBERS_EDIT
+import de.hubiplan.app.logik.canMeetingAttendance
+import de.hubiplan.app.logik.formatDate
+import de.hubiplan.app.logik.showsApplications
+import de.hubiplan.app.logik.showsBookings
+import de.hubiplan.app.logik.showsEvents
+import de.hubiplan.app.logik.showsMembers
+import de.hubiplan.app.logik.showsQualifications
+import de.hubiplan.app.logik.showsTodos
 
 /** Derselbe Zustandshalter für die produktive Sicherheitssperre und deren Gerätetest. */
 @Composable

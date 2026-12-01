@@ -34,6 +34,10 @@ import de.hubiplan.app.data.DeptMemberDetail
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonPrimitive
 import de.hubiplan.app.tr
+import de.hubiplan.app.logik.canEditDeptMembers
+import de.hubiplan.app.logik.formatPlainDate
+import de.hubiplan.app.logik.FIELD_LABELS
+import de.hubiplan.app.logik.masterDataChanges
 
 // Verwaltung in der App, Schritt B4: Mitglied einer Untereinheit (Zugführung)
 

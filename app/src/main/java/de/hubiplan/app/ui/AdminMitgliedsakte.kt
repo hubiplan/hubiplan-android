@@ -37,6 +37,9 @@ import de.hubiplan.app.data.Preview
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonPrimitive
 import de.hubiplan.app.tr
+import de.hubiplan.app.logik.MEMBERS_EDIT
+import de.hubiplan.app.logik.canEditPhotos
+import de.hubiplan.app.logik.formatPlainDate
 
 private sealed interface Dialog {
     data object Edit : Dialog

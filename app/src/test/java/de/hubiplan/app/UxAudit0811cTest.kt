@@ -4,8 +4,8 @@ import androidx.compose.ui.graphics.toArgb
 import de.hubiplan.app.data.PairingLink
 import de.hubiplan.app.data.Theme
 import de.hubiplan.app.ui.brandFor
-import de.hubiplan.app.ui.contrast
-import de.hubiplan.app.ui.luminance
+import de.hubiplan.app.logik.contrast
+import de.hubiplan.app.logik.luminance
 import de.hubiplan.app.ui.statusIconsDark
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

@@ -10,7 +10,7 @@ import de.hubiplan.app.data.parseKm
 import androidx.compose.runtime.saveable.SaverScope
 import de.hubiplan.app.ui.ExpenseDraftSaver
 import de.hubiplan.app.ui.IchBereich
-import de.hubiplan.app.ui.parseAmount
+import de.hubiplan.app.logik.parseAmount
 import de.hubiplan.app.ui.expenseSummary
 import de.hubiplan.app.ui.ichBereiche
 import org.junit.Assert.assertEquals

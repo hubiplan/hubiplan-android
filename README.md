@@ -176,6 +176,7 @@ Plugin 9; Ziel- und Kompilierversion SDK 37, Mindestversion SDK 28 (Android 9).
 ```text
 app/src/main/java/de/hubiplan/app/
   data/       Schnittstelle zu HUBIplan, Konten, Geräteschlüssel
+  logik/      Formate, Rechte, Fehlertexte und Abläufe ohne Oberfläche (kennt ui nicht)
   ui/         Oberfläche (Compose), Reiter und Verwaltung
   calendar/   Gerätekalender und Erinnerungen
   push/       UnifiedPush und Web-Push-Entschlüsselung

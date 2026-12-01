@@ -57,6 +57,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import de.hubiplan.app.tr
+import de.hubiplan.app.logik.DAY_INPUT_FORMAT
+import de.hubiplan.app.logik.parseGermanDate
+import de.hubiplan.app.logik.parseTime
 
 // Bausteine für TalkBack und Schalterbedienung (Barrierefreiheit 30.10.2026, A-01 bis A-04).
 

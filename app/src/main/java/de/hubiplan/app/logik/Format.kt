@@ -1,4 +1,4 @@
-package de.hubiplan.app.ui
+package de.hubiplan.app.logik
 
 import java.time.OffsetDateTime
 import java.time.ZoneId

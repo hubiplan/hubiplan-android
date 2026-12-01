@@ -34,6 +34,8 @@ import de.hubiplan.app.tr
 import de.hubiplan.app.trn
 import java.time.LocalDate
 import kotlinx.coroutines.launch
+import de.hubiplan.app.logik.formatWhen
+import de.hubiplan.app.logik.problem
 
 /** So weit schaut „Start“ nach vorn; die ganze Liste steht unter „Termine“. */
 private const val START_TAGE = 120L

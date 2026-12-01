@@ -4,7 +4,7 @@ import de.hubiplan.app.data.Occurrence
 import de.hubiplan.app.data.StartSeite
 import de.hubiplan.app.data.StartTodo
 import de.hubiplan.app.ui.IchBereich
-import de.hubiplan.app.ui.monatTitel
+import de.hubiplan.app.logik.monatTitel
 import de.hubiplan.app.ui.startAusTerminen
 import de.hubiplan.app.ui.startBereich
 import de.hubiplan.app.ui.startZeilen

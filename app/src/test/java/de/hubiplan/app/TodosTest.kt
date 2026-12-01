@@ -9,7 +9,7 @@ import de.hubiplan.app.data.PortalAccess
 import de.hubiplan.app.data.memberAccess
 import de.hubiplan.app.data.decodeApi
 import de.hubiplan.app.push.PushMessage
-import de.hubiplan.app.ui.showsTodos
+import de.hubiplan.app.logik.showsTodos
 import de.hubiplan.app.ui.todoInput
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.jsonPrimitive

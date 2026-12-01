@@ -71,6 +71,7 @@ import de.hubiplan.app.data.setCheckin
 import de.hubiplan.app.tr
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import de.hubiplan.app.logik.formatDayTime
 
 fun meetingStatusLabel(status: String): String = when (status) {
     "draft" -> tr("in Vorbereitung")

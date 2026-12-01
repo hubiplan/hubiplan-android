@@ -58,6 +58,11 @@ import android.content.Intent
 import android.net.Uri
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.ui.platform.LocalContext
+import de.hubiplan.app.logik.formatDate
+import de.hubiplan.app.logik.formatWhen
+import de.hubiplan.app.logik.monatTitel
+import de.hubiplan.app.logik.Problem
+import de.hubiplan.app.logik.problem
 
 /** Termine wie im Kalender-Abo: von heute bis gut ein Jahr voraus. */
 private const val DAYS_AHEAD = 400L

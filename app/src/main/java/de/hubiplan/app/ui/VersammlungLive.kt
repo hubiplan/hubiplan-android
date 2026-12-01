@@ -39,6 +39,8 @@ import de.hubiplan.app.data.PortalAccess
 import de.hubiplan.app.tr
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import de.hubiplan.app.logik.problem
+import de.hubiplan.app.logik.userText
 
 /** Ziel der Versammlungsansicht: Versammlung und, nach dem Scan, der Code vom Bildschirm. */
 internal data class LiveTarget(val meetingId: Int, val code: String?)

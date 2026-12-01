@@ -33,6 +33,7 @@ import de.hubiplan.app.data.ObligationList
 import de.hubiplan.app.data.QualificationRow
 import de.hubiplan.app.tr
 import de.hubiplan.app.trn
+import de.hubiplan.app.logik.formatPlainDate
 
 // Haushalte in der Akte, Qualifikationen und Fristenkalender in der Verwaltung der App.
 // Alles nur lesen; gepflegt wird im Browser (hubiplan docs/app.md).

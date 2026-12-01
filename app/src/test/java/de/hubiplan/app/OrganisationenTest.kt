@@ -11,8 +11,8 @@ import de.hubiplan.app.data.Profile
 import de.hubiplan.app.data.json
 import de.hubiplan.app.ui.cardFirstLine
 import de.hubiplan.app.ui.contactRoles
-import de.hubiplan.app.ui.masterDataKeys
-import de.hubiplan.app.ui.masterDataLabel
+import de.hubiplan.app.logik.masterDataKeys
+import de.hubiplan.app.logik.masterDataLabel
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

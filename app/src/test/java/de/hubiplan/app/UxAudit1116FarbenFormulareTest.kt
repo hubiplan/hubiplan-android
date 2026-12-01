@@ -7,7 +7,7 @@ import de.hubiplan.app.data.ExpenseDraft
 import de.hubiplan.app.data.Theme
 import de.hubiplan.app.ui.brandFor
 import de.hubiplan.app.ui.colorSchemeFor
-import de.hubiplan.app.ui.contrast
+import de.hubiplan.app.logik.contrast
 import de.hubiplan.app.ui.keyboardTypeFor
 import de.hubiplan.app.ui.withIsoDate
 import org.junit.Assert.assertEquals

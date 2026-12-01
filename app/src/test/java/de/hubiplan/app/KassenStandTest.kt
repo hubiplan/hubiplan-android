@@ -1,7 +1,7 @@
 package de.hubiplan.app
 
-import de.hubiplan.app.ui.KassenMerker
-import de.hubiplan.app.ui.KassenStand
+import de.hubiplan.app.logik.KassenMerker
+import de.hubiplan.app.logik.KassenStand
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test

@@ -5,7 +5,7 @@ import de.hubiplan.app.data.Account
 import de.hubiplan.app.data.LocalAccountData
 import de.hubiplan.app.shortcut.CardShortcut
 import de.hubiplan.app.shortcut.ClubShortcut
-import de.hubiplan.app.ui.Sichtschutz
+import de.hubiplan.app.data.clearWebData
 
 /**
  * Was auf dem Gerät von einem Konto bleibt, wenn es entfernt wird: eine Stelle für das eigene
@@ -38,6 +38,6 @@ object Kontobereinigung {
      * noch verbunden sind.
      */
     fun webData(context: Context, server: String, remaining: List<Account>) {
-        Sichtschutz.clearWebData(context, server, othersOnServer = remaining.any { it.server == server }, anyLeft = remaining.isNotEmpty())
+        clearWebData(context, server, othersOnServer = remaining.any { it.server == server }, anyLeft = remaining.isNotEmpty())
     }
 }

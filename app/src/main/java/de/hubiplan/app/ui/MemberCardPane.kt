@@ -69,6 +69,10 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import de.hubiplan.app.tr
 import androidx.compose.runtime.saveable.rememberSaveable
+import de.hubiplan.app.logik.BLACK
+import de.hubiplan.app.logik.WHITE
+import de.hubiplan.app.logik.formatStamp
+import de.hubiplan.app.logik.userText
 
 /** Ab diesem Alter weist die App darauf hin, dass der Ausweis ohne Netz angezeigt wird. */
 private const val STALE_MS = 24L * 60 * 60 * 1000
