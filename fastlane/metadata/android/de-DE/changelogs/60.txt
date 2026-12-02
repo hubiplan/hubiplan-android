@@ -1,0 +1,2 @@
+• Mehr Sicherheit beim Kontowechsel: Standmodus und Notenpult schließen beim Abmelden, Kontowechsel und Neuverbinden; Anfragen und geladene Dateien bleiben beim richtigen Konto.
+• Zwei Kontoplätze zeigen nie auf dieselbe Instanz.
