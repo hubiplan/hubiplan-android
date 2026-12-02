@@ -38,6 +38,8 @@ import de.hubiplan.app.data.InvoicePage
 import de.hubiplan.app.data.JubileeRow
 import de.hubiplan.app.data.LanguageState
 import de.hubiplan.app.data.LeadLive
+import de.hubiplan.app.data.LiveState
+import de.hubiplan.app.data.ManageTrainings
 import de.hubiplan.app.data.MandateItem
 import de.hubiplan.app.data.MandateState
 import de.hubiplan.app.data.Me
@@ -131,6 +133,7 @@ class AntwortenTest {
         "${P}meetings/<id>/live/" to serializer<MeetingLive>(),
         "${P}music/absences/" to serializer<OwnAbsences>(),
         "${P}music/folders/" to serializer<ScoreFolders>(),
+        "${P}music/live/<ziel>/" to serializer<LiveState>(),
         "${P}orders/" to serializer<OrderCampaignList>(),
         "${P}orders/<id>/" to serializer<OrderCampaign>(),
         "${P}photo/" to serializer<PhotoState>(),
@@ -143,6 +146,7 @@ class AntwortenTest {
         "${P}todos/" to serializer<MemberTodoList>(),
         "${P}todos/<id>/" to serializer<MemberTodo>(),
         "${P}training/" to serializer<MemberTraining>(),
+        "${P}training/manage/" to serializer<ManageTrainings>(),
         "${P}training/manage/<id>/" to serializer<TrainingDetail>(),
         // Verwaltung (Vorstandsschlüssel): Typen, mit denen `AdminClient.kt` und `Api.kt` lesen.
         // Listen, die `decodeList` aus `results` nimmt, stehen hier als `Rows`.
