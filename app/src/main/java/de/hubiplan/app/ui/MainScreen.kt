@@ -231,23 +231,23 @@ private fun MainScreenContent(main: Screen.Main, vm: AppViewModel, leave: FormLe
     val selectedTodo by vm.selectedTodo.collectAsStateWithLifecycle()
     LaunchedEffect(pendingTodo, leave.busy) {
         val pending = pendingTodo ?: return@LaunchedEffect
-        if (!pending.ready) {
-            leave.request(action = {
+        val gleichesKonto = pending.accountId == de.hubiplan.app.sync.RsvpActionReceiver.accountId(main.account)
+        when (todoSprung(pending.ready, pending.target.scope, gleichesKonto, tab)) {
+            TodoSprung.WECHSELN -> leave.request(action = {
                 vm.todoFormActive.value = false
                 vm.todoHandled()
                 vm.openTodoNotification(pending.accountId, pending.target)
             }, onStay = vm::todoHandled)
-        } else if (pending.target.scope == "p") {
-            if (pending.accountId != de.hubiplan.app.sync.RsvpActionReceiver.accountId(main.account)) {
-                vm.todoHandled(); return@LaunchedEffect
-            }
-            leave.request(action = {
+            TodoSprung.VERWERFEN -> vm.todoHandled()
+            TodoSprung.AUFGABEN -> leave.request(action = {
                 main.me?.portal?.firstOrNull { it.id == pending.target.unitId }?.let { vm.selectAccess(it) }
                 vm.selectTodo(pending.target)
                 vm.todoHandled()
                 tab = Tab.AUFGABEN
             }, onStay = vm::todoHandled)
-        } else if (tab != Tab.VERWALTUNG) leave.request(action = { tab = Tab.VERWALTUNG }, onStay = vm::todoHandled)
+            TodoSprung.VERWALTUNG -> leave.request(action = { tab = Tab.VERWALTUNG }, onStay = vm::todoHandled)
+            TodoSprung.NICHTS -> Unit
+        }
     }
     val deferredCircular by vm.deferredCircular.collectAsStateWithLifecycle()
     LaunchedEffect(deferredCircular, leave.busy) {
@@ -272,9 +272,6 @@ private fun MainScreenContent(main: Screen.Main, vm: AppViewModel, leave: FormLe
     // für dieses Konto abgefragt wurde und das Gerät Netz hat
     val leer = ohneInhalt(main.me != null, main.me?.portal?.size ?: 0, admin.owner == accountKey(main.account) && !main.offline, adminVisible)
     val tabs = if (leer) LEERE_REITER else barTabs(adminVisible, tasksVisible, notesVisible, wide, settings.fifthTab)
-    LaunchedEffect(leer, tab) {
-        if (leer && tab !in LEERE_REITER) tab = Tab.START
-    }
     val weitere = weitereReiter(adminVisible, tasksVisible, notesVisible, tabs)
     // Konto ohne Mitgliederbereich: Reiter der Verwaltung statt Start, Termine, Neues
     // Ohne Netz gilt der zuletzt gemerkte Stand: Das Kassenbuch bleibt erreichbar
@@ -294,15 +291,12 @@ private fun MainScreenContent(main: Screen.Main, vm: AppViewModel, leave: FormLe
     val vReiter = if (verwaltungAllein && adminUnit != null) verwaltungReiter(sectionsFor(adminUnit), adminUnit.menuGroups) else emptyList()
     var vTab by rememberSaveable(accountKey(main.account)) { mutableStateOf(REITER_START) }
     val vAktiv = if (vTab == REITER_ICH) null else gewaehlterReiter(vReiter, vTab)
-    // Kopfleiste und Zurück richten sich nach [tab]: Verwaltung oder „Mein Konto“
-    LaunchedEffect(verwaltungAllein, tab, vTab) {
-        if (!verwaltungAllein) return@LaunchedEffect
-        val soll = if (vTab == REITER_ICH) Tab.KONTO else Tab.VERWALTUNG
-        if (tab != soll) tab = soll
+    // Reiter, die es nicht (mehr) gibt, und „Nur Verwaltung“: Kopfleiste und Zurück richten sich
+    // nach [tab] (Verwaltung oder „Mein Konto“)
+    LaunchedEffect(tab, leer, adminVisible, notesVisible, verwaltungAllein, vTab) {
+        reiterKorrektur(tab, leer, adminVisible, notesVisible, verwaltungAllein, vTab == REITER_ICH)?.let { tab = it }
     }
     val adminIcon = adminInHeader(adminVisible, tabs) && !verwaltungAllein
-    LaunchedEffect(adminVisible) { if (tab == Tab.VERWALTUNG && !adminVisible) tab = Tab.START }
-    LaunchedEffect(notesVisible) { if (tab == Tab.NOTEN && !notesVisible) tab = Tab.START }
     // Zurück auf oberster Ebene: zum Startreiter statt die App zu schließen (A-04). Hier vor dem
     // Inhalt angelegt, damit Zurück in Listen, Details und Formularen zuerst dort wirkt.
     val back = backTarget(tab, previousTab)
@@ -362,12 +356,14 @@ private fun MainScreenContent(main: Screen.Main, vm: AppViewModel, leave: FormLe
     // Geteilte Kalenderdatei (W4): in der Verwaltung „Neuer Termin“ vorausgefüllt öffnen
     val sharedEvent by vm.sharedEvent.collectAsStateWithLifecycle()
     LaunchedEffect(sharedEvent, admin.visible, leave.busy) {
-        if (sharedEvent == null || tab == Tab.VERWALTUNG) return@LaunchedEffect
-        if (admin.visible) {
-            leave.request(action = { tab = Tab.VERWALTUNG }, onStay = vm::sharedEventHandled)
-        } else if (admin.overview != null || admin.error != null) {
-            vm.sharedEventHandled()
-            snackbar.showSnackbar(tr("Termine anlegen können nur Konten mit Verwaltungsrechten."))
+        if (sharedEvent == null) return@LaunchedEffect
+        when (terminTeilen(tab, admin.visible, admin.overview != null || admin.error != null)) {
+            TerminTeilen.WARTEN -> Unit
+            TerminTeilen.VERWALTUNG -> leave.request(action = { tab = Tab.VERWALTUNG }, onStay = vm::sharedEventHandled)
+            TerminTeilen.HINWEIS -> {
+                vm.sharedEventHandled()
+                snackbar.showSnackbar(tr("Termine anlegen können nur Konten mit Verwaltungsrechten."))
+            }
         }
     }
     val sharedEventError by vm.sharedEventError.collectAsStateWithLifecycle()
@@ -446,7 +442,7 @@ private fun MainScreenContent(main: Screen.Main, vm: AppViewModel, leave: FormLe
                 title = {
                     when {
                         detail != null -> Text(
-                            detail.title ?: if (tab == Tab.VERWALTUNG || tab == Tab.KONTO) tab.label else main.access?.label ?: "HUBIplan",
+                            detailTitel(detail.title, tab, main.access?.label),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.asHeading(),
