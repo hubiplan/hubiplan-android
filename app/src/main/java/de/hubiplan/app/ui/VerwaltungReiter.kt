@@ -1,5 +1,6 @@
 package de.hubiplan.app.ui
 
+import de.hubiplan.app.data.AdminUnit
 import de.hubiplan.app.data.MenuGroup
 import de.hubiplan.app.tr
 
@@ -75,3 +76,25 @@ internal fun nurVerwaltung(meGeladen: Boolean, zugaenge: Int, adminVisible: Bool
 /** Gewählter Reiter, solange es ihn gibt; sonst „Start“. */
 internal fun gewaehlterReiter(reiter: List<VerwaltungReiter>, key: String): VerwaltungReiter? =
     reiter.firstOrNull { it.key == key } ?: reiter.firstOrNull()
+
+/**
+ * Oberste Ebene der Verwaltung im gewählten Reiter (gleiche Regel wie `VerwaltungOberste` in
+ * der iOS-App): Ein Reiter mit genau einem Bereich öffnet diesen direkt, „Start“ (oder kein
+ * Reiter) zeigt die Startliste mit Kacheln und Neu-Aktionen, sonst die Bereiche des Reiters.
+ */
+internal data class VerwaltungOberste(
+    val einzelBereich: Section?,
+    val istStart: Boolean,
+    val bereiche: List<Section>,
+)
+
+internal fun verwaltungOberste(sections: List<Section>, reiter: VerwaltungReiter?): VerwaltungOberste =
+    VerwaltungOberste(
+        einzelBereich = reiter?.takeIf { it.einzeln }?.sections?.firstOrNull()?.takeIf { it in sections },
+        istStart = reiter == null || reiter.key == REITER_START,
+        bereiche = reiter?.sections?.filter { it in sections } ?: sections,
+    )
+
+/** Gewählte Einheit, sonst die erste. */
+internal fun gewaehlteEinheit(units: List<AdminUnit>, key: String?): AdminUnit =
+    units.firstOrNull { it.key == key } ?: units.first()

@@ -685,8 +685,8 @@ fun BookingForm(
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
         )
-        ChoicePicker(tr("Konto"), accounts.map { it to it.name }, account, { it.name }, field = "account", errors = fields, enabled = !busy) { accountId = it?.id }
-        if (kindCategories.isNotEmpty()) ChoicePicker(tr("Kategorie"), kindCategories.map { it to it.name }, category, { it.name }, field = "category", errors = fields, enabled = !busy) { categoryId = it?.id }
+        ChoicePicker(tr("Konto"), accounts.map { it to it.name }, account, { it.name }, field = "account", errors = fields, enabled = !busy) { accountId = it.id }
+        if (kindCategories.isNotEmpty()) ChoicePicker(tr("Kategorie"), kindCategories.map { it to it.name }, category, { it.name }, field = "category", errors = fields, enabled = !busy) { categoryId = it.id }
         Button(
             enabled = ready && !busy,
             modifier = Modifier.fillMaxWidth(),

@@ -12,8 +12,8 @@ import de.hubiplan.app.ui.*
 
 /** Nur Debug: erfundene Daten mit den unveränderten produktiven Komponenten. */
 class AccessibilityTestActivity : ComponentActivity() {
-    override fun onCreate(state: Bundle?) {
-        super.onCreate(state)
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
         setContent { HubiplanTheme(null) {
             var choice by remember { mutableStateOf<String?>(null) }
             var selected by remember { mutableIntStateOf(1) }

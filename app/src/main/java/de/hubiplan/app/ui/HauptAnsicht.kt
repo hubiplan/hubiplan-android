@@ -811,7 +811,7 @@ private fun ReloadWhenOnline(reload: () -> Unit) {
             }
         }
         val registered = runCatching { cm?.registerDefaultNetworkCallback(callback) }.isSuccess && cm != null
-        onDispose { if (registered) runCatching { cm?.unregisterNetworkCallback(callback) } }
+        onDispose { if (registered) runCatching { cm.unregisterNetworkCallback(callback) } }
     }
 }
 

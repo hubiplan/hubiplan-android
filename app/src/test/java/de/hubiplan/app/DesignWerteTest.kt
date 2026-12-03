@@ -144,7 +144,7 @@ class DesignWerteTest {
         val lizenz = File("src/main/assets/${Licenses.FONT_LICENSE_ASSET}")
         assertTrue(lizenz.isFile)
         assertTrue("SIL Open Font License, Version 1.1" in lizenz.readText())
-        assertTrue("Licenses.FONT_LICENSE_ASSET" in File("src/main/java/de/hubiplan/app/ui/LicensesScreen.kt").readText())
+        assertTrue("Licenses.FONT_LICENSE_ASSET" in File("src/main/java/de/hubiplan/app/ui/LizenzenAnsicht.kt").readText())
     }
 
     @Test

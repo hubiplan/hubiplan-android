@@ -3,8 +3,12 @@ package de.hubiplan.app
 import de.hubiplan.app.data.AdminUnit
 import de.hubiplan.app.data.MenuGroup
 import de.hubiplan.app.ui.NeuAktion
+import de.hubiplan.app.ui.REITER_START
 import de.hubiplan.app.ui.Section
+import de.hubiplan.app.ui.Strich
 import de.hubiplan.app.ui.VerwaltungGruppe
+import de.hubiplan.app.ui.VerwaltungReiter
+import de.hubiplan.app.ui.gewaehlteEinheit
 import de.hubiplan.app.ui.neuAktionen
 import de.hubiplan.app.ui.sectionGroup
 import de.hubiplan.app.ui.sectionGroups
@@ -12,8 +16,11 @@ import de.hubiplan.app.ui.sectionGroupsFor
 import de.hubiplan.app.ui.sectionModule
 import de.hubiplan.app.ui.sectionSearch
 import de.hubiplan.app.ui.sectionSymbol
+import de.hubiplan.app.ui.verwaltungOberste
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** Gestaltung „Frisch mobil“, Etappe U5: Startliste der Verwaltung als Arbeitsplatz (wie in der iOS-App). */
@@ -91,5 +98,44 @@ class VerwaltungStartTest {
         val zug = AdminUnit(4, "Zug", scope = "d", permissions = listOf("todos.view", "events.view", "finance.edit"))
         assertEquals(listOf(NeuAktion.TERMIN, NeuAktion.AUFGABE), neuAktionen(zug))
         assertEquals(emptyList<NeuAktion>(), neuAktionen(AdminUnit(2, "Verein", permissions = listOf("members.view"))))
+    }
+
+    @Test
+    fun obersteEbeneOhneReiterIstDieStartliste() {
+        val sections = listOf(Section.TASKS, Section.MEMBERS, Section.FINANCE)
+        val oben = verwaltungOberste(sections, null)
+        assertNull(oben.einzelBereich)
+        assertTrue(oben.istStart)
+        assertEquals(sections, oben.bereiche)
+    }
+
+    @Test
+    fun reiterMitEinemBereichOeffnetIhnDirekt() {
+        val kasse = VerwaltungReiter("finance", "Kasse", Strich.START, listOf(Section.FINANCE), einzeln = true)
+        val oben = verwaltungOberste(listOf(Section.TASKS, Section.FINANCE), kasse)
+        assertEquals(Section.FINANCE, oben.einzelBereich)
+        assertFalse(oben.istStart)
+        // Ohne Recht auf den Bereich öffnet der Reiter nichts direkt
+        assertNull(verwaltungOberste(listOf(Section.TASKS), kasse).einzelBereich)
+    }
+
+    @Test
+    fun reiterStartUndGruppen() {
+        val sections = listOf(Section.TASKS, Section.FINANCE, Section.BILLING)
+        val start = VerwaltungReiter(REITER_START, "Start", Strich.START, listOf(Section.TASKS))
+        assertTrue(verwaltungOberste(sections, start).istStart)
+        val geld = VerwaltungReiter("geld", "Geld", Strich.START, listOf(Section.FINANCE, Section.BILLING, Section.PARTNERS))
+        val oben = verwaltungOberste(sections, geld)
+        assertFalse(oben.istStart)
+        assertNull(oben.einzelBereich)
+        assertEquals(listOf(Section.FINANCE, Section.BILLING), oben.bereiche)
+    }
+
+    @Test
+    fun gewaehlteEinheitSonstDieErste() {
+        val zug = AdminUnit(4, "Zug", scope = "d")
+        assertEquals(zug, gewaehlteEinheit(listOf(verein, zug), "d:4"))
+        assertEquals(verein, gewaehlteEinheit(listOf(verein, zug), "u:99"))
+        assertEquals(verein, gewaehlteEinheit(listOf(verein, zug), null))
     }
 }

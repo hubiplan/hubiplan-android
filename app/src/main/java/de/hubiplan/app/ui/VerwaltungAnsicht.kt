@@ -263,15 +263,16 @@ private fun AdminHome(
     var unitKey by rememberSaveable(accountKey) {
         mutableStateOf(LastUnitStore.startUnit(units, LastUnitStore.get(context, accountKey)).key)
     }
-    val unit = units.firstOrNull { it.key == unitKey } ?: units.first()
+    val unit = gewaehlteEinheit(units, unitKey)
     val client = remember(unit.key, main.account.server, main.account.deviceId) { vm.verwaltung.api()?.let { AdminClient(it, unit.id, vm.verwaltung::use, unit.scope, "${main.account.server}-${main.account.deviceId}") } } ?: return
     val errors = remember { AdminErrors(onLocked = vm.verwaltung::rejected) }
     val sections = sectionsFor(unit)
     val hasMembers = !unit.isDepartment && showsMembers(unit)
     LaunchedEffect(unit.key) { onUnit?.invoke(unit) }
     // Reiter mit genau einem Bereich: dieser Bereich ist die oberste Ebene, sonst die Startliste
-    val home: Section? = reiter?.takeIf { it.einzeln }?.sections?.firstOrNull()?.takeIf { it in sections }
-    val istStart = reiter == null || reiter.key == REITER_START
+    val oben = verwaltungOberste(sections, reiter)
+    val home: Section? = oben.einzelBereich
+    val istStart = oben.istStart
     // Entwürfe der Kasse: je Konto (Server und Gerät)
     val drafts = remember(main.account.server, main.account.deviceId) {
         DraftStore(context, "${main.account.server}-${main.account.deviceId}")
@@ -455,7 +456,7 @@ private fun AdminHome(
                     current == null && !nested -> AdminStart(
                         client = client,
                         server = main.account.server,
-                        sections = reiter?.sections?.filter { it in sections } ?: sections,
+                        sections = oben.bereiche,
                         menuGroups = unit.menuGroups,
                         until = until,
                         vm = vm,

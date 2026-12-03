@@ -710,7 +710,7 @@ fun AdmitScreen(client: AdminClient, errors: AdminErrors, onBack: () -> Unit, on
         }
         if (!organization) ChoicePicker(tr("Geschlecht"), GENDERS, values["gender"] ?: "", { genderLabel(it) }) { values = values + ("gender" to it) }
         if (!organization) TitleInput(values["title"] ?: "", enabled = !busy) { values = values + ("title" to it) }
-        ChoicePicker(tr("Mitgliedsart"), types.map { it to it.name }, type, { it.name }, field = "member_type", errors = fields, enabled = !busy) { typeId = it?.id }
+        ChoicePicker(tr("Mitgliedsart"), types.map { it to it.name }, type, { it.name }, field = "member_type", errors = fields, enabled = !busy) { typeId = it.id }
         if (units.isNotEmpty()) ChoicePicker(tr("Untereinheit (optional)"), listOf<DepartmentItem?>(null).map { it to "keine" } + units.map { it to it.label }, unit, { it?.label ?: "keine" }, field = "department_ids", errors = fields, enabled = !busy) { unitId = it?.id }
         ServerTextField(field = "entry_date", errors = fields, value = values["entry_date"] ?: "", onValueChange = { values = values + ("entry_date" to it) }, label = { Text(tr("Eintritt am")) }, enabled = !busy, singleLine = true, trailingIcon = { DatePickButton(values["entry_date"].orEmpty()) { values = values + ("entry_date" to it) } })
         Button(

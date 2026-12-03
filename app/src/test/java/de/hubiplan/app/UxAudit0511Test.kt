@@ -41,7 +41,7 @@ class UxAudit0511Test {
 
     @Test
     fun verwaltungAlsStartlisteOhneFilterchips() {
-        val src = File("src/main/java/de/hubiplan/app/ui/AdminPane.kt").readText()
+        val src = File("src/main/java/de/hubiplan/app/ui/VerwaltungAnsicht.kt").readText()
         assertFalse("Bereiche nicht als FilterChip", "FilterChip(" in src)
         assertFalse("keine waagerecht scrollende Bereichszeile", "horizontalScroll" in src)
         assertEquals("Zu erledigen", Section.TASKS.label)

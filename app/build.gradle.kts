@@ -85,6 +85,9 @@ android {
 kotlin {
     compilerOptions {
         jvmTarget.set(JvmTarget.JVM_17)
+        // Warnungen des Compilers (ungenutzte Werte, veraltete Schnittstellen, unsichere
+        // Umwandlungen) brechen den Bau ab, wie im Kern der iOS-App
+        allWarningsAsErrors.set(true)
     }
 }
 
