@@ -53,7 +53,7 @@ class UxAudit1118Test {
     /** AND-18: Mitglieder wenden sich an ihren Verein, nicht an „den Vorstand“; Auswahl im Kopf ohne „Einheit“. */
     @Test
     fun vereinStattVorstand() {
-        val texte = ui.parentFile.walkTopDown().filter { it.extension == "kt" }.joinToString("\n") { it.readText() }
+        val texte = File("src/main/java/de/hubiplan/app").walkTopDown().filter { it.extension == "kt" }.joinToString("\n") { it.readText() }
         assertFalse("wende dich an den Vorstand" in texte)
         assertFalse("Nachricht an den Vorstand (" in texte)
         assertFalse("Rundschreiben des Vorstands" in texte)

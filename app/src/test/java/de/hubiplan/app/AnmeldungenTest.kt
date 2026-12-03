@@ -120,7 +120,7 @@ class AnmeldungenTest {
             """.trimIndent(),
         )
         assertTrue(e.registration!!.canRegister)
-        assertEquals(47, e.registration!!.free)
+        assertEquals(47, e.registration.free)
         val alt = json.decodeFromString(
             EventDetail.serializer(),
             """{"id":5,"title":"Sommerfest","starts_at":"2099-06-13T14:00:00+02:00","ends_at":"2099-06-13T18:00:00+02:00"}""",
