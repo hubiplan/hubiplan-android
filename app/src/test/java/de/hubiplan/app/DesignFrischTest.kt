@@ -54,7 +54,7 @@ class DesignFrischTest {
 
     @Test
     fun termineZeigenKaestchenUndAbzeichen() {
-        val events = File("src/main/java/de/hubiplan/app/ui/EventsPane.kt").readText()
+        val events = File("src/main/java/de/hubiplan/app/ui/TermineAnsicht.kt").readText()
         assertTrue("DatumKaestchen(occ.startsAt" in events)
         assertTrue("Abzeichen(tr(\"Abgesagt\"), Zustand.FEHLER" in events)
         assertTrue("Abzeichen(tr(\"Zugesagt\"), Zustand.GUT" in events)

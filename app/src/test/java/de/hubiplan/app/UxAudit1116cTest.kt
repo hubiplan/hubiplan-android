@@ -23,14 +23,14 @@ class UxAudit1116cTest {
         assertTrue(plan.cancellableAfterSignup(shift, Instant.parse("2026-12-01T08:00:00Z")))
         assertFalse(plan.cancellableAfterSignup(shift, Instant.parse("2026-12-03T08:00:00Z")))
         assertFalse(plan.cancellableAfterSignup(shift.copy(startsAt = "kaputt"), Instant.parse("2026-12-01T08:00:00Z")))
-        val helpers = quelle("MemberHelpers.kt")
+        val helpers = quelle("MitgliedHilfen.kt")
         assertTrue("Verbindlich eintragen?" in helpers)
     }
 
     /** AND-21: Webadressen nur über openInBrowser, ohne Absturz ohne Browser. */
     @Test
     fun browserNurUeberOpenInBrowser() {
-        listOf("AccountPane.kt", "MemberTodos.kt", "MemberHelpers.kt", "AdminPane.kt", "LicensesScreen.kt").forEach {
+        listOf("KontoAnsicht.kt", "MitgliedAufgaben.kt", "MitgliedHilfen.kt", "VerwaltungAnsicht.kt", "LizenzenAnsicht.kt").forEach {
             assertFalse("$it öffnet den Browser selbst", "startActivity(Intent(Intent.ACTION_VIEW" in quelle(it))
         }
         assertTrue("runCatching" in quelle("Extern.kt"))
@@ -39,8 +39,8 @@ class UxAudit1116cTest {
     /** AND-17: Scan ohne Ergebnis prüft die Kamera-Erlaubnis und nennt einen Ausweg. */
     @Test
     fun scanOhneKameraGibtHinweis() {
-        assertTrue("scanWithoutResult(" in quelle("ConnectScreen.kt"))
-        assertTrue("scanWithoutResult(" in quelle("AdminPane.kt"))
+        assertTrue("scanWithoutResult(" in quelle("VerbindenAnsicht.kt"))
+        assertTrue("scanWithoutResult(" in quelle("VerwaltungAnsicht.kt"))
         assertTrue("ACTION_APPLICATION_DETAILS_SETTINGS" in quelle("Extern.kt"))
     }
 
@@ -54,15 +54,15 @@ class UxAudit1116cTest {
     /** AND-24: Ansichtswechsel als Segmentknopf, Fehler lässt die Aufgabe stehen. */
     @Test
     fun aufgabenWechselUndFehler() {
-        assertTrue("SingleChoiceSegmentedButtonRow" in quelle("MemberHelpers.kt"))
-        assertTrue("404, 409, 410 ->" in quelle("MemberTodos.kt"))
+        assertTrue("SingleChoiceSegmentedButtonRow" in quelle("MitgliedHilfen.kt"))
+        assertTrue("404, 409, 410 ->" in quelle("MitgliedAufgaben.kt"))
     }
 
     /** AND-25: „Mein Konto“ in drei Unterseiten, Einstellungen nur auf ihrer Unterseite. */
     @Test
     fun meinKontoInDreiUnterseiten() {
         assertEquals(listOf("KONTO", "EINSTELLUNGEN", "UEBER"), de.hubiplan.app.ui.AccountPage.entries.map { it.name })
-        val src = quelle("AccountPane.kt")
+        val src = quelle("KontoAnsicht.kt")
         assertEquals(1, Regex("SettingsSection\\(vm\\)").findAll(src).count())
         assertTrue("AccountPage.EINSTELLUNGEN -> SettingsSection(vm)" in src)
         assertTrue("BackHead(current.title)" in src)
@@ -72,11 +72,11 @@ class UxAudit1116cTest {
     /** AND-26/AND-29: Bezüge für TalkBack, gleiche Größe der Reiterbeschriftungen. */
     @Test
     fun kleinigkeiten() {
-        assertTrue("Beleg {n} entfernen" in quelle("ExpensesSection.kt"))
-        assertTrue("Meiste Zusagen" in quelle("SurveysSection.kt"))
-        assertTrue("MenuCheck(a.id == current?.id)" in quelle("MainScreen.kt"))
-        assertTrue("BarLabel(t.short, barScale)" in quelle("MainScreen.kt"))
+        assertTrue("Beleg {n} entfernen" in quelle("AuslagenAnsicht.kt"))
+        assertTrue("Meiste Zusagen" in quelle("UmfragenAnsicht.kt"))
+        assertTrue("MenuCheck(a.id == current?.id)" in quelle("HauptAnsicht.kt"))
+        assertTrue("BarLabel(t.short, barScale)" in quelle("HauptAnsicht.kt"))
         assertFalse("0x99888888" in quelle("NotenPult.kt"))
-        assertEquals(1, Regex("Bitte Betreff und Text eingeben").findAll(quelle("SendPane.kt")).count())
+        assertEquals(1, Regex("Bitte Betreff und Text eingeben").findAll(quelle("SendenAnsicht.kt")).count())
     }
 }

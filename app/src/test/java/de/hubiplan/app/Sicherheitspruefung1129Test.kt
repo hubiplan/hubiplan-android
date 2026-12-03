@@ -58,7 +58,7 @@ class Sicherheitspruefung1129Test {
         assertTrue(stand.contains("verwaltung.lockNow()"))
         assertTrue(pult.contains("verwaltung.lockNow()"))
         assertTrue(quelle("MainActivity.kt").contains("vm.userInteracted()"))
-        assertFalse(quelle("ui/StandScreen.kt").contains("AdminAway.allow"))
+        assertFalse(quelle("ui/StandAnsicht.kt").contains("AdminAway.allow"))
     }
 
     @Test

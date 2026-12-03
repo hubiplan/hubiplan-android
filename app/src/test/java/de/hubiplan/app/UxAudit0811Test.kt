@@ -37,7 +37,7 @@ class UxAudit0811Test {
         assertEquals("Neues", Tab.MITTEILUNGEN.short)
         assertEquals("Verwalten", Tab.VERWALTUNG.short)
         assertEquals("Mitteilungen", Tab.MITTEILUNGEN.label)
-        val src = File(ui, "MainScreen.kt").readText()
+        val src = File(ui, "HauptAnsicht.kt").readText()
         assertTrue("Leiste nutzt die Kurzform", "BarLabel(t.short" in src)
         assertTrue("einzeilig", "maxLines = 1" in src && "softWrap = false" in src)
         assertEquals(1f, barLabelMinScale(1f), 0.001f)
@@ -69,7 +69,7 @@ class UxAudit0811Test {
             val icon = contrast(s.onPrimary.toArgb().toLong() and 0xFFFFFFFFL, indicator)
             assertTrue("Symbol auf Markierung $hex dark=$dark: $icon", icon >= 3.0)
         }
-        val src = File(ui, "MainScreen.kt").readText()
+        val src = File(ui, "HauptAnsicht.kt").readText()
         assertTrue("indicatorColor = scheme.primary" in src)
     }
 
@@ -80,8 +80,8 @@ class UxAudit0811Test {
             f.readLines().withIndex().filter { (_, l) -> "tr(\"‹" in l }.map { "${f.name}:${it.index + 1}" }
         }
         assertEquals(emptyList<String>(), treffer)
-        assertTrue("BackHead(e?.title" in File(ui, "EventsPane.kt").readText())
-        assertTrue("BackHead(current.label)" in File(ui, "AdminPane.kt").readText())
+        assertTrue("BackHead(e?.title" in File(ui, "TermineAnsicht.kt").readText())
+        assertTrue("BackHead(current.label)" in File(ui, "VerwaltungAnsicht.kt").readText())
         assertFalse("‹ Zurück" in katalog)
     }
 
@@ -89,7 +89,7 @@ class UxAudit0811Test {
     @Test
     fun systemleistenUndLizenzseite() {
         assertTrue("safeDrawingPadding" in File("src/main/java/de/hubiplan/app/MainActivity.kt").readText())
-        val lic = File(ui, "LicensesScreen.kt").readText()
+        val lic = File(ui, "LizenzenAnsicht.kt").readText()
         // Seite im Hauptfenster (dessen Abstände gelten), kein eigenes Dialogfenster
         assertFalse("Dialog(" in lic)
         assertTrue("BackHead(title)" in lic)
@@ -114,7 +114,7 @@ class UxAudit0811Test {
         assertEquals(LoginField.entries, missingLoginFields(" ", "", ""))
         assertEquals(listOf(LoginField.PASSWORD), missingLoginFields("verein.example.de", "a@example.org", ""))
         assertEquals(emptyList<LoginField>(), missingLoginFields("verein.example.de", "a@example.org", "x"))
-        val src = File(ui, "ConnectScreen.kt").readText()
+        val src = File(ui, "VerbindenAnsicht.kt").readText()
         assertFalse("recoveryUrl != null," in src)
         assertFalse("email.isNotBlank() &&" in src)
     }
@@ -127,7 +127,7 @@ class UxAudit0811Test {
         assertEquals("8. Nov. 2026, 21:08 Uhr", formatStamp(t, berlin))
         Texte.setzeFuerTest("en", katalog)
         assertEquals("8 Nov 2026, 21:08", formatStamp(t, berlin))
-        val alt = listOf("SettingsSection.kt", "MemberCardPane.kt").filter { "DateFormat.getDateTimeInstance" in File(ui, it).readText() }
+        val alt = listOf("EinstellungenAnsicht.kt", "AusweisAnsicht.kt").filter { "DateFormat.getDateTimeInstance" in File(ui, it).readText() }
         assertEquals(emptyList<String>(), alt)
     }
 }

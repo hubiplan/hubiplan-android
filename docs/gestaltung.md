@@ -39,7 +39,7 @@ nur als Akzent (Hauptknopf, Symbolkopf, Zähler, gewählter Reiter).
 
 Beide Apps haben dieselben Reiter: **Start · Termine · Neues · Ich** und einen fünften je
 Rolle. Vorgabe für den fünften ist Verwaltung, sonst Noten, sonst Aufgaben
-(`fuenfteReiter`, `fuenfterReiter` in `MainScreen.kt`); wer mehrere dieser Bereiche hat, wählt
+(`fuenfteReiter`, `fuenfterReiter` in `HauptAnsicht.kt`); wer mehrere dieser Bereiche hat, wählt
 ihn unter „Mein Konto › Einstellungen › Fünfter Reiter“. Was nicht in der Leiste steht, ist auf
 „Start“ unter „Schnell erreichbar“ zu finden, die Verwaltung zusätzlich als Symbol im Kopf.
 Tablets zeigen in der seitlichen Leiste alle Bereiche.
@@ -50,7 +50,7 @@ hochkant zeigt sie nacheinander wie das Handy. Alle Inhalte stehen auf breiten B
 mittig in höchstens 720 dp (`Lesebreite`, wie `lesebreite()` in iOS), damit Karten und Knöpfe
 nicht über die ganze Breite laufen.
 
-„Start“ (`StartPane.kt`) zeigt den nächsten Termin mit Zusage und Absage, was auf eine Antwort
+„Start“ (`StartAnsicht.kt`) zeigt den nächsten Termin mit Zusage und Absage, was auf eine Antwort
 wartet, die Kacheln der Startseite und die kurzen Wege. Der Kopf steht nur auf „Start“ in der
 Vereinsfarbe (`kopfInVereinsfarbe`); alle anderen Seiten haben einen ruhigen Kopf. Zurück führt
 von jedem Reiter zu „Start“ und beendet erst dort die App.

@@ -13,9 +13,9 @@ class FormulareTest {
     fun jedesFormularDerMitgliederFragtVorDemVerwerfen() {
         // Dateien mit Formularen im Mitgliederbereich: Zurück und Reiterwechsel fragen nach
         val formulare = listOf(
-            "AnmeldungSection.kt", "BestellungenSection.kt", "ExpensesSection.kt", "FeeProofsSection.kt",
-            "IchAnfragen.kt", "IchCompany.kt", "PinnwandSection.kt", "ProfilePane.kt", "SendPane.kt",
-            "SurveysSection.kt", "TrainingSection.kt",
+            "AnmeldungAnsicht.kt", "BestellungenAnsicht.kt", "AuslagenAnsicht.kt", "BeitragsnachweiseAnsicht.kt",
+            "IchAnfragen.kt", "IchFirma.kt", "PinnwandAnsicht.kt", "ProfilAnsicht.kt", "SendenAnsicht.kt",
+            "UmfragenAnsicht.kt", "TrainingAnsicht.kt",
         )
         val ohne = formulare.filter { "rememberFormDraft(" !in File(ui, it).readText() }
         assertEquals("ohne Entwurfsschutz: $ohne", emptyList<String>(), ohne)

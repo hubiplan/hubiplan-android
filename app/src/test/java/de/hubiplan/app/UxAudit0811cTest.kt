@@ -55,7 +55,7 @@ class UxAudit0811cTest {
         val manifest = File("src/main/AndroidManifest.xml").readText()
         assertTrue("android:scheme=\"hubiplan\"" in manifest)
         assertTrue("android.intent.category.BROWSABLE" in manifest)
-        val connect = File(ui, "ConnectScreen.kt").readText()
+        val connect = File(ui, "VerbindenAnsicht.kt").readText()
         assertTrue("Wie möchtest du dich verbinden?" in connect)
         assertFalse("Oder mit E-Mail und Passwort anmelden" in connect)
     }
@@ -83,17 +83,17 @@ class UxAudit0811cTest {
                 .map { (i, _) -> "${f.name}:${i + 1}" }
         }.toList()
         assertEquals(emptyList<String>(), treffer)
-        val events = File(ui, "EventsPane.kt").readText()
+        val events = File(ui, "TermineAnsicht.kt").readText()
         assertTrue("tr(\"Zugesagt\")" in events && "tr(\"Nicht dabei\")" in events && "tr(\"Noch offen\")" in events)
     }
 
     /** A-05: Passwortmanager erkennen E-Mail und Passwort. */
     @Test
     fun autofillHinweise() {
-        val connect = File(ui, "ConnectScreen.kt").readText()
+        val connect = File(ui, "VerbindenAnsicht.kt").readText()
         assertTrue(".autofill(ContentType.Username)" in connect)
         assertTrue(".autofill(ContentType.Password)" in connect)
         assertTrue("autofillManager?.commit()" in connect)
-        assertTrue(".autofill(ContentType.Password)" in File(ui, "AdminPane.kt").readText())
+        assertTrue(".autofill(ContentType.Password)" in File(ui, "VerwaltungAnsicht.kt").readText())
     }
 }

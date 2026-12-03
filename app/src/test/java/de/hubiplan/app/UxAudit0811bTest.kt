@@ -34,8 +34,8 @@ class UxAudit0811bTest {
     @Test
     fun ziehenZumAktualisieren() {
         assertTrue("PullToRefreshBox" in src("Rueckmeldung.kt"))
-        listOf("EventsPane.kt", "CircularsPane.kt", "MemberTodos.kt").forEach { assertTrue(it, "LoadableList(" in src(it)) }
-        listOf("MemberHelpers.kt", "AdminPane.kt").forEach { assertTrue(it, "Refreshable(" in src(it)) }
+        listOf("TermineAnsicht.kt", "MitteilungenAnsicht.kt", "MitgliedAufgaben.kt").forEach { assertTrue(it, "LoadableList(" in src(it)) }
+        listOf("MitgliedHilfen.kt", "VerwaltungAnsicht.kt").forEach { assertTrue(it, "Refreshable(" in src(it)) }
         // TalkBack: Aktion „Aktualisieren“ an der Standzeile als Ersatz für die Geste
         assertTrue("CustomAccessibilityAction(action)" in src("Rueckmeldung.kt"))
     }
@@ -58,8 +58,8 @@ class UxAudit0811bTest {
             val raw = Regex("""(error|message|photoError)\s*=\s*e\.message""").find(f.readText())
             assertNull("${f.name}: ${raw?.value}", raw)
         }
-        assertFalse("kein Fehlerrot für offline", "Keine Verbindung zu HUBIplan. Bitte später" in src("MainScreen.kt"))
-        assertTrue("OfflineBanner(since = null" in src("MainScreen.kt"))
+        assertFalse("kein Fehlerrot für offline", "Keine Verbindung zu HUBIplan. Bitte später" in src("HauptAnsicht.kt"))
+        assertTrue("OfflineBanner(since = null" in src("HauptAnsicht.kt"))
     }
 
     @Test
@@ -85,16 +85,16 @@ class UxAudit0811bTest {
         assertEquals("Datenänderungen, Fotos und Termine, die auf dich warten", Section.TASKS.hint)
         assertEquals("Aufgaben verteilen", Section.TODOS.label)
         assertNotEquals(Tab.AUFGABEN.label, Section.TODOS.label)
-        listOf("AdminPane.kt", "MainScreen.kt").forEach { f ->
+        listOf("VerwaltungAnsicht.kt", "HauptAnsicht.kt").forEach { f ->
             listOf("ShoppingCart", "Icons.Filled.Notifications", "Icons.Filled.Build").forEach { assertFalse("$f: $it", it in src(f)) }
         }
-        assertTrue("VERWALTUNG -> Strich.VERWALTUNG" in src("MainScreen.kt"))
+        assertTrue("VERWALTUNG -> Strich.VERWALTUNG" in src("HauptAnsicht.kt"))
     }
 
     /** A-15: Angebot nur auf „Start“, nie über einem geöffneten Termin, kompakt, nur einmal. */
     @Test
     fun startbildschirmHinweis() {
-        val main = src("MainScreen.kt")
+        val main = src("HauptAnsicht.kt")
         assertTrue("tab == Tab.START && detail == null) ShortcutOffer(vm)" in main)
         assertTrue("vm.shortcutOfferSeen()" in main)
         assertFalse("keine Erklärzeile mehr", "Eine Verknüpfung mit Wappen" in main)
@@ -104,7 +104,7 @@ class UxAudit0811bTest {
     /** A-17: Vom Hinweis direkt in die Einrichtung der Bildschirmsperre, danach neu prüfen. */
     @Test
     fun bildschirmsperreEinrichten() {
-        val admin = src("AdminPane.kt")
+        val admin = src("VerwaltungAnsicht.kt")
         assertTrue("tr(\"Bildschirmsperre einrichten\")" in admin)
         assertTrue("DeviceUnlock.openSetup(context)" in admin)
         assertTrue("remember(resumed) { DeviceUnlock.available(context) }" in admin)
@@ -120,6 +120,6 @@ class UxAudit0811bTest {
         assertEquals("Einzel: 2. Platz von 14 · 28 Ringe", placingLine(MyPlacing("Einzel", 2, "28 Ringe", 14, unitLabel = "Ringe")))
         Texte.setzeFuerTest("en", katalog)
         assertEquals("Single: Place 2 · Value 27", placingLine(MyPlacing("Single", 2, "27", null)))
-        assertTrue("ContactRows(c)" in src("ProfilePane.kt"))
+        assertTrue("ContactRows(c)" in src("ProfilAnsicht.kt"))
     }
 }
