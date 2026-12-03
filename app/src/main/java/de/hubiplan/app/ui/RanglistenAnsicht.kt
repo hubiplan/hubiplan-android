@@ -88,7 +88,7 @@ private fun RankingDetailView(access: PortalAccess, id: String, vm: AppViewModel
             detail = current
             // Live: kleinen Stand abfragen, nur bei Änderung neu laden
             while (!current.final && current.pollSeconds != null) {
-                delay(current.pollSeconds!!.coerceAtLeast(5) * 1000L)
+                delay(current.pollSeconds.coerceAtLeast(5) * 1000L)
                 val v = runCatching { api.rankingVersion(access.id, id) }.getOrNull() ?: continue
                 if (v.version != current.version || v.final) {
                     current = api.ranking(access.id, id)

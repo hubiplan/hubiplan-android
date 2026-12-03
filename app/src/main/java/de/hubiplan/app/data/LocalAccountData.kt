@@ -22,6 +22,9 @@ import kotlinx.serialization.json.put
 object LocalAccountData {
     private val FOLDERS = listOf("entwuerfe", "quittungen", "ausweise", ClubLogo.FOLDER, FormAttachments.FOLDER, OfflineStore.FOLDER, ReadStore.FOLDER, StandStore.FOLDER)
 
+    /** Einmal angelegt: Kotlin warnt vor einem neuen Json-Format je Aufruf. */
+    private val EXPORT_JSON = Json { prettyPrint = true }
+
     /** Was nach einer Abmeldung durch den Server in die Quarantäne kommt; alles andere wird gelöscht. */
     private val QUARANTINED = listOf("entwuerfe", "quittungen")
 
@@ -343,7 +346,7 @@ object LocalAccountData {
         val root = File(cacheDir, EXPORT).apply { deleteRecursively() }
         val dir = File(root, java.util.UUID.randomUUID().toString()).apply { mkdirs() }
         val file = File(dir, "hubiplan-belege.json")
-        file.writeText(Json { prettyPrint = true }.encodeToString(JsonObject.serializer(), doc))
+        file.writeText(EXPORT_JSON.encodeToString(JsonObject.serializer(), doc))
         return file to items.size
     }
 

@@ -295,7 +295,7 @@ private fun RsvpSection(e: EventDetail, busy: Boolean, onRespond: (String?, Int,
     Text(
         when (mine?.status) {
             "yes" -> {
-                val count = mine?.guests ?: 0
+                val count = mine.guests
                 tr("Du hast zugesagt") + if (count > 0) tr(" (mit {count} Begleitung).", "count" to count) else "."
             }
             "no" -> tr("Du hast abgesagt.")
