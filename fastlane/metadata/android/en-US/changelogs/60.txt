@@ -1,0 +1,2 @@
+• More security when switching accounts: stand mode and music stand close on sign-out, account switch and reconnect; requests and downloaded files stay with the right account.
+• Two account slots never point to the same instance.
