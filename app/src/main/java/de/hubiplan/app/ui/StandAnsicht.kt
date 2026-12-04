@@ -174,8 +174,10 @@ fun StandScreen(session: StandSession, onClose: () -> Unit) {
                                 val url = request.url.toString()
                                 if (sameInstance(session.server, url)) return false
                                 // Fremde Links (Hilfe, Impressum anderer Seiten) im Browser öffnen, aber nur
-                                // https; andere Schemata könnten fremde Apps starten (SEC-04)
-                                if (allowedExternalStandUrl(url)) {
+                                // https; andere Schemata könnten fremde Apps starten (SEC-04). Nur nach einem
+                                // Tipp auf einen Link im Hauptfenster, nicht aus Skripten oder Rahmen
+                                // (Sicherheitsprüfung 04.12.2026, MOB-L1; wie iOS .linkActivated)
+                                if (request.isForMainFrame && request.hasGesture() && allowedExternalStandUrl(url)) {
                                     runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, request.url)) }
                                 }
                                 return true
