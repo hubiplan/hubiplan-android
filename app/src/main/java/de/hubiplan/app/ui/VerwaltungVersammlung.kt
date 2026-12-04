@@ -471,6 +471,23 @@ private fun QrImage(content: String, size: Int) {
 @Composable
 private fun BigQr(content: String, onClose: () -> Unit) {
     androidx.activity.compose.BackHandler(onBack = onClose)
+    // Solange der Code im Vordergrund steht, sperrt die Verwaltung nicht nach fünf Minuten
+    val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
+    DisposableEffect(lifecycle) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            when (event) {
+                androidx.lifecycle.Lifecycle.Event.ON_START -> SaalQr.offen = true
+                androidx.lifecycle.Lifecycle.Event.ON_STOP -> SaalQr.offen = false
+                else -> Unit
+            }
+        }
+        SaalQr.offen = lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)
+        lifecycle.addObserver(observer)
+        onDispose {
+            lifecycle.removeObserver(observer)
+            SaalQr.offen = false
+        }
+    }
     Column(
         Modifier.fillMaxSize().background(Color.White).padding(Abstand.rand),
         horizontalAlignment = Alignment.CenterHorizontally,
