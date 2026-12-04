@@ -41,6 +41,7 @@ import de.hubiplan.app.data.ApiException
 import de.hubiplan.app.data.CheckInList
 import de.hubiplan.app.data.CheckInResult
 import de.hubiplan.app.data.CheckInRow
+import de.hubiplan.app.data.EinlassWarteschlange
 import de.hubiplan.app.data.PendingCheckIn
 import de.hubiplan.app.data.filterCheckIn
 import de.hubiplan.app.data.queueCheckIn
@@ -73,7 +74,13 @@ fun CheckInScreen(
     var list by remember(eventId) { mutableStateOf<CheckInList?>(null) }
     var error by remember(eventId) { mutableStateOf<String?>(null) }
     var last by remember(eventId) { mutableStateOf<CheckInResult?>(null) }
-    var pending by remember(eventId) { mutableStateOf<List<PendingCheckIn>>(emptyList()) }
+    // Wartende Einlässe überstehen Drehen, Verlassen und die Sperre nach fünf Minuten
+    val queueKey = "${client.accountKey}-${client.scope}-${client.unitId}-$eventId"
+    var pending by remember(queueKey) { mutableStateOf(EinlassWarteschlange.get(queueKey)) }
+    fun keep(queue: List<PendingCheckIn>) {
+        pending = queue
+        EinlassWarteschlange.set(queueKey, queue)
+    }
     var busy by remember { mutableStateOf(false) }
     var query by rememberSaveable { mutableStateOf("") }
     var code by rememberSaveable { mutableStateOf("") }
@@ -82,7 +89,7 @@ fun CheckInScreen(
         // Erst nachreichen, was ohne Netz abgehakt wurde
         for (step in pending) {
             client.checkIn(eventId, participant = step.participant, undo = step.undo)
-            pending = pending.drop(1)
+            keep(pending.drop(1))
         }
         list = client.checkIns(eventId)
         error = null
@@ -110,7 +117,7 @@ fun CheckInScreen(
                 error = null
             } catch (ex: ApiException) {
                 if (ex.network != null && row != null) {
-                    pending = queueCheckIn(pending, PendingCheckIn(row.id, undo))
+                    keep(queueCheckIn(pending, PendingCheckIn(row.id, undo)))
                     list = list?.withPending(listOf(PendingCheckIn(row.id, undo)), java.time.OffsetDateTime.now().toString())
                 } else {
                     error = errors.message(ex)

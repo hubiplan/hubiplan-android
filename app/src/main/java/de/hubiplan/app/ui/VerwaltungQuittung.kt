@@ -141,7 +141,7 @@ private fun SignaturePad(strokes: Strokes, label: String, modifier: Modifier = M
     Box(
         modifier
             .background(Color.White, RoundedCornerShape(8.dp))
-            .border(1.dp, Color(0xFFBBBBBB), RoundedCornerShape(8.dp)),
+            .border(1.dp, Color(0xFF767676), RoundedCornerShape(8.dp)),
     ) {
         Canvas(
             Modifier
@@ -171,7 +171,7 @@ private fun SignaturePad(strokes: Strokes, label: String, modifier: Modifier = M
                 },
         ) {
             val lineY = (size.height - captionHeightPx - 16.dp.toPx()).coerceAtLeast(0f)
-            drawLine(Color(0xFF999999), Offset(16.dp.toPx(), lineY), Offset(size.width - 16.dp.toPx(), lineY), 1.dp.toPx())
+            drawLine(Color(0xFF767676), Offset(16.dp.toPx(), lineY), Offset(size.width - 16.dp.toPx(), lineY), 1.dp.toPx())
             val style = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
             (strokes.lines + listOf(strokes.current)).forEach { line ->
                 if (line.size < 2) return@forEach
@@ -311,7 +311,7 @@ private fun now(): String = OffsetDateTime.now().withNano(0).toString()
 fun confirmationText(receives: Boolean, amount: String, unitName: String, purpose: String): String {
     val money = formatMoney(amount)
     val text = if (receives) tr("Ich habe {money} an {unitName} gezahlt.", "money" to money, "unitName" to unitName) else tr("Ich habe {money} von {unitName} erhalten.", "money" to money, "unitName" to unitName)
-    return "$text Zweck: $purpose"
+    return text + " " + tr("Zweck: {purpose}", "purpose" to purpose)
 }
 
 /** Quittung ausstellen: Angaben, zwei Unterschriften, Bestätigung, Abschluss. */
@@ -405,7 +405,7 @@ fun ReceiptScreen(
     val signRole = signing
     if (signRole != null) {
         val text = if (signRole == "treasurer") {
-            if (receives) tr("{x1} von {name} erhalten. Zweck: {purpose}", "x1" to formatMoney(parsedAmount), "name" to name, "purpose" to purpose) else "${formatMoney(parsedAmount)} an $name ausgezahlt. Zweck: $purpose"
+            if (receives) tr("{x1} von {name} erhalten. Zweck: {purpose}", "x1" to formatMoney(parsedAmount), "name" to name, "purpose" to purpose) else tr("{x1} an {name} ausgezahlt. Zweck: {purpose}", "x1" to formatMoney(parsedAmount), "name" to name, "purpose" to purpose)
         } else {
             confirmationText(receives, parsedAmount ?: "0", unitName, purpose)
         }
@@ -689,7 +689,7 @@ private fun SignatureBox(lines: List<List<Pair<Float, Float>>>?, hint: String, e
             .fillMaxWidth()
             .height(110.dp)
             .background(Color.White, RoundedCornerShape(8.dp))
-            .border(1.dp, Color(0xFFBBBBBB), RoundedCornerShape(8.dp))
+            .border(1.dp, Color(0xFF767676), RoundedCornerShape(8.dp))
             .clickable(enabled = enabled, onClickLabel = tr("Unterschreiben"), role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {

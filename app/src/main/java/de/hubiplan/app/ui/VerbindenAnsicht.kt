@@ -43,6 +43,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.unit.dp
@@ -413,7 +414,13 @@ private fun SecondFactor(state: ConnectState, vm: AppViewModel) {
         onValueChange = { code = it },
         label = { Text(tr("Code")) },
         singleLine = true,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Go),
+        // Wiederherstellungscodes enthalten Buchstaben: keine reine Zahlentastatur (UX-Evaluation 04.12.)
+        keyboardOptions = KeyboardOptions(
+            keyboardType = KeyboardType.Ascii,
+            capitalization = KeyboardCapitalization.None,
+            autoCorrectEnabled = false,
+            imeAction = ImeAction.Go,
+        ),
         keyboardActions = KeyboardActions(onGo = { if (code.isNotBlank()) vm.secondFactor(code) }),
         modifier = Modifier.fillMaxWidth(),
     )

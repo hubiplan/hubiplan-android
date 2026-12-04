@@ -69,8 +69,11 @@ fun QuarantineDialogs(vm: AppViewModel) {
             title = { Text(tr("Belege zurückgeholt")) },
             text = {
                 Text(
-                    (if (restored == 1) tr("1 nicht gesendeter Vorgang") else tr("{restored} nicht gesendete Vorgänge", "restored" to restored)) +
-                        tr(" aus einer früheren Anmeldung sind wieder da. Sie stehen unter „Verwaltung“ und werden wie gewohnt gesendet."),
+                    if (restored == 1) {
+                        tr("1 nicht gesendeter Vorgang aus einer früheren Anmeldung ist wieder da. Er steht unter „Verwaltung“ und wird wie gewohnt gesendet.")
+                    } else {
+                        tr("{restored} nicht gesendete Vorgänge aus einer früheren Anmeldung sind wieder da. Sie stehen unter „Verwaltung“ und werden wie gewohnt gesendet.", "restored" to restored)
+                    },
                 )
             },
             confirmButton = { TextButton(onClick = vm.belege::dismissRestored) { Text("OK") } },
