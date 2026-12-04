@@ -38,6 +38,11 @@ data class Account(
 
 // Je Datei darf es nur einen DataStore geben: einmal je Platz anlegen
 private val dataStores = mutableMapOf<String, DataStore<Preferences>>()
+/** Kennung der Kontogeneration für Konten von vor der gespeicherten Generation: SHA-256 des Schlüssels. */
+internal fun legacyGeneration(token: String): String =
+    java.security.MessageDigest.getInstance("SHA-256").digest(token.toByteArray())
+        .joinToString("") { "%02x".format(it) }
+
 private val generations = mutableMapOf<Int, AccountGeneration>()
 
 private fun Context.accountDataStore(slot: Int): DataStore<Preferences> = synchronized(dataStores) {
@@ -236,7 +241,9 @@ class AccountStore(private val context: Context, val slot: Int = 0) : AccountMut
             display = this[Keys.display] ?: "",
             selectedAccess = this[Keys.selectedAccess],
             keyAlias = this[Keys.keyAlias],
-            generation = this[Keys.generation] ?: "$server:${this[Keys.deviceId]}:$token",
+            // Ältere Konten ohne gespeicherte Generation: aus einer Prüfsumme des Schlüssels, nie
+            // dem Schlüssel selbst (Sicherheitsprüfung 04.12.2026, MOB-L1)
+            generation = this[Keys.generation] ?: "$server:${this[Keys.deviceId]}:${legacyGeneration(token)}",
         )
     }
 
