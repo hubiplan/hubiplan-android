@@ -1,0 +1,4 @@
+• Einlass ohne Netz: Abgehakte Einlässe bleiben beim Drehen, Verlassen und nach der Sperre erhalten.
+• Live-Versammlung: Solange der große Saal-QR zu sehen ist, sperrt sich die Verwaltung nicht.
+• Zweiter Faktor: Tastatur mit Buchstaben für Wiederherstellungscodes; bessere Texte und mehr Kontrast bei der Quittung.
+• Mehr Sicherheit: Links aus dem Standmodus öffnen nur nach einem Tipp.

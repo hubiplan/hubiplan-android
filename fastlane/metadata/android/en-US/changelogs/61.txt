@@ -1,0 +1,4 @@
+• Offline entry check: ticked entries survive rotation, leaving and the lock.
+• Live meeting: administration does not lock while the large room QR code is shown.
+• Second factor: keyboard with letters for recovery codes; better texts and more contrast on receipts.
+• More security: links from stand mode only open after a tap.
