@@ -2,6 +2,7 @@ package de.hubiplan.app
 
 import de.hubiplan.app.data.CheckInList
 import de.hubiplan.app.data.CheckInResult
+import de.hubiplan.app.data.EinlassWarteschlange
 import de.hubiplan.app.data.PendingCheckIn
 import de.hubiplan.app.data.filterCheckIn
 import de.hubiplan.app.data.json
@@ -71,5 +72,16 @@ class EinlassTest {
         val schon = json.decodeFromString(CheckInResult.serializer(), """{"result":"already","message":"Schon eingelassen."}""")
         assertTrue(ok.good)
         assertFalse(schon.good)
+    }
+
+    /** UX-Evaluation 04.12. (P0): wartende Einlässe überstehen Drehen, Verlassen und Sperre. */
+    @Test fun wartendeEinlaesseBleibenJeTerminErhalten() {
+        EinlassWarteschlange.clear()
+        val q = listOf(PendingCheckIn(2, false), PendingCheckIn(3, false))
+        EinlassWarteschlange.set("konto-u-1-5", q)
+        assertEquals(q, EinlassWarteschlange.get("konto-u-1-5"))
+        assertTrue(EinlassWarteschlange.get("konto-u-1-6").isEmpty())
+        EinlassWarteschlange.set("konto-u-1-5", emptyList())
+        assertTrue(EinlassWarteschlange.get("konto-u-1-5").isEmpty())
     }
 }

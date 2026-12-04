@@ -73,6 +73,27 @@ fun CheckInList.withRow(row: CheckInRow): CheckInList {
 /** Ohne Netz abgehakt: wird beim nächsten Kontakt nachgereicht (Reihenfolge bleibt). */
 data class PendingCheckIn(val participant: Int, val undo: Boolean)
 
+/**
+ * Ohne Netz abgehakte Einlässe je Konto, Einheit und Termin, solange die App läuft: Sie bleiben
+ * erhalten, wenn sich die Ansicht neu aufbaut (Drehen), verlassen oder nach fünf Minuten Pause
+ * gesperrt wird, und werden beim nächsten Kontakt nachgereicht (UX-Evaluation 04.12., P0).
+ * Nur Teilnehmernummern im Arbeitsspeicher, nichts auf dem Gerät gespeichert.
+ */
+object EinlassWarteschlange {
+    private val queues = mutableMapOf<String, List<PendingCheckIn>>()
+
+    @Synchronized
+    fun get(key: String): List<PendingCheckIn> = queues[key].orEmpty()
+
+    @Synchronized
+    fun set(key: String, queue: List<PendingCheckIn>) {
+        if (queue.isEmpty()) queues.remove(key) else queues[key] = queue
+    }
+
+    @Synchronized
+    fun clear() = queues.clear()
+}
+
 /** Neuer Schritt ersetzt einen älteren für dieselbe Person; Einlassen und Zurücknehmen heben sich auf. */
 fun queueCheckIn(queue: List<PendingCheckIn>, step: PendingCheckIn): List<PendingCheckIn> {
     val old = queue.firstOrNull { it.participant == step.participant }
