@@ -268,9 +268,18 @@ class Verwaltungszugang(
         }
     }
 
-    /** Mehr als 5 Minuten ohne Verwaltung (monotone Uhr, unabhängig von der Uhrzeit des Telefons). */
-    private fun idle(): Boolean =
-        SystemClock.elapsedRealtime() - adminUsedAt > AdminVault.UNLOCK_SECONDS * 1000L
+    /**
+     * Mehr als 5 Minuten ohne Verwaltung (monotone Uhr, unabhängig von der Uhrzeit des Telefons).
+     * Solange der große QR-Code zum Anmelden im Saal offen ist, zählt das als Bedienung
+     * (Ralf 04.12.2026, UX-Evaluation): Der Code soll ohne Tippen stehen bleiben.
+     */
+    private fun idle(): Boolean {
+        if (SaalQr.offen && _state.value.token != null) {
+            adminUsedAt = SystemClock.elapsedRealtime()
+            return false
+        }
+        return SystemClock.elapsedRealtime() - adminUsedAt > AdminVault.UNLOCK_SECONDS * 1000L
+    }
 
     /** Nach mehr als 5 Minuten ohne Verwaltung: Schlüssel aus dem Speicher nehmen (neu entsperren). */
     fun checkIdle() {
@@ -363,3 +372,12 @@ object AdminAway {
 
 /** Status der Ausnahme, wenn die Verwaltung wegen Pause gesperrt wurde (kein Serverfehler). */
 const val ADMIN_IDLE = 423
+
+/**
+ * Der große QR-Code einer Live-Versammlung ist im Vordergrund zu sehen. Nur diese Anzeige hält die
+ * Sperre nach fünf Minuten auf; Bildschirm aus oder App im Hintergrund beenden das.
+ */
+object SaalQr {
+    @Volatile
+    var offen: Boolean = false
+}
