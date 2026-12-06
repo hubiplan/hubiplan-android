@@ -668,7 +668,10 @@ class Api(
     suspend fun bookings(accessId: Int, monday: String): BookingWeek =
         decodeApi(expect("GET", "/api/portal/$accessId/bookings/?start=$monday"))
 
-    /** Anfrage stellen; die Verwaltung bestätigt oder lehnt ab (Mail an das Mitglied). */
+    /**
+     * Anfrage stellen; die Verwaltung bestätigt oder lehnt ab (Mail an das Mitglied). Bei einem
+     * Objekt mit Sofortbuchung ist die Antwort gleich „confirmed“; belegte Zeit: 409.
+     */
     suspend fun requestBooking(
         accessId: Int,
         item: Int,
