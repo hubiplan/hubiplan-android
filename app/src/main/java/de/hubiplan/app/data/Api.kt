@@ -611,6 +611,16 @@ class Api(
     suspend fun myInvoices(accessId: Int): MyInvoices =
         decodeApi(expect("GET", "/api/portal/$accessId/invoices/"))
 
+    suspend fun payInfo(accessId: Int, invoiceId: Int): PayInfo =
+        decodeApi(expect("GET", "/api/portal/$accessId/invoices/$invoiceId/pay/"))
+
+    /** Bezahlvorgang beim Anbieter des Vereins anlegen; Antwort mit der Bezahlseite. */
+    suspend fun startPayment(accessId: Int, invoiceId: Int): PayInfo =
+        decodeApi(expect("POST", "/api/portal/$accessId/invoices/$invoiceId/pay/", "{}"))
+
+    suspend fun checkPayment(accessId: Int, invoiceId: Int): PayCheck =
+        decodeApi(expect("POST", "/api/portal/$accessId/invoices/$invoiceId/pay/check/", "{}"))
+
     suspend fun myMandate(accessId: Int): MandateState =
         decodeApi(expect("GET", "/api/portal/$accessId/mandate/"))
 
