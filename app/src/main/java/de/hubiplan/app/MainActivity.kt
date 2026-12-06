@@ -181,7 +181,11 @@ class MainActivity : FragmentActivity() {
         val access = intent?.getIntExtra(Notifications.EXTRA_ACCESS, -1) ?: -1
         val circular = intent?.getIntExtra(Notifications.EXTRA_CIRCULAR, -1) ?: -1
         val shortcut = intent?.getStringExtra(Notifications.EXTRA_SHORTCUT_ACCOUNT)
-        val account = intent?.getStringExtra(Notifications.EXTRA_ACCOUNT)
+        // Konto aus einem Hinweis nur, wenn der Start wirklich von einem Hinweis der App kommt
+        val own = Notifications.fromOwnNotification(
+            intent?.getStringExtra(Notifications.EXTRA_KEY), Notifications.launchKey(this),
+        )
+        val account = intent?.getStringExtra(Notifications.EXTRA_ACCOUNT)?.takeIf { own }
         val todo = de.hubiplan.app.data.TodoTarget.create(
             intent?.getStringExtra(Notifications.EXTRA_TODO_SCOPE),
             intent?.getIntExtra(Notifications.EXTRA_TODO_UNIT, -1),
@@ -204,5 +208,6 @@ class MainActivity : FragmentActivity() {
         intent?.removeExtra(Notifications.EXTRA_SLOT)
         intent?.removeExtra(Notifications.EXTRA_SHORTCUT_ACCOUNT)
         intent?.removeExtra(Notifications.EXTRA_ACCOUNT)
+        intent?.removeExtra(Notifications.EXTRA_KEY)
     }
 }
