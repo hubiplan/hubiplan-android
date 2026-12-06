@@ -2,6 +2,7 @@ package de.hubiplan.app.data
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
 /*
  * Reiter „Ich“ (Konzept app-ich, S-06/X-03): Rechnungen, Lastschriftmandat, Versammlungen und
@@ -60,6 +61,36 @@ data class MyInvoices(
             ?.fold(java.math.BigDecimal.ZERO, java.math.BigDecimal::add)
             ?.setScale(2)
             ?.toPlainString()
+}
+
+/**
+ * Online-Bezahlung einer Rechnung (`portal/<Zugang>/invoices/<Rechnung>/pay/`): ob und bei
+ * welchem Anbieter des Vereins. Bezahlt wird auf der Seite des Anbieters im Browser.
+ */
+@Serializable
+data class PayInfo(
+    val available: Boolean = false,
+    @SerialName("provider_label") val providerLabel: String = "",
+    @SerialName("test_mode") val testMode: Boolean = false,
+    val amount: String = "0",
+    val url: String = "",
+)
+
+/** Stand nach der Rückkehr von der Bezahlseite (`…/pay/check/`). */
+@Serializable
+data class PayCheck(
+    val status: String = "",
+    @SerialName("invoice_status") val invoiceStatus: String = "",
+)
+
+/** Bezahlseiten der Anbieter, die die App im Browser öffnet. */
+private val PAYMENT_DOMAINS = listOf("mollie.com", "stripe.com", "paypal.com")
+
+/** Adresse der Bezahlseite, nur https bei einem bekannten Anbieter, sonst null. */
+fun paymentPageUrl(url: String?): String? {
+    val safe = safeExternalUrl(url) ?: return null
+    val host = safe.toHttpUrlOrNull()?.host ?: return null
+    return safe.takeIf { PAYMENT_DOMAINS.any { d -> host == d || host.endsWith(".$d") } }
 }
 
 @Serializable

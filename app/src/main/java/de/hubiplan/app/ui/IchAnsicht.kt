@@ -4,6 +4,7 @@ import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -30,6 +31,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -46,6 +48,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.hubiplan.app.data.Ansicht
 import de.hubiplan.app.data.Api
@@ -58,8 +63,10 @@ import de.hubiplan.app.data.MyInvoice
 import de.hubiplan.app.data.MyInvoices
 import de.hubiplan.app.data.MyMeetings
 import de.hubiplan.app.data.OwnMotion
+import de.hubiplan.app.data.PayInfo
 import de.hubiplan.app.data.PortalAccess
 import de.hubiplan.app.data.UpcomingMeeting
+import de.hubiplan.app.data.paymentPageUrl
 import de.hubiplan.app.tr
 import de.hubiplan.app.trn
 import java.io.File
@@ -440,7 +447,27 @@ private fun InvoicesSection(access: PortalAccess, vm: AppViewModel) {
     var mandate by remember(access.id) { mutableStateOf<MandateState?>(null) }
     var error by remember(access.id) { mutableStateOf<Problem?>(null) }
     var attempt by remember(access.id) { mutableIntStateOf(0) }
+    // Rechnung, die gerade beim Anbieter bezahlt wird: bei der Rückkehr in die App nachfragen
+    var paying by remember(access.id) { mutableStateOf<Int?>(null) }
+    var payNotice by remember(access.id) { mutableStateOf<String?>(null) }
     val viewer = rememberViewer(vm)
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val scope = rememberCoroutineScope()
+    DisposableEffect(lifecycle, paying) {
+        val observer = LifecycleEventObserver { _, event ->
+            val invoice = paying
+            if (event == Lifecycle.Event.ON_RESUME && invoice != null) {
+                paying = null
+                scope.launch {
+                    val check = quietly(vm) { vm.api()?.checkPayment(access.id, invoice) }
+                    payNotice = payNoticeText(check?.status)
+                    attempt++
+                }
+            }
+        }
+        lifecycle.addObserver(observer)
+        onDispose { lifecycle.removeObserver(observer) }
+    }
     LaunchedEffect(access.id, attempt) {
         val api = vm.api() ?: return@LaunchedEffect
         error = null
@@ -460,8 +487,9 @@ private fun InvoicesSection(access: PortalAccess, vm: AppViewModel) {
             return@SectionColumn
         }
         viewer.message?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.announce(urgent = true)) }
+        payNotice?.let { Text(it, fontWeight = FontWeight.Bold, modifier = Modifier.announce()) }
         if (l.invoices.isEmpty() && l.collective.isEmpty()) Text(tr("Noch keine Rechnungen."))
-        l.sorted.forEach { InvoiceCard(access, it, viewer) }
+        l.sorted.forEach { InvoiceCard(access, it, viewer, vm) { paying = it.id } }
         if (l.collective.isNotEmpty()) {
             Text(tr("Über eine Sammelrechnung"), style = MaterialTheme.typography.titleMedium, modifier = Modifier.asHeading())
             Text(tr("Diese Beiträge zahlt deine Einheit gesammelt; die Rechnung bekommt sie."), style = MaterialTheme.typography.bodySmall)
@@ -481,7 +509,7 @@ private fun InvoicesSection(access: PortalAccess, vm: AppViewModel) {
 }
 
 @Composable
-private fun InvoiceCard(access: PortalAccess, invoice: MyInvoice, viewer: Viewer) {
+private fun InvoiceCard(access: PortalAccess, invoice: MyInvoice, viewer: Viewer, vm: AppViewModel, onPaying: () -> Unit) {
     OutlinedCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(Abstand.mittel), verticalArrangement = Arrangement.spacedBy(Abstand.eng)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Abstand.klein)) {
@@ -517,8 +545,63 @@ private fun InvoiceCard(access: PortalAccess, invoice: MyInvoice, viewer: Viewer
                     ) { Text(tr("Stornorechnung")) }
                 }
             }
+            if (invoice.open) OnlinePay(access, invoice, vm, onPaying)
         }
     }
+}
+
+/** „Jetzt online bezahlen“, wenn der Verein einen Anbieter eingerichtet hat: Bezahlseite im Browser. */
+@Composable
+private fun OnlinePay(access: PortalAccess, invoice: MyInvoice, vm: AppViewModel, onPaying: () -> Unit) {
+    var info by remember(access.id, invoice.id) { mutableStateOf<PayInfo?>(null) }
+    var busy by remember { mutableStateOf(false) }
+    var problem by remember { mutableStateOf<String?>(null) }
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    LaunchedEffect(access.id, invoice.id, invoice.outstanding) {
+        info = quietly(vm) { vm.api()?.payInfo(access.id, invoice.id) }
+    }
+    val i = info ?: return
+    if (!i.available) return
+    Button(
+        onClick = {
+            busy = true
+            problem = null
+            scope.launch {
+                try {
+                    val started = vm.api()?.startPayment(access.id, invoice.id)
+                    val url = paymentPageUrl(started?.url)
+                    if (url == null) {
+                        problem = tr("Die Bezahlseite lässt sich nicht öffnen.")
+                    } else {
+                        onPaying()
+                        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+                    }
+                } catch (e: ApiException) {
+                    if (e.status == 401) vm.deviceRevoked(e) else problem = e.problem().text
+                } catch (_: ActivityNotFoundException) {
+                    problem = tr("Die Bezahlseite lässt sich nicht öffnen.")
+                } finally {
+                    busy = false
+                }
+            }
+        },
+        enabled = !busy,
+    ) { Text(tr("Jetzt online bezahlen")) }
+    Text(
+        listOfNotNull(tr("über {x1}", "x1" to i.providerLabel), tr("Testbetrieb").takeIf { i.testMode }).joinToString(" · "),
+        style = MaterialTheme.typography.bodySmall,
+    )
+    problem?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.announce(urgent = true)) }
+}
+
+/** Meldung nach der Rückkehr von der Bezahlseite. */
+internal fun payNoticeText(status: String?): String? = when (status) {
+    "paid" -> tr("Danke, die Zahlung ist angekommen.")
+    "open" -> tr("Die Zahlung ist noch nicht bestätigt. Das kann ein paar Minuten dauern.")
+    "cancelled" -> tr("Die Zahlung wurde abgebrochen.")
+    "failed", "expired" -> tr("Die Zahlung hat nicht geklappt.")
+    else -> null
 }
 
 @Composable
