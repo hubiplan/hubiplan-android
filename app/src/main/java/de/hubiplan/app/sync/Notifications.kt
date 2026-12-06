@@ -29,6 +29,25 @@ object Notifications {
     const val EXTRA_CIRCULAR = "mitteilung"
     const val EXTRA_SLOT = "konto"
     const val EXTRA_ACCOUNT = "hinweis_konto"
+    /** Zufallswert dieser Installation: Nur Hinweise der App selbst tragen ihn. Andere Apps
+     *  können MainActivity zwar starten, aber so keinen Kontowechsel und keine Sprünge zu
+     *  Mitteilungen oder Aufgaben auslösen (Sicherheitsprüfung 06.12.2026, L-06). */
+    const val EXTRA_KEY = "hinweis_schluessel"
+    private const val KEY_LAUNCH = "startschluessel"
+
+    @Synchronized
+    fun launchKey(context: Context): String {
+        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        prefs.getString(KEY_LAUNCH, null)?.let { return it }
+        val bytes = ByteArray(16).also { java.security.SecureRandom().nextBytes(it) }
+        val key = bytes.joinToString("") { "%02x".format(it) }
+        prefs.edit().putString(KEY_LAUNCH, key).commit()
+        return key
+    }
+
+    /** Stammt der Start von einem Hinweis dieser App? Vergleich in fester Zeit. */
+    fun fromOwnNotification(given: String?, expected: String): Boolean =
+        given != null && java.security.MessageDigest.isEqual(given.toByteArray(), expected.toByteArray())
 
     fun tag(accountId: String) = "hubiplan-konto-$accountId"
 
@@ -87,6 +106,7 @@ object Notifications {
         val open = PendingIntent.getActivity(
             context, id,
             Intent(context, MainActivity::class.java)
+                .putExtra(EXTRA_KEY, launchKey(context))
                 .setData(openUri(accountId, kind, target.unitId, target.todoId))
                 .putExtra(EXTRA_ACCOUNT, accountId)
                 .putExtra(EXTRA_TODO, target.todoId)
@@ -158,6 +178,7 @@ object Notifications {
             context,
             id,
             Intent(context, MainActivity::class.java)
+                .putExtra(EXTRA_KEY, launchKey(context))
                 .setData(openUri(accountId, "rsvp", accessId, eventId))
                 .putExtra(EXTRA_ACCOUNT, accountId)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
@@ -216,6 +237,7 @@ object Notifications {
             context,
             id,
             Intent(context, MainActivity::class.java)
+                .putExtra(EXTRA_KEY, launchKey(context))
                 .setData(openUri(accountId, "circular", accessId, circularId))
                 .putExtra(EXTRA_ACCOUNT, accountId)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
@@ -272,6 +294,7 @@ object Notifications {
             context,
             id,
             Intent(context, MainActivity::class.java)
+                .putExtra(EXTRA_KEY, launchKey(context))
                 .setData(openUri(accountId, "info", accessId, id))
                 .putExtra(EXTRA_ACCOUNT, accountId)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
