@@ -4062,7 +4062,9 @@
       "facility": null,
       "horizon_days": 90,
       "id": 453,
+      "instant": false,
       "kind": "facility",
+      "max_hours": 0,
       "title": "Gemeinschaftsraum"
      }
     ],
@@ -8131,7 +8133,9 @@
       "facility": null,
       "horizon_days": 90,
       "id": 453,
+      "instant": false,
       "kind": "facility",
+      "max_hours": 0,
       "title": "Gemeinschaftsraum"
      }
     ],

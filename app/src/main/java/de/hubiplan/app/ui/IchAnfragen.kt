@@ -264,8 +264,15 @@ private fun BookingForm(access: PortalAccess, vm: AppViewModel, week: BookingWee
         if (until.isNotBlank() && untilDay == null) null
         else Belegung.requestTimes(it, untilDay, parseTime(start), parseTime(end), allDay)
     }
-    Text(tr("Anfrage stellen"), style = MaterialTheme.typography.titleMedium, modifier = Modifier.asHeading())
-    Text(tr("Die Verwaltung bestätigt deine Anfrage oder lehnt sie ab; du bekommst eine E-Mail."), style = MaterialTheme.typography.bodySmall)
+    Text(if (item.instant) tr("Buchen") else tr("Anfrage stellen"), style = MaterialTheme.typography.titleMedium, modifier = Modifier.asHeading())
+    Text(
+        when {
+            !item.instant -> tr("Die Verwaltung bestätigt deine Anfrage oder lehnt sie ab; du bekommst eine E-Mail.")
+            item.maxHours > 0 -> tr("Freie Zeiten buchst du hier sofort, höchstens {n} Stunden am Stück.", "n" to item.maxHours)
+            else -> tr("Freie Zeiten buchst du hier sofort.")
+        },
+        style = MaterialTheme.typography.bodySmall,
+    )
     Box {
         TextButton(onClick = { pick = true }, enabled = !busy, modifier = Modifier.dropdown(tr("Objekt"), item.title, pick)) {
             DropdownText(item.title)
@@ -314,8 +321,8 @@ private fun BookingForm(access: PortalAccess, vm: AppViewModel, week: BookingWee
             notice = null
             scope.launch {
                 try {
-                    api.requestBooking(access.id, item.id, title.trim(), note.trim(), s, e, allDay)
-                    notice = tr("Deine Anfrage ist eingegangen.")
+                    val saved = api.requestBooking(access.id, item.id, title.trim(), note.trim(), s, e, allDay)
+                    notice = if (saved.status == "confirmed") tr("Gebucht. Die Zeit ist für dich belegt.") else tr("Deine Anfrage ist eingegangen.")
                     title = ""
                     from = ""
                     start = ""
@@ -330,7 +337,15 @@ private fun BookingForm(access: PortalAccess, vm: AppViewModel, week: BookingWee
                 }
             }
         },
-    ) { Text(if (busy) tr("Wird gesendet …") else tr("Anfrage senden")) }
+    ) {
+        Text(
+            when {
+                busy -> tr("Wird gesendet …")
+                item.instant -> tr("Jetzt buchen")
+                else -> tr("Anfrage senden")
+            },
+        )
+    }
 }
 
 // --- Meldungen ---

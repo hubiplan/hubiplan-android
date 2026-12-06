@@ -16,13 +16,19 @@ import java.time.format.DateTimeFormatter
 
 // --- Belegung (portal/<Zugang>/bookings/) ---
 
-/** Objekt, das Mitglieder anfragen dürfen (Vereinsheim, Räume, Material). */
+/**
+ * Objekt, das Mitglieder anfragen dürfen (Vereinsheim, Räume, Material). Mit [instant] buchen
+ * Mitglieder freie Zeiten sofort, ohne Freigabe (Platz, Bahn); [maxHours] begrenzt dann die
+ * Dauer (0 = ohne Grenze).
+ */
 @Serializable
 data class BookableItem(
     val id: Int,
     val kind: String = "",
     val title: String = "",
     @SerialName("horizon_days") val horizonDays: Int = 0,
+    val instant: Boolean = false,
+    @SerialName("max_hours") val maxHours: Int = 0,
 )
 
 /** Belegte Zeit eines Objekts; fremde Buchungen heißen nur „Belegt“. */

@@ -107,6 +107,9 @@ class MitgliedAnfragenTest {
                        "ends_at":"2026-11-27T23:00:00+01:00","all_day":false,"status":"requested","version":1}]}""",
         )
         assertEquals(365, week.items.single().horizonDays)
+        // Ältere Server ohne Sofortbuchung: Anfrage
+        assertFalse(week.items.single().instant)
+        assertEquals(0, week.items.single().maxHours)
         val busy = week.occurrences.single()
         assertEquals("Sa., 21. November 2026", bookingWhen(busy.startsAt, busy.endsAt, busy.allDay, berlin))
         val own = week.own.single()
@@ -114,6 +117,17 @@ class MitgliedAnfragenTest {
         assertFalse(own.copy(status = "rejected").cancellable)
         assertEquals("angefragt", bookingStatusLabel(own.status))
         assertEquals("Fr., 27. November 2026, 18:00 – 23:00 Uhr", bookingWhen(own.startsAt, own.endsAt, own.allDay, berlin))
+    }
+
+    @Test
+    fun sofortbuchungLesen() {
+        val week = decodeApi<BookingWeek>(
+            """{"items":[{"id":4,"kind":"facility","title":"Platz 1","facility":null,"horizon_days":7,"instant":true,"max_hours":2}],
+               "occurrences":[],"own":[]}""",
+        )
+        val item = week.items.single()
+        assertTrue(item.instant)
+        assertEquals(2, item.maxHours)
     }
 
     @Test

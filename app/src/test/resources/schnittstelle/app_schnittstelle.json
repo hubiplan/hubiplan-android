@@ -2548,7 +2548,9 @@
     "facility": "null",
     "horizon_days": "zahl",
     "id": "zahl",
+    "instant": "bool",
     "kind": "text",
+    "max_hours": "zahl",
     "title": "text"
    }
   ],
