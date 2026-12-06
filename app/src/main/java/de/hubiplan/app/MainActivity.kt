@@ -193,7 +193,7 @@ class MainActivity : FragmentActivity() {
         )
         if (account != null && todo != null) {
             vm.openTodoNotification(account, todo)
-        } else if (account != null && intent?.hasExtra(Notifications.EXTRA_TODO) != true) {
+        } else if (account != null && !intent.hasExtra(Notifications.EXTRA_TODO)) {
             vm.openNotification(account, access, circular)
         } else if (shortcut != null && access > 0) {
             // Verknüpfung auf dem Startbildschirm: Konto und Einheit dieser Verknüpfung
