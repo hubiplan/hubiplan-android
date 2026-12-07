@@ -69,6 +69,7 @@ import de.hubiplan.app.data.Profile
 import de.hubiplan.app.data.QualificationRow
 import de.hubiplan.app.data.RankingDetail
 import de.hubiplan.app.data.Rankings
+import de.hubiplan.app.data.RideDay
 import de.hubiplan.app.data.Rows
 import de.hubiplan.app.data.ScoreFolders
 import de.hubiplan.app.data.Senders
@@ -122,6 +123,7 @@ class AntwortenTest {
         "${P}events/" to serializer<EventList>(),
         "${P}events/<id>/" to serializer<EventDetail>(),
         "${P}events/<id>/registration/" to serializer<MemberRegistration>(),
+        "${P}events/<id>/rides/" to serializer<RideDay>(),
         "${P}expenses/" to serializer<ExpenseOverview>(),
         "${P}expenses/<id>/" to serializer<ExpenseClaim>(),
         "${P}fee-proofs/" to serializer<FeeProofOverview>(),

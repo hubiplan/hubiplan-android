@@ -410,6 +410,45 @@ class Api(
     suspend fun withdraw(accessId: Int, eventId: Int): EventDetail =
         decodeApi(expect("DELETE", "/api/portal/$accessId/events/$eventId/response/"))
 
+    // Fahrgemeinschaften (Modul „rides“): jede Antwort ist die Übersicht des Termintags
+    private fun rides(accessId: Int, eventId: Int) = "/api/portal/$accessId/events/$eventId/rides/"
+
+    suspend fun rideDay(accessId: Int, eventId: Int, date: String): RideDay =
+        decodeApi(expect("GET", rides(accessId, eventId) + "?date=$date"))
+
+    suspend fun offerRide(accessId: Int, eventId: Int, date: String, seats: Int, meetingPoint: String, departsAt: String?, note: String): RideDay =
+        decodeApi(
+            expect(
+                "POST",
+                rides(accessId, eventId),
+                json.encodeToString(
+                    JsonObject.serializer(),
+                    obj("date" to date, "seats" to seats, "meeting_point" to meetingPoint, "departs_at" to departsAt, "note" to note),
+                ),
+            ),
+        )
+
+    suspend fun withdrawRide(accessId: Int, eventId: Int, date: String): RideDay =
+        decodeApi(expect("DELETE", rides(accessId, eventId) + "?date=$date"))
+
+    suspend fun joinRide(accessId: Int, eventId: Int, rideId: Int): RideDay =
+        decodeApi(expect("POST", rides(accessId, eventId) + "$rideId/seat/", "{}"))
+
+    suspend fun leaveRide(accessId: Int, eventId: Int, date: String): RideDay =
+        decodeApi(expect("DELETE", rides(accessId, eventId) + "seat/?date=$date"))
+
+    suspend fun searchRide(accessId: Int, eventId: Int, date: String, place: String, note: String): RideDay =
+        decodeApi(
+            expect(
+                "POST",
+                rides(accessId, eventId) + "search/",
+                json.encodeToString(JsonObject.serializer(), jsonObjectOf("date" to date, "place" to place, "note" to note)),
+            ),
+        )
+
+    suspend fun stopRideSearch(accessId: Int, eventId: Int, date: String): RideDay =
+        decodeApi(expect("DELETE", rides(accessId, eventId) + "search/?date=$date"))
+
     /** Push-Endpunkt dieses Geräts melden (UnifiedPush). */
     suspend fun registerPush(endpoint: String, p256dh: String, auth: String, kind: String = "unifiedpush") {
         expect(
