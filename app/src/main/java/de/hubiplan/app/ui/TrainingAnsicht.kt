@@ -53,6 +53,7 @@ import de.hubiplan.app.logik.formatPlainDate
 import de.hubiplan.app.logik.parseGermanDate
 import de.hubiplan.app.logik.Problem
 import de.hubiplan.app.logik.problem
+import de.hubiplan.app.logik.summary
 import de.hubiplan.app.logik.userText
 
 /** Ergebnis eines Scans prüfen: eigene Instanz, eigener Verein, gültiger Code. */

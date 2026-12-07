@@ -9,6 +9,7 @@ import de.hubiplan.app.data.evaluationLines
 import de.hubiplan.app.data.json
 import de.hubiplan.app.data.shootingDetails
 import de.hubiplan.app.data.trainingTime
+import de.hubiplan.app.logik.summary
 import de.hubiplan.app.ui.IchBereich
 import de.hubiplan.app.ui.ichBereiche
 import de.hubiplan.app.ui.trainingScan

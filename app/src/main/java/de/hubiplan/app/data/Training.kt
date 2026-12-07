@@ -1,6 +1,5 @@
 package de.hubiplan.app.data
 
-import de.hubiplan.app.logik.formatPlainDate
 import de.hubiplan.app.tr
 import java.net.URI
 import java.net.URLDecoder
@@ -194,18 +193,7 @@ data class PunchCard(
     val state: String = "active",
     @SerialName("state_label") val stateLabel: String = "",
     val stamps: List<PunchCardStamp> = emptyList(),
-) {
-    /** „noch 9 von 10 · gültig bis 28.02.2031“ bzw. Stand bei aufgebrauchten/abgelaufenen Karten */
-    fun summary(): String {
-        val left = tr("noch {n} von {units}", "n" to remaining.toString(), "units" to units.toString())
-        val until = when {
-            state != "active" -> stateLabel
-            validUntil != null -> tr("gültig bis {date}", "date" to formatPlainDate(validUntil))
-            else -> tr("ohne Ablauf")
-        }
-        return listOf(left, until).filter { it.isNotBlank() }.joinToString(" · ")
-    }
-}
+)
 
 /** Schießtermin melden (Mitglied) */
 data class ShootingDraft(
