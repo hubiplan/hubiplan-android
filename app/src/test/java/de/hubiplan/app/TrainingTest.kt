@@ -9,6 +9,7 @@ import de.hubiplan.app.data.evaluationLines
 import de.hubiplan.app.data.json
 import de.hubiplan.app.data.shootingDetails
 import de.hubiplan.app.data.trainingTime
+import de.hubiplan.app.logik.summary
 import de.hubiplan.app.ui.IchBereich
 import de.hubiplan.app.ui.ichBereiche
 import de.hubiplan.app.ui.trainingScan
@@ -109,5 +110,30 @@ class TrainingTest {
         assertEquals("19:00–21:00", trainingTime("19:00", "21:00"))
         assertEquals("19:00", trainingTime("19:00", null))
         assertEquals("", trainingTime(null, "21:00"))
+    }
+
+    @Test
+    fun punktekartenAusDerSchnittstelle() {
+        val t = json.decodeFromString<MemberTraining>(
+            """
+            {"attendance":[],"count_year":0,"count_12":0,"checkin":[],"shooting_enabled":false,"targets":[],
+             "punch_cards":[{"id":11,"type":3,"type_name":"Zehnerkarte Schießstand","scope_label":"jedes Training",
+               "membership":4,"member_name":"Anna Muster","units":10,"used":1,"remaining":9,"price":"45.00",
+               "sold_on":"2099-03-01","valid_until":"2099-12-31","payment":"cash","payment_label":"bar",
+               "invoice":null,"invoice_number":"","state":"active","state_label":"gültig","note":"",
+               "stamps":[{"id":21,"date":"2099-03-04","session":5,"session_title":"Übungsabend",
+                 "source":"auto","source_label":"bei der Anwesenheit","note":"","cancelled":false,
+                 "cancelled_at":null}]},
+               {"id":12,"type_name":"Kurs","units":5,"used":5,"remaining":0,"valid_until":null,
+                "state":"used","state_label":"aufgebraucht","stamps":[]}]}
+            """.trimIndent(),
+        )
+        assertEquals(2, t.punchCards.size)
+        val first = t.punchCards[0]
+        assertEquals("noch 9 von 10 · gültig bis 31.12.2099", first.summary())
+        assertEquals("Übungsabend", first.stamps[0].sessionTitle)
+        assertEquals("noch 0 von 5 · aufgebraucht", t.punchCards[1].summary())
+        // Ohne Modul fehlt das Feld
+        assertTrue(json.decodeFromString<MemberTraining>(text).punchCards.isEmpty())
     }
 }

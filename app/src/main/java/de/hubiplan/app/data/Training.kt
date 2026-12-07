@@ -170,6 +170,29 @@ data class MemberTraining(
     /** Wo dieses Konto Trainings leiten darf (Anwesenheit erfassen, QR-Code zeigen) */
     val targets: List<TrainingTarget> = emptyList(),
     val shooting: OwnShootingLog? = null,
+    /** Eigene Zehner- und Punktekarten (leer ohne Modul „Punktekarten“) */
+    @SerialName("punch_cards") val punchCards: List<PunchCard> = emptyList(),
+)
+
+@Serializable
+data class PunchCardStamp(
+    val id: Int,
+    val date: String = "",
+    @SerialName("session_title") val sessionTitle: String = "",
+    @SerialName("source_label") val sourceLabel: String = "",
+)
+
+@Serializable
+data class PunchCard(
+    val id: Int,
+    @SerialName("type_name") val typeName: String = "",
+    val units: Int = 0,
+    val used: Int = 0,
+    val remaining: Int = 0,
+    @SerialName("valid_until") val validUntil: String? = null,
+    val state: String = "active",
+    @SerialName("state_label") val stateLabel: String = "",
+    val stamps: List<PunchCardStamp> = emptyList(),
 )
 
 /** Schießtermin melden (Mitglied) */
