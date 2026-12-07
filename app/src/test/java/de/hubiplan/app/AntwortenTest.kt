@@ -61,6 +61,7 @@ import de.hubiplan.app.data.MyResults
 import de.hubiplan.app.data.ObligationList
 import de.hubiplan.app.data.OrderCampaign
 import de.hubiplan.app.data.OrderCampaignList
+import de.hubiplan.app.data.MyTab
 import de.hubiplan.app.data.OwnAbsences
 import de.hubiplan.app.data.PartnerItem
 import de.hubiplan.app.data.PhotoState
@@ -138,6 +139,7 @@ class AntwortenTest {
         "${P}music/live/<ziel>/" to serializer<LiveState>(),
         "${P}orders/" to serializer<OrderCampaignList>(),
         "${P}orders/<id>/" to serializer<OrderCampaign>(),
+        "${P}tabs/" to serializer<MyTab>(),
         "${P}photo/" to serializer<PhotoState>(),
         "${P}pinboard/" to serializer<PinboardList>(),
         "${P}rankings/" to serializer<Rankings>(),

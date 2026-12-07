@@ -1070,6 +1070,11 @@ class Api(
         expect("DELETE", "/api/portal/$accessId/pinboard/$id/")
     }
 
+    // --- Verzehrkonto (HUBIplan docs/app.md), nur lesen ---
+
+    suspend fun myTab(accessId: Int): MyTab =
+        decodeApi(expect("GET", "/api/portal/$accessId/tabs/"))
+
     // --- Sammelbestellungen (HUBIplan docs/app.md) ---
 
     suspend fun memberOrders(accessId: Int): OrderCampaignList =
