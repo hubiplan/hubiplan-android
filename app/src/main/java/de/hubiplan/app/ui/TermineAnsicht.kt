@@ -41,6 +41,7 @@ import de.hubiplan.app.data.EventDetail
 import de.hubiplan.app.data.Occurrence
 import de.hubiplan.app.data.PortalAccess
 import de.hubiplan.app.data.VideoRoom
+import de.hubiplan.app.data.rideDay
 import java.time.LocalDate
 import kotlinx.coroutines.launch
 import de.hubiplan.app.data.safeExternalUrl
@@ -279,6 +280,7 @@ private fun EventDetailView(
             }
         }
         RegistrationSection(access, e, vm, onChanged)
+        if (!occ.isCancelled && !e.isCancelled) RidesSection(access, e.id, rideDay(occ.startsAt), vm)
     }
 }
 
