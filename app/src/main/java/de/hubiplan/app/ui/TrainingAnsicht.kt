@@ -35,6 +35,7 @@ import de.hubiplan.app.data.Api
 import de.hubiplan.app.data.ApiException
 import de.hubiplan.app.data.MemberTraining
 import de.hubiplan.app.data.PortalAccess
+import de.hubiplan.app.data.PunchCard
 import de.hubiplan.app.data.ShootingDraft
 import de.hubiplan.app.data.ShootingEntry
 import de.hubiplan.app.data.TrainingCode
@@ -138,6 +139,10 @@ internal fun TrainingSection(access: PortalAccess, vm: AppViewModel) {
                     .filter { it.isNotBlank() }.joinToString(" · "),
             )
         }
+        if (d.punchCards.isNotEmpty()) {
+            Text(tr("Meine Punktekarten"), style = MaterialTheme.typography.titleMedium, modifier = Modifier.asHeading())
+            d.punchCards.forEach { PunchCardCard(it) }
+        }
         Text(tr("Meine Anwesenheit"), style = MaterialTheme.typography.titleMedium, modifier = Modifier.asHeading())
         Text(tr("Dieses Jahr {year}-mal da, in den letzten 12 Monaten {last}-mal.", "year" to d.countYear, "last" to d.count12))
         if (d.attendance.isEmpty()) {
@@ -174,6 +179,23 @@ internal fun TrainingSection(access: PortalAccess, vm: AppViewModel) {
                 ShootingEntryCard(e, busy, onWithdraw = {
                     act(tr("Meldung zurückgezogen.")) { it.withdrawShooting(access.id, e.id) }
                 })
+            }
+        }
+    }
+}
+
+@Composable
+private fun PunchCardCard(c: PunchCard) {
+    OutlinedCard(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(Abstand.mittel), verticalArrangement = Arrangement.spacedBy(Abstand.eng)) {
+            Text(c.typeName, style = MaterialTheme.typography.titleSmall)
+            Text(c.summary(), style = MaterialTheme.typography.bodyMedium)
+            c.stamps.take(10).forEach { st ->
+                Text(
+                    "${formatPlainDate(st.date)}: ${st.sessionTitle.ifBlank { st.sourceLabel }}",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         }
     }

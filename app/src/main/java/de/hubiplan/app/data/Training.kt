@@ -1,5 +1,6 @@
 package de.hubiplan.app.data
 
+import de.hubiplan.app.logik.formatPlainDate
 import de.hubiplan.app.tr
 import java.net.URI
 import java.net.URLDecoder
@@ -170,7 +171,41 @@ data class MemberTraining(
     /** Wo dieses Konto Trainings leiten darf (Anwesenheit erfassen, QR-Code zeigen) */
     val targets: List<TrainingTarget> = emptyList(),
     val shooting: OwnShootingLog? = null,
+    /** Eigene Zehner- und Punktekarten (leer ohne Modul „Punktekarten“) */
+    @SerialName("punch_cards") val punchCards: List<PunchCard> = emptyList(),
 )
+
+@Serializable
+data class PunchCardStamp(
+    val id: Int,
+    val date: String = "",
+    @SerialName("session_title") val sessionTitle: String = "",
+    @SerialName("source_label") val sourceLabel: String = "",
+)
+
+@Serializable
+data class PunchCard(
+    val id: Int,
+    @SerialName("type_name") val typeName: String = "",
+    val units: Int = 0,
+    val used: Int = 0,
+    val remaining: Int = 0,
+    @SerialName("valid_until") val validUntil: String? = null,
+    val state: String = "active",
+    @SerialName("state_label") val stateLabel: String = "",
+    val stamps: List<PunchCardStamp> = emptyList(),
+) {
+    /** „noch 9 von 10 · gültig bis 28.02.2031“ bzw. Stand bei aufgebrauchten/abgelaufenen Karten */
+    fun summary(): String {
+        val left = tr("noch {n} von {units}", "n" to remaining.toString(), "units" to units.toString())
+        val until = when {
+            state != "active" -> stateLabel
+            validUntil != null -> tr("gültig bis {date}", "date" to formatPlainDate(validUntil))
+            else -> tr("ohne Ablauf")
+        }
+        return listOf(left, until).filter { it.isNotBlank() }.joinToString(" · ")
+    }
+}
 
 /** Schießtermin melden (Mitglied) */
 data class ShootingDraft(
