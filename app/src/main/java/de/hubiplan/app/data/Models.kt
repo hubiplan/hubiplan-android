@@ -183,6 +183,9 @@ data class PortalAccess(
     /** Modul Bestellungen an und offene Sammelbestellungen ohne eigene Bestellung (ältere Stände: fehlt) */
     @SerialName("orders_enabled") val ordersEnabled: Boolean = false,
     @SerialName("orders_open") val ordersOpen: Int = 0,
+    /** Modul Verzehrkonto an und offener Betrag als Text (ältere Stände: fehlt) */
+    @SerialName("tabs_enabled") val tabsEnabled: Boolean = false,
+    @SerialName("tabs_balance") val tabsBalance: String? = null,
     /** Modul Auslagen erstatten an und offene Rückfragen der Kasse (ältere Stände: fehlt) */
     @SerialName("expenses_enabled") val expensesEnabled: Boolean = false,
     @SerialName("expenses_questions") val expensesQuestions: Int = 0,
@@ -239,6 +242,9 @@ data class PortalAccess(
 
     /** „Bestellungen“ unter „Ich“ (ältere Server ohne Modul: aus) */
     val hasOrders: Boolean get() = ordersEnabled
+
+    /** „Verzehrkonto“ unter „Ich“ (ältere Server ohne Modul: aus) */
+    val hasTab: Boolean get() = tabsEnabled
 
     /** „Training“ unter „Ich“ (Anwesenheit, Einchecken, Schießbuch; Ansprechpartner nicht) */
     val hasTraining: Boolean get() = trainingEnabled && !isContact

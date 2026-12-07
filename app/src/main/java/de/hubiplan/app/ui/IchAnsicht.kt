@@ -98,6 +98,8 @@ internal enum class IchBereich(private val labelText: () -> String) {
     UMFRAGEN({ tr("Umfragen") }),
     // Sammelbestellungen: Vereinskleidung, Festschrift, Größenabfragen
     BESTELLUNGEN({ tr("Bestellungen") }),
+    // Striche aus Vereinsheim und von Festen, abgerechnet per Rechnung
+    VERZEHRKONTO({ tr("Verzehrkonto") }),
     // Selbst bezahlte Ausgaben mit Foto des Belegs melden
     AUSLAGEN({ tr("Auslagen") }),
     // Meldungen und Ergebnisse auf einer Seite wie im Browser
@@ -127,7 +129,9 @@ internal enum class IchGruppe(private val labelText: () -> String) {
 /** Gruppe eines Bereichs; null: der Bereich steht im Reiter „Neues“ (Pinnwand, Umfragen). */
 internal fun ichGruppe(bereich: IchBereich): IchGruppe? = when (bereich) {
     IchBereich.PINNWAND, IchBereich.UMFRAGEN -> null
-    IchBereich.RECHNUNGEN, IchBereich.NACHWEISE, IchBereich.AUSLAGEN, IchBereich.BESTELLUNGEN -> IchGruppe.GELD
+    IchBereich.RECHNUNGEN, IchBereich.NACHWEISE, IchBereich.AUSLAGEN, IchBereich.BESTELLUNGEN,
+    IchBereich.VERZEHRKONTO,
+    -> IchGruppe.GELD
     IchBereich.TRAINING, IchBereich.ERGEBNISSE, IchBereich.HELFERDIENSTE, IchBereich.ABWESENHEITEN,
     IchBereich.BELEGUNG,
     -> IchGruppe.MITMACHEN
@@ -149,6 +153,7 @@ internal fun ichSymbol(bereich: IchBereich): Strich = when (bereich) {
     IchBereich.TRAINING -> Strich.TRAINING
     IchBereich.UMFRAGEN -> Strich.UMFRAGE
     IchBereich.BESTELLUNGEN -> Strich.BESTELLUNG
+    IchBereich.VERZEHRKONTO -> Strich.KASSENBUCH
     IchBereich.AUSLAGEN -> Strich.GELD
     IchBereich.ERGEBNISSE -> Strich.WETTBEWERB
     IchBereich.ABWESENHEITEN -> Strich.ABWESENHEIT
@@ -163,6 +168,7 @@ internal fun ichBereiche(access: PortalAccess): List<IchBereich> = IchBereich.en
     when (it) {
         IchBereich.PINNWAND -> access.hasPinboard
         IchBereich.BESTELLUNGEN -> access.hasOrders
+        IchBereich.VERZEHRKONTO -> access.hasTab
         IchBereich.DATEN -> true
         IchBereich.RECHNUNGEN -> access.hasInvoices
         IchBereich.NACHWEISE -> access.hasFeeProofs
@@ -248,6 +254,7 @@ fun IchPane(
             when (open) {
                 IchBereich.PINNWAND -> PinnwandSection(access, vm)
                 IchBereich.BESTELLUNGEN -> BestellungenSection(access, vm)
+                IchBereich.VERZEHRKONTO -> VerzehrkontoSection(access, vm)
                 IchBereich.DATEN -> ProfilePane(access, main, vm)
                 IchBereich.RECHNUNGEN -> InvoicesSection(access, vm)
                 IchBereich.NACHWEISE -> FeeProofsSection(access, vm)
@@ -317,6 +324,7 @@ private fun IchOverview(access: PortalAccess, main: Screen.Main, vm: AppViewMode
                             else tr("Deine Anwesenheit bei Übungsabenden")
                             ) to access.trainingCheckin
                         IchBereich.BESTELLUNGEN -> (orders?.let(::ordersSummary) ?: "") to (orders?.openCount ?: access.ordersOpen)
+                        IchBereich.VERZEHRKONTO -> tabSummary(access.tabsBalance) to 0
                         IchBereich.AUSLAGEN -> (expenses?.let(::expenseSummary) ?: tr("Ausgaben für den Verein erstattet bekommen")) to (expenses?.claims?.count { it.asksMe } ?: access.expensesQuestions)
                         IchBereich.ERGEBNISSE -> (if (access.hasEntries) tr("Meldungen, Plätze, Werte und Titel") else tr("Plätze, Werte und Titel")) to 0
                         IchBereich.ABWESENHEITEN -> tr("Wann du nicht mitspielen kannst") to 0

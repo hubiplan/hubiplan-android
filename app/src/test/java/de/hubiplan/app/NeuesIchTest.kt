@@ -44,7 +44,10 @@ class NeuesIchTest {
         val gruppen = ichGruppen(IchBereich.entries)
         assertEquals(listOf(IchGruppe.GELD, IchGruppe.MITMACHEN, IchGruppe.VEREIN, IchGruppe.DATEN), gruppen.map { it.first })
         assertEquals(
-            listOf(IchBereich.RECHNUNGEN, IchBereich.NACHWEISE, IchBereich.BESTELLUNGEN, IchBereich.AUSLAGEN),
+            listOf(
+                IchBereich.RECHNUNGEN, IchBereich.NACHWEISE, IchBereich.BESTELLUNGEN, IchBereich.VERZEHRKONTO,
+                IchBereich.AUSLAGEN,
+            ),
             gruppen[0].second,
         )
         assertEquals(listOf(IchBereich.VERSAMMLUNGEN, IchBereich.DOKUMENTE), gruppen[2].second)
