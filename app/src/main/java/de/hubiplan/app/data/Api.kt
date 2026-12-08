@@ -1075,6 +1075,59 @@ class Api(
     suspend fun myTab(accessId: Int): MyTab =
         decodeApi(expect("GET", "/api/portal/$accessId/tabs/"))
 
+    // --- Mannschaften (HUBIplan docs/app.md): Spiele, Zu-/Absagen, Aufstellung ---
+
+    suspend fun myTeams(accessId: Int): MyTeams =
+        decodeApi(expect("GET", "/api/portal/$accessId/teams/"))
+
+    /** Spiele einer Mannschaft; [past] die gespielten, neueste zuerst. */
+    suspend fun teamMatches(accessId: Int, teamId: Int, past: Boolean = false): TeamMatchList =
+        decodeApi(expect("GET", "/api/portal/$accessId/teams/$teamId/matches/" + if (past) "?vergangen=1" else ""))
+
+    suspend fun teamMatch(accessId: Int, id: Int): TeamMatch =
+        decodeApi(expect("GET", "/api/portal/$accessId/teams/matches/$id/"))
+
+    /**
+     * Zu- oder Absage ([answer] yes, no, maybe; leer nimmt die Antwort zurück). Trainer tragen mit
+     * [membership] die Antwort eines anderen Kader-Mitglieds ein.
+     */
+    suspend fun replyMatch(accessId: Int, id: Int, answer: String, note: String, membership: Int? = null): TeamMatch {
+        val fields = mutableMapOf<String, kotlinx.serialization.json.JsonElement>(
+            "answer" to JsonPrimitive(answer),
+            "note" to JsonPrimitive(note),
+        )
+        if (membership != null) fields["membership"] = JsonPrimitive(membership)
+        return decodeApi(
+            expect("POST", "/api/portal/$accessId/teams/matches/$id/reply/", json.encodeToString(JsonObject.serializer(), JsonObject(fields))),
+        )
+    }
+
+    /** Spieltagskader ersetzen (nur Trainer). */
+    suspend fun saveSquad(accessId: Int, id: Int, squad: List<MatchSquadRow>): TeamMatch {
+        val body = JsonObject(
+            mapOf(
+                "squad" to JsonArray(
+                    squad.map {
+                        JsonObject(
+                            mapOf(
+                                "membership" to JsonPrimitive(it.membership),
+                                "status" to JsonPrimitive(it.status),
+                                "starting" to JsonPrimitive(it.starting),
+                                "number" to JsonPrimitive(it.number),
+                                "position" to JsonPrimitive(it.position),
+                            ),
+                        )
+                    },
+                ),
+            ),
+        )
+        return decodeApi(expect("PUT", "/api/portal/$accessId/teams/matches/$id/squad/", json.encodeToString(JsonObject.serializer(), body)))
+    }
+
+    /** Aufstellung bekanntgeben: Kader bekommt Nachricht, Spieler sehen sie dann (nur Trainer). */
+    suspend fun publishSquad(accessId: Int, id: Int): TeamMatch =
+        decodeApi(expect("POST", "/api/portal/$accessId/teams/matches/$id/squad/publish/", "{}"))
+
     // --- Sammelbestellungen (HUBIplan docs/app.md) ---
 
     suspend fun memberOrders(accessId: Int): OrderCampaignList =

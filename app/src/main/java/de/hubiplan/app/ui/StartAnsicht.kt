@@ -71,6 +71,7 @@ internal fun startBereich(target: String): IchBereich? = when (target) {
     "fee_proofs" -> IchBereich.NACHWEISE
     "expenses" -> IchBereich.AUSLAGEN
     "training" -> IchBereich.TRAINING
+    "teams" -> IchBereich.MANNSCHAFTEN
     "pinboard" -> IchBereich.PINNWAND
     else -> null
 }
@@ -83,6 +84,7 @@ internal fun startSymbol(target: String): Strich = when (target) {
     "fee_proofs" -> Strich.NACHWEIS
     "expenses" -> Strich.GELD
     "training" -> Strich.TRAINING
+    "teams" -> Strich.MITGLIEDER
     "pinboard" -> Strich.PINNWAND
     else -> Strich.ZU_ERLEDIGEN
 }

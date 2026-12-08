@@ -1,0 +1,103 @@
+package de.hubiplan.app
+
+import de.hubiplan.app.data.MatchResult
+import de.hubiplan.app.data.MatchSquadRow
+import de.hubiplan.app.data.MatchSummary
+import de.hubiplan.app.data.MyTeams
+import de.hubiplan.app.data.PortalAccess
+import de.hubiplan.app.data.TeamMatch
+import de.hubiplan.app.data.json
+import de.hubiplan.app.ui.IchBereich
+import de.hubiplan.app.ui.choiceLabel
+import de.hubiplan.app.ui.ichBereiche
+import de.hubiplan.app.ui.lightLabel
+import de.hubiplan.app.ui.nextSquadStatus
+import de.hubiplan.app.ui.resultLine
+import de.hubiplan.app.ui.squadLine
+import de.hubiplan.app.ui.startBereich
+import de.hubiplan.app.ui.summaryText
+import de.hubiplan.app.ui.teamsSummary
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/** Mannschaften unter „Ich“ (HUBIplan Mannschaften); alle Daten erfunden. */
+class MannschaftenTest {
+    private val teams = """
+        {"teams":[{"id":3,"name":"D-Jugend","short_name":"D1","sport":"Fußball","league":"Kreisliga",
+          "age_group":"U13","can_manage":true,"coaches":["Erika Muster"],"version":2,
+          "members":[{"id":1,"membership":11,"name":"Tom Muster","role":"player","role_label":"Spieler",
+                      "number":"7","position":"Sturm","me":false}],
+          "next_matches":[{"id":9,"team":{"id":3,"name":"D-Jugend"},"title":"D-Jugend – SV Beispiel",
+            "opponent":"SV Beispiel","venue":"home","kind":"league","number":"","status":"scheduled",
+            "starts_at":"2099-05-02T10:00:00+02:00","ends_at":"2099-05-02T12:00:00+02:00",
+            "location":"Sportplatz","address":"Musterweg 1","meeting_at":"09:15","meeting_point":"Kabine",
+            "note":"","event":40,"version":1,"open":true,
+            "summary":{"yes":8,"maybe":1,"no":2,"open":3,"players":14,"min_players":9,"light":"yellow"},
+            "my_reply":{"answer":"yes","note":"","by":"self"},
+            "replies":[{"membership":11,"name":"Tom Muster","role":"player","answer":"no","note":"krank","by":"guardian"}],
+            "squad":[{"membership":11,"name":"Tom Muster","status":"nominated","starting":true,"number":"7","position":"Sturm"}],
+            "squad_sent_at":"2099-05-01T18:00:00+02:00","asked_at":"2099-04-22T08:00:00+02:00"}]}],
+         "guardian":false,
+         "answers":[{"value":"yes","label":"Zusage"},{"value":"no","label":"Absage"},{"value":"maybe","label":"Vielleicht"}],
+         "statuses":[{"value":"scheduled","label":"geplant"},{"value":"cancelled","label":"abgesagt"}],
+         "venues":[{"value":"home","label":"Heimspiel"}],"kinds":[{"value":"league","label":"Punktspiel"}],
+         "squad_statuses":[{"value":"nominated","label":"nominiert"},{"value":"reserve","label":"Ersatz"}]}
+    """.trimIndent()
+
+    @Test
+    fun mannschaftenLesen() {
+        val d = json.decodeFromString<MyTeams>(teams)
+        val m = d.teams[0].nextMatches[0]
+        assertTrue(d.teams[0].canManage)
+        assertEquals("yes", m.myReply?.answer)
+        assertEquals("09:15", m.meetingAt)
+        assertEquals("guardian", m.replies[0].by)
+        assertEquals("8 zugesagt, 1 vielleicht, 2 abgesagt, 3 offen · knapp", summaryText(m.summary))
+        assertEquals("7 Tom Muster, Sturm (Startaufstellung)", squadLine(m.squad[0], d))
+        assertEquals("Tom Muster (Ersatz)", squadLine(MatchSquadRow(11, "Tom Muster", status = "reserve"), d))
+        assertEquals("Absage", choiceLabel(d.answers, "no"))
+        assertEquals("unbekannt", choiceLabel(d.answers, "unbekannt"))
+    }
+
+    @Test
+    fun aeltererServerOhneNeueFelder() {
+        // Spiel ohne Ampel, Antworten und Aufstellung (etwa ein Spieler ohne Trainerrechte)
+        val m = json.decodeFromString<TeamMatch>("""{"id":1,"team":{"id":2}}""")
+        assertNull(m.myReply)
+        assertFalse(m.open)
+        assertEquals("0 zugesagt, 0 vielleicht, 0 abgesagt, 0 offen", summaryText(MatchSummary()))
+    }
+
+    @Test
+    fun ergebnisZeile() {
+        val m = json.decodeFromString<TeamMatch>(
+            """{"id":1,"team":{"id":2},"result":{"own":3,"opponent":1,"sets":[],"note":"","text":"3:1","outcome":"win"}}""",
+        )
+        assertEquals("Ergebnis 3:1 · Sieg", resultLine(m.result))
+        assertEquals("Ergebnis 2:2", resultLine(MatchResult(text = "2:2")))
+        assertEquals("", resultLine(null))
+    }
+
+    @Test
+    fun ampelUndNominierung() {
+        assertEquals("reicht", lightLabel("green"))
+        assertEquals("zu wenige", lightLabel("red"))
+        assertEquals("", lightLabel(""))
+        assertEquals("nominated", nextSquadStatus(null))
+        assertEquals("reserve", nextSquadStatus("nominated"))
+        assertNull(nextSquadStatus("reserve"))
+    }
+
+    @Test
+    fun ichZeigtMannschaftenNurImKader() {
+        val on = PortalAccess(5, "Sportverein Musterstadt", teamsEnabled = true, teamsOpen = 2)
+        assertTrue(IchBereich.MANNSCHAFTEN in ichBereiche(on))
+        assertFalse(IchBereich.MANNSCHAFTEN in ichBereiche(on.copy(teamsEnabled = false)))
+        assertEquals("2 Spiele warten auf deine Zusage", teamsSummary(2))
+        assertEquals("Spiele, Zu- und Absagen", teamsSummary(0))
+        assertEquals(IchBereich.MANNSCHAFTEN, startBereich("teams"))
+    }
+}
