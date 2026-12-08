@@ -30,4 +30,25 @@ class ModuleTest {
         assertTrue(a.hasTodos)
         assertTrue(a.hasCard)
     }
+
+    @Test
+    fun kannGiltVorModulenUndSchaltern() {
+        // Der Server entscheidet: Ansprechpartner sehen Training nicht, auch wenn das Modul an ist
+        val a = access(
+            ""","modules":["events","training","todos"],"training_enabled":true,""" +
+                """"kann":["events","todos","company"]""",
+        )
+        assertTrue(a.hasEvents)
+        assertTrue(a.hasTodos)
+        assertTrue(a.hasCompany)
+        assertFalse(a.hasTraining)
+        assertFalse(a.hasCard)
+    }
+
+    @Test
+    fun ohneKannGeltenDieAltenRegeln() {
+        val a = access(""","modules":["training"],"training_enabled":true,"company":true""")
+        assertTrue(a.hasTraining)
+        assertTrue(a.hasCompany)
+    }
 }

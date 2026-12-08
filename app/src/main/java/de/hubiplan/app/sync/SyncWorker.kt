@@ -62,7 +62,7 @@ class SyncWorker(context: Context, params: WorkerParameters) : CoroutineWorker(c
             val today = LocalDate.now()
             val keep = mutableSetOf<String>()
             val hints = mutableListOf<Triple<Int, de.hubiplan.app.data.Occurrence, String>>()
-            for (access in me.portal.filter { it.eventsEnabled }) {
+            for (access in me.portal.filter { it.hasEvents }) {
                 val items = api.events(access.id, today.minusDays(DAYS_BACK).toString(), today.plusDays(DAYS_AHEAD).toString())
                 if (writeCalendar) {
                     val name = DeviceCalendar.calendarName(account.server, access.id)
