@@ -62,6 +62,7 @@ import de.hubiplan.app.data.ObligationList
 import de.hubiplan.app.data.OrderCampaign
 import de.hubiplan.app.data.OrderCampaignList
 import de.hubiplan.app.data.MyTab
+import de.hubiplan.app.data.MyTeams
 import de.hubiplan.app.data.OwnAbsences
 import de.hubiplan.app.data.PartnerItem
 import de.hubiplan.app.data.PhotoState
@@ -77,6 +78,8 @@ import de.hubiplan.app.data.Senders
 import de.hubiplan.app.data.StandAccess
 import de.hubiplan.app.data.StartSeite
 import de.hubiplan.app.data.SurveyList
+import de.hubiplan.app.data.TeamMatch
+import de.hubiplan.app.data.TeamMatchList
 import de.hubiplan.app.data.TitleItem
 import de.hubiplan.app.data.TodoItem
 import de.hubiplan.app.data.TodoList
