@@ -1791,5 +1791,9 @@
  "nicht dabei": "not in squad",
  "ohne Spielberechtigung": "no player licence",
  "von Erziehungsberechtigten": "by parent or guardian",
- "z. B. komme später": "e.g. arriving late"
+ "z. B. komme später": "e.g. arriving late",
+ "Sieg": "Win",
+ "Unentschieden": "Draw",
+ "Niederlage": "Loss",
+ "Ergebnis {ergebnis}": "Result {ergebnis}"
 }

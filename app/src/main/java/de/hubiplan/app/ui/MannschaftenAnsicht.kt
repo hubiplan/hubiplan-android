@@ -27,6 +27,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import de.hubiplan.app.data.ApiException
 import de.hubiplan.app.data.Choice
+import de.hubiplan.app.data.MatchResult
 import de.hubiplan.app.data.MatchSquadRow
 import de.hubiplan.app.data.MatchSummary
 import de.hubiplan.app.data.MyTeams
@@ -52,6 +53,19 @@ internal fun lightLabel(light: String): String = when (light) {
     "yellow" -> tr("knapp")
     "red" -> tr("zu wenige")
     else -> ""
+}
+
+/** „Ergebnis 3:1 · Sieg“, leer ohne Ergebnis */
+internal fun resultLine(r: MatchResult?): String {
+    if (r == null || r.text.isBlank()) return ""
+    val how = when (r.outcome) {
+        "win" -> tr("Sieg")
+        "draw" -> tr("Unentschieden")
+        "loss" -> tr("Niederlage")
+        else -> ""
+    }
+    val line = tr("Ergebnis {ergebnis}", "ergebnis" to r.text)
+    return if (how.isBlank()) line else "$line · $how"
 }
 
 /** „8 zugesagt, 1 vielleicht, 2 abgesagt, 3 offen · knapp“ */
@@ -191,9 +205,11 @@ private fun MatchCard(
         Column(Modifier.padding(Abstand.mittel), verticalArrangement = Arrangement.spacedBy(Abstand.klein)) {
             Text(m.title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.asHeading())
             if (m.startsAt.isNotBlank()) Text(formatWhen(m.startsAt, m.endsAt.ifBlank { m.startsAt }, false))
-            if (m.status != "scheduled") {
+            if (m.status != "scheduled" && m.status != "played") {
                 Text(choiceLabel(d.statuses, m.status), color = MaterialTheme.colorScheme.error)
             }
+            val result = resultLine(m.result)
+            if (result.isNotBlank()) Text(result, style = MaterialTheme.typography.titleSmall)
             val place = listOf(m.location, m.address).filter { it.isNotBlank() }.joinToString(", ")
             if (place.isNotBlank()) Text(place, style = MaterialTheme.typography.bodySmall)
             if (m.meetingAt.isNotBlank()) {

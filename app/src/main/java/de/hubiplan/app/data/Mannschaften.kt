@@ -78,6 +78,15 @@ data class TeamMatch(
     /** Kader-Mitglieder ohne gültigen Spielerpass (nur Trainer) */
     @SerialName("pass_missing") val passMissing: List<Int> = emptyList(),
     @SerialName("can_manage") val canManage: Boolean = false,
+    /** Ergebnis, sobald eingetragen (Heim zuerst, etwa „3:1 (25:20, …)“) */
+    val result: MatchResult? = null,
+)
+
+@Serializable
+data class MatchResult(
+    val text: String = "",
+    /** win, draw, loss */
+    val outcome: String? = null,
 )
 
 @Serializable

@@ -1,5 +1,6 @@
 package de.hubiplan.app
 
+import de.hubiplan.app.data.MatchResult
 import de.hubiplan.app.data.MatchSquadRow
 import de.hubiplan.app.data.MatchSummary
 import de.hubiplan.app.data.MyTeams
@@ -11,6 +12,7 @@ import de.hubiplan.app.ui.choiceLabel
 import de.hubiplan.app.ui.ichBereiche
 import de.hubiplan.app.ui.lightLabel
 import de.hubiplan.app.ui.nextSquadStatus
+import de.hubiplan.app.ui.resultLine
 import de.hubiplan.app.ui.squadLine
 import de.hubiplan.app.ui.startBereich
 import de.hubiplan.app.ui.summaryText
@@ -67,6 +69,16 @@ class MannschaftenTest {
         assertNull(m.myReply)
         assertFalse(m.open)
         assertEquals("0 zugesagt, 0 vielleicht, 0 abgesagt, 0 offen", summaryText(MatchSummary()))
+    }
+
+    @Test
+    fun ergebnisZeile() {
+        val m = json.decodeFromString<TeamMatch>(
+            """{"id":1,"team":{"id":2},"result":{"own":3,"opponent":1,"sets":[],"note":"","text":"3:1","outcome":"win"}}""",
+        )
+        assertEquals("Ergebnis 3:1 · Sieg", resultLine(m.result))
+        assertEquals("Ergebnis 2:2", resultLine(MatchResult(text = "2:2")))
+        assertEquals("", resultLine(null))
     }
 
     @Test
