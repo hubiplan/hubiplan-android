@@ -186,6 +186,9 @@ data class PortalAccess(
     /** Modul Verzehrkonto an und offener Betrag als Text (ältere Stände: fehlt) */
     @SerialName("tabs_enabled") val tabsEnabled: Boolean = false,
     @SerialName("tabs_balance") val tabsBalance: String? = null,
+    /** Mannschaften: in einem Kader (oder Eltern eines Kindes darin) und offene Spiel-Abfragen (ältere Stände: fehlt) */
+    @SerialName("teams_enabled") val teamsEnabled: Boolean = false,
+    @SerialName("teams_open") val teamsOpen: Int = 0,
     /** Modul Auslagen erstatten an und offene Rückfragen der Kasse (ältere Stände: fehlt) */
     @SerialName("expenses_enabled") val expensesEnabled: Boolean = false,
     @SerialName("expenses_questions") val expensesQuestions: Int = 0,
@@ -245,6 +248,9 @@ data class PortalAccess(
 
     /** „Verzehrkonto“ unter „Ich“ (ältere Server ohne Modul: aus) */
     val hasTab: Boolean get() = tabsEnabled
+
+    /** „Mannschaften“ unter „Ich“ (ältere Server ohne Modul: aus) */
+    val hasTeams: Boolean get() = teamsEnabled
 
     /** „Training“ unter „Ich“ (Anwesenheit, Einchecken, Schießbuch; Ansprechpartner nicht) */
     val hasTraining: Boolean get() = trainingEnabled && !isContact

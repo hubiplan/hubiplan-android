@@ -1,0 +1,128 @@
+package de.hubiplan.app.data
+
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+
+/**
+ * Mannschaften im Mitgliederbereich (GET /api/portal/<Zugang>/teams/, Beschreibung in
+ * hubiplan/docs/app.md): eigene Mannschaften mit Kader und den nächsten Spielen. Spieler und
+ * Eltern sagen zu oder ab; Trainer sehen alle Antworten und stellen die Aufstellung auf.
+ */
+@Serializable
+data class MyTeams(
+    val teams: List<PortalTeam> = emptyList(),
+    /** Zugang eines Ansprechpartners (Eltern): antwortet für das Kind */
+    val guardian: Boolean = false,
+    val answers: List<Choice> = emptyList(),
+    val statuses: List<Choice> = emptyList(),
+    val venues: List<Choice> = emptyList(),
+    val kinds: List<Choice> = emptyList(),
+    @SerialName("squad_statuses") val squadStatuses: List<Choice> = emptyList(),
+)
+
+@Serializable
+data class PortalTeam(
+    val id: Int,
+    val name: String = "",
+    @SerialName("short_name") val shortName: String = "",
+    val sport: String = "",
+    val league: String = "",
+    @SerialName("age_group") val ageGroup: String = "",
+    @SerialName("can_manage") val canManage: Boolean = false,
+    val coaches: List<String> = emptyList(),
+    val members: List<TeamMemberRow> = emptyList(),
+    @SerialName("next_matches") val nextMatches: List<TeamMatch> = emptyList(),
+)
+
+@Serializable
+data class TeamMemberRow(
+    val id: Int,
+    val membership: Int,
+    val name: String = "",
+    val role: String = "",
+    @SerialName("role_label") val roleLabel: String = "",
+    val number: String = "",
+    val position: String = "",
+    val me: Boolean = false,
+)
+
+@Serializable
+data class TeamMatch(
+    val id: Int,
+    val team: TeamRef,
+    val title: String = "",
+    val opponent: String = "",
+    /** home, away, neutral */
+    val venue: String = "",
+    val kind: String = "",
+    val number: String = "",
+    /** scheduled, postponed, cancelled, played */
+    val status: String = "",
+    @SerialName("starts_at") val startsAt: String = "",
+    @SerialName("ends_at") val endsAt: String = "",
+    val location: String = "",
+    val address: String = "",
+    /** Treffpunkt-Uhrzeit „HH:MM“, leer ohne */
+    @SerialName("meeting_at") val meetingAt: String = "",
+    @SerialName("meeting_point") val meetingPoint: String = "",
+    val note: String = "",
+    val event: Int = 0,
+    val version: Int = 0,
+    val summary: MatchSummary = MatchSummary(),
+    /** Noch Zu- oder Absage möglich (vor Anpfiff, nicht abgesagt) */
+    val open: Boolean = false,
+    @SerialName("my_reply") val myReply: MyMatchReply? = null,
+    val replies: List<MatchReplyRow> = emptyList(),
+    val squad: List<MatchSquadRow> = emptyList(),
+    @SerialName("squad_sent_at") val squadSentAt: String? = null,
+    /** Kader-Mitglieder ohne gültigen Spielerpass (nur Trainer) */
+    @SerialName("pass_missing") val passMissing: List<Int> = emptyList(),
+    @SerialName("can_manage") val canManage: Boolean = false,
+)
+
+@Serializable
+data class TeamRef(val id: Int, val name: String = "")
+
+@Serializable
+data class MatchSummary(
+    val yes: Int = 0,
+    val maybe: Int = 0,
+    val no: Int = 0,
+    val open: Int = 0,
+    val players: Int = 0,
+    @SerialName("min_players") val minPlayers: Int = 0,
+    /** green, yellow, red */
+    val light: String = "",
+)
+
+@Serializable
+data class MyMatchReply(val answer: String = "", val note: String = "", val by: String = "")
+
+@Serializable
+data class MatchReplyRow(
+    val membership: Int,
+    val name: String = "",
+    val role: String = "",
+    /** yes, no, maybe; leer: noch keine Antwort */
+    val answer: String = "",
+    val note: String = "",
+    val by: String = "",
+)
+
+@Serializable
+data class MatchSquadRow(
+    val membership: Int,
+    val name: String = "",
+    /** nominated, reserve */
+    val status: String = "nominated",
+    val starting: Boolean = false,
+    val number: String = "",
+    val position: String = "",
+)
+
+/** Spiele einer Mannschaft (GET …/teams/<id>/matches/, mit `?vergangen=1` die gespielten). */
+@Serializable
+data class TeamMatchList(
+    val matches: List<TeamMatch> = emptyList(),
+    @SerialName("can_manage") val canManage: Boolean = false,
+)

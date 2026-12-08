@@ -30,3 +30,8 @@
 /api/portal/<zugang>/music/folders/.folders[].items[].entry_kind  # nur bei Programmpunkten eines Termins, nicht in festen Mappen
 /api/portal/<zugang>/music/folders/.folders[].items[].note  # nur bei Programmpunkten eines Termins, nicht in festen Mappen
 /api/portal/<zugang>/training/manage/.sessions[].present  # nur in der Liste zum Einchecken im Überblick
+/api/portal/<zugang>/teams/.teams[].next_matches[].can_manage  # steht an der Mannschaft; nur in der Einzelansicht
+/api/portal/<zugang>/teams/.teams[].next_matches[].pass_missing  # nur in der Einzelansicht und für Trainer
+/api/portal/<zugang>/teams/.teams[].next_matches[].replies[].by  # nur in der Einzelansicht für Trainer
+/api/portal/<zugang>/teams/.teams[].next_matches[].replies[].note  # nur in der Einzelansicht für Trainer
+/api/portal/<zugang>/teams/<id>/matches/.matches[].can_manage  # steht an der Liste; nur in der Einzelansicht
