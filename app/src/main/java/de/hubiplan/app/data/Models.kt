@@ -201,11 +201,16 @@ data class PortalAccess(
     @SerialName("training_enabled") val trainingEnabled: Boolean = false,
     @SerialName("shooting_log_enabled") val shootingLogEnabled: Boolean = false,
     @SerialName("training_checkin") val trainingCheckin: Int = 0,
+    /**
+     * Was die Person in diesem Zugang sieht, vom Server entschieden (ältere Stände: fehlt; dann
+     * gelten die einzelnen Schalter oben).
+     */
+    val kann: List<String>? = null,
 ) {
     val title: String get() = clubDisplayName.ifBlank { clubName }
 
     /** Bereich „Noten“: Musiker, Module Musik und Notenarchiv an (Konzept Noten in der App, E2) */
-    val hasScores: Boolean get() = musician && moduleOn("music", false) && moduleOn("scores", false)
+    val hasScores: Boolean get() = kann("scores", musician && moduleOn("music", false) && moduleOn("scores", false))
 
     /**
      * Ist das Modul eingeschaltet? Ältere HUBIplan-Stände liefern keine Modulliste; dann gilt
@@ -213,59 +218,74 @@ data class PortalAccess(
      */
     fun moduleOn(id: String, fallback: Boolean = true): Boolean = modules?.contains(id) ?: fallback
 
+    /**
+     * Sieht die Person den Bereich? Der Server entscheidet ([kann]); ältere HUBIplan-Stände
+     * liefern [kann] nicht, dann gilt die bisherige Regel ([fallback]).
+     */
+    fun kann(name: String, fallback: Boolean): Boolean = kann?.contains(name) ?: fallback
+
     /** „Meine Ergebnisse“ im Profil */
-    val hasResults: Boolean get() = moduleOn("competitions", competitionsEnabled)
+    val hasResults: Boolean get() = kann("results", moduleOn("competitions", competitionsEnabled))
 
     /** Meldungen zu Wettbewerben und Anlässen (Mein Bereich › Wettbewerbe) */
-    val hasEntries: Boolean get() = moduleOn("entries", entriesEnabled)
+    val hasEntries: Boolean get() = kann("entries", moduleOn("entries", entriesEnabled))
 
     /** „Belegung“ unter „Ich“: nur, wenn der Server anfragbare Objekte meldet */
-    val hasBookings: Boolean get() = bookingsEnabled
+    val hasBookings: Boolean get() = kann("bookings", bookingsEnabled)
 
     /** „Abwesenheiten“ unter „Ich“: aktives Musikerprofil */
-    val hasAbsences: Boolean get() = musician && moduleOn("music", true)
+    val hasAbsences: Boolean get() = kann("absences", musician && moduleOn("music", true))
 
     /** Umschalter „Helferdienste“ im Reiter Aufgaben */
-    val hasHelpers: Boolean get() = moduleOn("helpers", helpersEnabled)
+    val hasHelpers: Boolean get() = kann("helpers", moduleOn("helpers", helpersEnabled))
 
     /** Aufgaben im Mitgliederbereich */
-    val hasTodos: Boolean get() = moduleOn("todos")
+    val hasTodos: Boolean get() = kann("todos", moduleOn("todos"))
 
     /** Mitgliedsausweis oben im Reiter „Ich“ */
-    val hasCard: Boolean get() = moduleOn("cards")
+    val hasCard: Boolean get() = kann("cards", moduleOn("cards"))
 
     /** „Rechnungen“ unter „Ich“; wie im Browser immer da (ohne Modul Rechnungen leer) */
-    val hasInvoices: Boolean get() = moduleOn("billing")
+    val hasInvoices: Boolean get() = kann("invoices", moduleOn("billing"))
 
     /** „Versammlungen“ unter „Ich“ */
-    val hasMeetings: Boolean get() = moduleOn("meetings", meetingsEnabled)
+    val hasMeetings: Boolean get() = kann("meetings", moduleOn("meetings", meetingsEnabled))
 
     /** „Pinnwand“ unter „Ich“ (ältere Server ohne Modul: aus) */
-    val hasPinboard: Boolean get() = pinboardEnabled
+    val hasPinboard: Boolean get() = kann("pinboard", pinboardEnabled)
 
     /** „Bestellungen“ unter „Ich“ (ältere Server ohne Modul: aus) */
-    val hasOrders: Boolean get() = ordersEnabled
+    val hasOrders: Boolean get() = kann("orders", ordersEnabled)
 
     /** „Verzehrkonto“ unter „Ich“ (ältere Server ohne Modul: aus) */
-    val hasTab: Boolean get() = tabsEnabled
+    val hasTab: Boolean get() = kann("tabs", tabsEnabled)
 
     /** „Mannschaften“ unter „Ich“ (ältere Server ohne Modul: aus) */
-    val hasTeams: Boolean get() = teamsEnabled
+    val hasTeams: Boolean get() = kann("teams", teamsEnabled)
 
     /** „Training“ unter „Ich“ (Anwesenheit, Einchecken, Schießbuch; Ansprechpartner nicht) */
-    val hasTraining: Boolean get() = trainingEnabled && !isContact
+    val hasTraining: Boolean get() = kann("training", trainingEnabled && !isContact)
 
     /** „Umfragen“ unter „Ich“ */
-    val hasSurveys: Boolean get() = moduleOn("surveys", surveysEnabled)
+    val hasSurveys: Boolean get() = kann("surveys", moduleOn("surveys", surveysEnabled))
 
     /** „Auslagen“ unter „Ich“ (Modul Auslagen erstatten; Ansprechpartner von Firmen nicht) */
-    val hasExpenses: Boolean get() = expensesEnabled && !isContact
+    val hasExpenses: Boolean get() = kann("expenses", expensesEnabled && !isContact)
 
     /** „Beitragsnachweise“ unter „Ich“ (Ermäßigung mit Nachweis zugeordnet) */
-    val hasFeeProofs: Boolean get() = feeProofsEnabled && !isContact
+    val hasFeeProofs: Boolean get() = kann("fee_proofs", feeProofsEnabled && !isContact)
 
     /** „Dokumente“ unter „Ich“ (nur lesen) */
-    val hasDocs: Boolean get() = moduleOn("docs", docsEnabled)
+    val hasDocs: Boolean get() = kann("docs", moduleOn("docs", docsEnabled))
+
+    /** Schießbuch im Bereich Training (Modul Schießsport) */
+    val hasShootingLog: Boolean get() = kann("shooting_log", shootingLogEnabled)
+
+    /** Termine des Vereins (Kalender, Erinnerungen) */
+    val hasEvents: Boolean get() = kann("events", eventsEnabled)
+
+    /** „Mitarbeiter“ unter „Ich“: Ansprechpartner einer Firma, die für Mitarbeiter zahlt */
+    val hasCompany: Boolean get() = kann("company", company)
 
     val isContact: Boolean get() = memberKind == ORGANIZATION && memberName.isNotBlank()
 

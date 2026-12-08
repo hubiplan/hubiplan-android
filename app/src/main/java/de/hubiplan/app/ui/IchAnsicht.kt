@@ -185,7 +185,7 @@ internal fun ichBereiche(access: PortalAccess): List<IchBereich> = IchBereich.en
         IchBereich.HELFERDIENSTE -> access.hasHelpers
         IchBereich.BELEGUNG -> access.hasBookings
         IchBereich.DOKUMENTE -> access.hasDocs
-        IchBereich.MITARBEITER -> access.company
+        IchBereich.MITARBEITER -> access.hasCompany
     }
 }
 
@@ -325,7 +325,7 @@ private fun IchOverview(access: PortalAccess, main: Screen.Main, vm: AppViewMode
                         IchBereich.VERSAMMLUNGEN -> (meetings?.let(::meetingSummary) ?: "") to (meetings?.upcoming?.size ?: 0)
                         IchBereich.TRAINING -> (
                             if (access.trainingCheckin > 0) tr("Einchecken ist offen")
-                            else if (access.shootingLogEnabled) tr("Anwesenheit und Schießbuch")
+                            else if (access.hasShootingLog) tr("Anwesenheit und Schießbuch")
                             else tr("Deine Anwesenheit bei Übungsabenden")
                             ) to access.trainingCheckin
                         IchBereich.MANNSCHAFTEN -> teamsSummary(access.teamsOpen) to access.teamsOpen
