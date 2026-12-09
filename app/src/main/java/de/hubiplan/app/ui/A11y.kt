@@ -37,7 +37,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.sp
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
@@ -282,15 +282,17 @@ fun MenuCheck(on: Boolean) {
 fun Modifier.autofill(type: ContentType): Modifier = semantics { contentType = type }
 
 /**
- * Vereinsname im Kopf. Passt er nicht in eine Zeile, steht er etwas kleiner auf höchstens zwei
- * Zeilen, statt mit „…“ abgeschnitten zu werden. Kürzer geht es mit dem Kurznamen der Einheit
- * (`club_display_name`), den der Verein in HUBIplan pflegt.
+ * Vereinsname im Kopf. Passt er nicht in eine Zeile, steht er erst etwas kleiner und, wenn das
+ * nicht reicht, kleiner auf höchstens zwei Zeilen, statt mit „…“ abgeschnitten zu werden. Kurze
+ * Namen bleiben unverändert (wie im Browser und in der iOS-App). Kürzer geht es mit dem
+ * Kurznamen der Einheit (`club_display_name`), den der Verein in HUBIplan pflegt.
  */
 @Composable
 fun KopfName(text: String, color: Color = Color.Unspecified, modifier: Modifier = Modifier) {
-    var zweizeilig by remember(text) { mutableStateOf(false) }
-    if (zweizeilig) {
-        Text(
+    // 0 = wie immer, 1 = kleiner in einer Zeile, 2 = kleiner auf zwei Zeilen
+    var stufe by remember(text) { mutableIntStateOf(0) }
+    when (stufe) {
+        2 -> Text(
             text,
             color = color,
             style = MaterialTheme.typography.titleMedium.copy(lineHeight = 20.sp),
@@ -298,15 +300,15 @@ fun KopfName(text: String, color: Color = Color.Unspecified, modifier: Modifier 
             overflow = TextOverflow.Ellipsis,
             modifier = modifier,
         )
-    } else {
-        Text(
+        else -> Text(
             text,
             color = color,
+            style = if (stufe == 1) MaterialTheme.typography.titleMedium else LocalTextStyle.current,
             maxLines = 1,
             softWrap = false,
             overflow = TextOverflow.Ellipsis,
             modifier = modifier,
-            onTextLayout = { if (it.hasVisualOverflow) zweizeilig = true },
+            onTextLayout = { if (it.hasVisualOverflow) stufe += 1 },
         )
     }
 }
