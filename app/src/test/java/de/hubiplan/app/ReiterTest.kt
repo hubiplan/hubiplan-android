@@ -18,6 +18,7 @@ import de.hubiplan.app.ui.FESTE_REITER
 import de.hubiplan.app.ui.Tab
 import de.hubiplan.app.ui.barTabs
 import de.hubiplan.app.ui.fuenfteReiter
+import de.hubiplan.app.ui.fuenfterBekannt
 import de.hubiplan.app.ui.fuenfterReiter
 import de.hubiplan.app.ui.kopfInVereinsfarbe
 import de.hubiplan.app.ui.naechsterTermin
@@ -152,5 +153,14 @@ class ReiterTest {
         // ein höherer Stand zeigt sie allen noch einmal
         assertTrue(zeigtEinfuehrung(1, stand = 2))
         assertEquals(3, einfuehrungZeilen().size)
+    }
+
+    /** Prüfung 09.12.2026: kein „Noten“, das kurz darauf „Verwaltung“ weicht */
+    @Test
+    fun fuenfterReiterErstMitBekanntenRechten() {
+        assertFalse(fuenfterBekannt(verwaltungGelesen = false, ohneNetz = false))
+        assertTrue(fuenfterBekannt(verwaltungGelesen = true, ohneNetz = false))
+        // Ohne Netz bleibt das Notenpult erreichbar
+        assertTrue(fuenfterBekannt(verwaltungGelesen = false, ohneNetz = true))
     }
 }

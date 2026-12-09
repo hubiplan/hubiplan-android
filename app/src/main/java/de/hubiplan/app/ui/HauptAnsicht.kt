@@ -114,6 +114,13 @@ internal fun fuenfteReiter(adminVisible: Boolean, tasksVisible: Boolean, notesVi
     if (tasksVisible) add(Tab.AUFGABEN)
 }
 
+/**
+ * Ob der fünfte Reiter feststeht: Die Verwaltung hat Vorrang, also erst, wenn ihre Übersicht für
+ * dieses Konto gelesen ist; ohne Netz gilt der gemerkte Stand (das Notenpult muss offline gehen).
+ * Sonst stünde dort kurz „Noten“, bevor „Verwaltung“ es verdrängt (wie iOS, Prüfung 09.12.2026).
+ */
+internal fun fuenfterBekannt(verwaltungGelesen: Boolean, ohneNetz: Boolean): Boolean = verwaltungGelesen || ohneNetz
+
 /** Der fünfte Reiter: die eigene Wahl aus „Mein Konto“, wenn es sie (noch) gibt, sonst die Vorgabe. */
 internal fun fuenfterReiter(moeglich: List<Tab>, wahl: String): Tab? = moeglich.firstOrNull { it.name == wahl } ?: moeglich.firstOrNull()
 
@@ -271,8 +278,13 @@ private fun MainScreenContent(main: Screen.Main, vm: AppViewModel, leave: FormLe
     // Nach einem Rollenentzug liefert die Übersicht der Verwaltung nichts mehr: Es zählt, dass sie
     // für dieses Konto abgefragt wurde und das Gerät Netz hat
     val leer = ohneInhalt(main.me != null, main.me?.portal?.size ?: 0, admin.owner == accountKey(main.account) && !main.offline, adminVisible)
-    val tabs = if (leer) LEERE_REITER else barTabs(adminVisible, tasksVisible, notesVisible, wide, settings.fifthTab)
-    val weitere = weitereReiter(adminVisible, tasksVisible, notesVisible, tabs)
+    val bekannt = fuenfterBekannt(admin.owner == accountKey(main.account), main.offline)
+    val tabs = when {
+        leer -> LEERE_REITER
+        !bekannt -> FESTE_REITER
+        else -> barTabs(adminVisible, tasksVisible, notesVisible, wide, settings.fifthTab)
+    }
+    val weitere = if (bekannt) weitereReiter(adminVisible, tasksVisible, notesVisible, tabs) else emptyList()
     // Konto ohne Mitgliederbereich: Reiter der Verwaltung statt Start, Termine, Neues
     // Ohne Netz gilt der zuletzt gemerkte Stand: Das Kassenbuch bleibt erreichbar
     val verwaltungAllein = nurVerwaltung(main.me != null || main.ohneZugang, main.me?.portal?.size ?: 0, admin.visible)
