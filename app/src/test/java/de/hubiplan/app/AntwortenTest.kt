@@ -7,6 +7,7 @@ import de.hubiplan.app.data.AdminEventList
 import de.hubiplan.app.data.AdminOverview
 import de.hubiplan.app.data.AdminResponses
 import de.hubiplan.app.data.AdminTasks
+import de.hubiplan.app.data.ApplicationDetail
 import de.hubiplan.app.data.ApplicationList
 import de.hubiplan.app.data.AttendanceList
 import de.hubiplan.app.data.AwardItem
@@ -162,6 +163,7 @@ class AntwortenTest {
         // Listen, die `decodeList` aus `results` nimmt, stehen hier als `Rows`.
         "$V" to serializer<AdminOverview>(),
         "${U}admission/" to serializer<ApplicationList>(),
+        "${U}admission/<id>/" to serializer<ApplicationDetail>(),
         "${U}bookings/" to serializer<BookingRequests>(),
         "${V}send/" to serializer<Senders>(),
         "${U}billing/invoices/" to serializer<InvoicePage>(),
