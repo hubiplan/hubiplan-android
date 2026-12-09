@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import de.hubiplan.app.data.Api
 import de.hubiplan.app.data.ApiException
 import de.hubiplan.app.data.MemberTraining
+import de.hubiplan.app.data.ledGroupLine
 import de.hubiplan.app.data.PortalAccess
 import de.hubiplan.app.data.PunchCard
 import de.hubiplan.app.data.ShootingDraft
@@ -131,8 +132,22 @@ internal fun TrainingSection(access: PortalAccess, vm: AppViewModel) {
             return@SectionColumn
         }
         Button(onClick = scan, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text(tr("QR-Code scannen und einchecken")) }
-        if (d.targets.isNotEmpty()) {
+        if (d.targets.isNotEmpty() || d.leads) {
             OutlinedButton(onClick = { leading = true }, modifier = Modifier.fillMaxWidth()) { Text(tr("Trainings leiten")) }
+        }
+        if (d.groups.isNotEmpty()) {
+            Text(tr("Meine Gruppen"), style = MaterialTheme.typography.titleMedium, modifier = Modifier.asHeading())
+            d.groups.forEach { g ->
+                OutlinedCard(onClick = { leading = true }, modifier = Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(Abstand.mittel), verticalArrangement = Arrangement.spacedBy(Abstand.eng)) {
+                        Text(g.name, style = MaterialTheme.typography.titleSmall)
+                        Text(ledGroupLine(g), style = MaterialTheme.typography.bodySmall)
+                        g.nextDate?.let {
+                            Text(tr("Nächstes Training: {date}", "date" to formatPlainDate(it)), style = MaterialTheme.typography.labelMedium)
+                        }
+                    }
+                }
+            }
         }
         d.checkin.forEach { s ->
             Text(

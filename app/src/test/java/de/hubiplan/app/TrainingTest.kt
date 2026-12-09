@@ -7,6 +7,7 @@ import de.hubiplan.app.data.TrainingDetail
 import de.hubiplan.app.data.TrainingLink
 import de.hubiplan.app.data.evaluationLines
 import de.hubiplan.app.data.json
+import de.hubiplan.app.data.ledGroupLine
 import de.hubiplan.app.data.shootingDetails
 import de.hubiplan.app.data.trainingTime
 import de.hubiplan.app.logik.summary
@@ -135,5 +136,19 @@ class TrainingTest {
         assertEquals("noch 0 von 5 · aufgebraucht", t.punchCards[1].summary())
         // Ohne Modul fehlt das Feld
         assertTrue(json.decodeFromString<MemberTraining>(text).punchCards.isEmpty())
+    }
+
+    @Test
+    fun uebungsleiterSiehtSeineGruppen() {
+        val t = json.decodeFromString<MemberTraining>(
+            """{"targets":[],"leads":true,"groups":[{"id":3,"name":"Jugend Luftgewehr",
+              "department_name":"","weekday":1,"starts_at":"17:00","ends_at":"19:00",
+              "location":"Luftgewehrstand","next_date":"2099-11-24"}]}""",
+        )
+        assertTrue(t.leads)
+        assertEquals("Dienstag 17:00–19:00 · Luftgewehrstand", ledGroupLine(t.groups[0]))
+        assertEquals("2099-11-24", t.groups[0].nextDate)
+        // Ältere Server ohne die Felder: keine Gruppen, nichts zu leiten
+        assertFalse(json.decodeFromString<MemberTraining>(text).leads)
     }
 }

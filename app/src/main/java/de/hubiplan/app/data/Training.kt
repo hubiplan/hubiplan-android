@@ -169,10 +169,39 @@ data class MemberTraining(
     @SerialName("shooting_enabled") val shootingEnabled: Boolean = false,
     /** Wo dieses Konto Trainings leiten darf (Anwesenheit erfassen, QR-Code zeigen) */
     val targets: List<TrainingTarget> = emptyList(),
+    /** Gruppen, die die Person als Übungsleiter leitet („Meine Gruppen“) */
+    val groups: List<LedGroup> = emptyList(),
+    /** Leitet die Person Trainings (eigene Gruppe oder als Leitung eingetragen), auch ohne Recht? */
+    val leads: Boolean = false,
     val shooting: OwnShootingLog? = null,
     /** Eigene Zehner- und Punktekarten (leer ohne Modul „Punktekarten“) */
     @SerialName("punch_cards") val punchCards: List<PunchCard> = emptyList(),
 )
+
+/** Trainingsgruppe, die die Person als Übungsleiter leitet; ``weekday`` 0 = Montag. */
+@Serializable
+data class LedGroup(
+    val id: Int,
+    val name: String = "",
+    @SerialName("department_name") val departmentName: String = "",
+    val weekday: Int = 0,
+    @SerialName("starts_at") val startsAt: String = "",
+    @SerialName("ends_at") val endsAt: String = "",
+    val location: String = "",
+    @SerialName("next_date") val nextDate: String? = null,
+)
+
+/** „Dienstag 18:00–19:30 · Halle“ für „Meine Gruppen“ */
+fun ledGroupLine(g: LedGroup): String {
+    val days = listOf(
+        tr("Montag"), tr("Dienstag"), tr("Mittwoch"), tr("Donnerstag"), tr("Freitag"), tr("Samstag"), tr("Sonntag"),
+    )
+    return listOf(
+        "${days.getOrElse(g.weekday) { "" }} ${trainingTime(g.startsAt, g.endsAt)}".trim(),
+        g.location,
+        g.departmentName,
+    ).filter { it.isNotBlank() }.joinToString(" · ")
+}
 
 @Serializable
 data class PunchCardStamp(
@@ -217,6 +246,8 @@ data class TrainingKind(val value: String, val label: String = "")
 data class ManageTrainings(
     val sessions: List<TrainingSessionInfo> = emptyList(),
     val targets: List<TrainingTarget> = emptyList(),
+    /** Gruppen, die die Person als Übungsleiter leitet */
+    val groups: List<LedGroup> = emptyList(),
     val kinds: List<TrainingKind> = emptyList(),
     @SerialName("shooting_enabled") val shootingEnabled: Boolean = false,
     val disciplines: List<Discipline> = emptyList(),
