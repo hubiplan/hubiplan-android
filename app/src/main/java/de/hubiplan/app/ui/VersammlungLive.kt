@@ -97,11 +97,18 @@ internal fun MeetingLivePane(access: PortalAccess, vm: AppViewModel, target: Liv
     var busy by remember { mutableStateOf(false) }
     var codeUsed by remember(target) { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
-    LaunchedEffect(target) {
+    // Neu starten, wenn der Zugang wechselt; ohne Konto (api() == null, z. B. direkt nach dem
+    // Start oder beim Kontowechsel) kurz warten und erneut fragen statt aufhören, sonst bliebe
+    // die Ansicht beim Laden stehen (wie iOS, Simulator-Prüfung 09.12.2026)
+    LaunchedEffect(target, access.id) {
         // Frisch gescannt: gleich anmelden, bevor der Code abläuft
         if (target.code != null && !codeUsed) {
+            var api = vm.api()
+            while (api == null) {
+                delay(1000)
+                api = vm.api()
+            }
             codeUsed = true
-            val api = vm.api() ?: return@LaunchedEffect
             try {
                 state = api.meetingCheckin(access.id, target.meetingId, target.code)
             } catch (e: ApiException) {
@@ -109,7 +116,11 @@ internal fun MeetingLivePane(access: PortalAccess, vm: AppViewModel, target: Liv
             }
         }
         while (true) {
-            val api = vm.api() ?: return@LaunchedEffect
+            val api = vm.api()
+            if (api == null) {
+                delay(1000)
+                continue
+            }
             try {
                 state = api.meetingLive(access.id, target.meetingId)
                 closed = false
