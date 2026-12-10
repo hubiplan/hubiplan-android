@@ -443,11 +443,16 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     init {
         viewModelScope.launch {
+            // Gemerkte Vereinsfarben zuerst, vor allen Aufräumarbeiten: sonst zeigt der
+            // Ladebildschirm kurz Hubi-Grün und dann die Vereinsfarbe (Ralf 10.12.2026)
+            _theme.value = store.cachedTheme.first()
             // Aktives Konto fehlt (abgemeldet), aber andere sind da: zum ersten wechseln
-            if (store.currentAccount() == null) accounts.list().firstOrNull()?.let { accounts.setActive(it.first) }
+            if (store.currentAccount() == null) {
+                accounts.list().firstOrNull()?.let { accounts.setActive(it.first) }
+                _theme.value = store.cachedTheme.first()
+            }
             // Fachfrage FQ24: nach 120 Tagen und Unlesbares endgültig löschen, dann fragen
             belege.checkAtStart()
-            _theme.value = store.cachedTheme.first()
             loadAccounts()
             val account = store.account.first()
             started = true
