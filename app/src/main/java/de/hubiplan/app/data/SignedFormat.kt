@@ -11,6 +11,9 @@ import java.util.Base64
 object SignedFormat {
     const val TIME_HEADER = "X-Hubiplan-Time"
     const val SIGNATURE_HEADER = "X-Hubiplan-Signature"
+
+    /** ML-DSA-65-Teil der Unterschrift (nur mit Post-Quanten-Schlüssel, ab Android 17). */
+    const val PQ_SIGNATURE_HEADER = "X-Hubiplan-Signature-PQ"
     /** Format 2: Zufallskennung je Anfrage; der Server kündigt es mit [FORMAT_HEADER] an. */
     const val NONCE_HEADER = "X-Hubiplan-Nonce"
     const val IDEMPOTENCY_HEADER = "Idempotency-Key"

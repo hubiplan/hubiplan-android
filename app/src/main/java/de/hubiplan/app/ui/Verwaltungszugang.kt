@@ -221,7 +221,7 @@ class Verwaltungszugang(
         api.unlockAdminWithPasskey(start, answer, adminKey)
     }
 
-    private fun unlockWith(call: suspend (Api, String) -> AdminUnlock?) {
+    private fun unlockWith(call: suspend (Api, DeviceKeys.PublicKeys) -> AdminUnlock?) {
         val target = adminTarget() ?: return
         val account = target.account
         _state.value = _state.value.copy(busy = true, error = null)
@@ -235,7 +235,7 @@ class Verwaltungszugang(
                             DeviceKeys.create(it, admin = true, strongBox = DeviceKeys.hasStrongBox(context.packageManager))
                         }.getOrNull()
                     }
-                } ?: ""
+                } ?: DeviceKeys.PublicKeys()
                 val result = call(Api(account.server, account.token), adminKey)
                 if (result == null) {
                     if (target.current()) _state.value = _state.value.copy(busy = false)
@@ -248,7 +248,7 @@ class Verwaltungszugang(
                     return@launch
                 }
                 try {
-                    target.store.setSealedAdminToken(AdminVault.seal(result.token), signed = result.signed && adminKey.isNotEmpty())
+                    target.store.setSealedAdminToken(AdminVault.seal(result.token), signed = result.signed && adminKey.key.isNotEmpty())
                 } catch (e: Exception) {
                     // Ohne Tresor (keine Bildschirmsperre) nicht speichern und gleich wieder sperren
                     runCatching { Api(account.server, account.token).lockAdmin() }

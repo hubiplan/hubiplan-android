@@ -881,18 +881,18 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** [action] bekommt die Api und eine Funktion, die das Geräteschlüsselpaar erzeugt (H7). */
-    private fun run(server: String, viaLink: Boolean = false, action: suspend (Api, suspend () -> String) -> Paired?) {
+    private fun run(server: String, viaLink: Boolean = false, action: suspend (Api, suspend () -> DeviceKeys.PublicKeys) -> Paired?) {
         _connect.value = _connect.value.copy(busy = true, error = null, server = server)
         viewModelScope.launch {
             val alias = DeviceKeys.newAlias()
             var created = false
-            val key: suspend () -> String = {
+            val key: suspend () -> DeviceKeys.PublicKeys = {
                 // Ohne Keystore-Schlüssel (sehr alte Geräte) verbindet die App wie bisher
                 withContext(Dispatchers.Default) {
                     runCatching {
                         DeviceKeys.create(alias, admin = false, strongBox = DeviceKeys.hasStrongBox(context.packageManager))
                     }.getOrNull()
-                }?.also { created = true } ?: ""
+                }?.also { created = true } ?: DeviceKeys.PublicKeys()
             }
             try {
                 val api = Api(server)

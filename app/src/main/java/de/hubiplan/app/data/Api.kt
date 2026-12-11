@@ -194,7 +194,14 @@ class Api(
                 // Wie „Verwaltung gesperrt“: die App schaltet neu frei
                 throw ApiException(401, tr("Bitte die Verwaltung neu freischalten."))
             }
+            // Post-Quanten-Anteil, wenn das Vorstands-Schlüsselpaar einen ML-DSA-Teil hat
+            val signaturePq = try {
+                DeviceKeys.signPq(adminKeyAlias, message)
+            } catch (e: DeviceKeys.Unavailable) {
+                throw ApiException(401, tr("Bitte die Verwaltung neu freischalten."))
+            }
             builder.header(SignedFormat.TIME_HEADER, time).header(SignedFormat.SIGNATURE_HEADER, signature)
+            if (signaturePq.isNotEmpty()) builder.header(SignedFormat.PQ_SIGNATURE_HEADER, signaturePq)
             if (nonce.isNotEmpty()) builder.header(SignedFormat.NONCE_HEADER, nonce)
         }
         headers.forEach { (k, v) -> builder.header(k, v) }
@@ -262,21 +269,23 @@ class Api(
     suspend fun instance(): Instance = decodeApi(expect("GET", "/api/app/v1/instance/"))
 
     /** [verifier]: Geheimnis zum Prüfwert, mit dem die App den Code im Browser angefordert hat (APP-01). */
-    suspend fun pair(code: String = "", loginLink: String = "", deviceName: String, appVersion: String, deviceKey: String = "", verifier: String = ""): Paired =
+    suspend fun pair(code: String = "", loginLink: String = "", deviceName: String, appVersion: String, deviceKey: DeviceKeys.PublicKeys = DeviceKeys.PublicKeys(), verifier: String = ""): Paired =
         decodeApi(
             expect(
                 "POST",
                 "/api/app/v1/pair/",
                 json.encodeToString(
                     JsonObject.serializer(),
-                    jsonObjectOf(
-                        "code" to code,
-                        "login_link" to loginLink,
-                        "name" to deviceName,
-                        "platform" to "android",
-                        "app_version" to appVersion,
-                        "device_key" to deviceKey,
-                        "verifier" to verifier,
+                    JsonObject(
+                        jsonObjectOf(
+                            "code" to code,
+                            "login_link" to loginLink,
+                            "name" to deviceName,
+                            "platform" to "android",
+                            "app_version" to appVersion,
+                            "device_key" to deviceKey.key,
+                            "verifier" to verifier,
+                        ) + pqField("device_pq_key", deviceKey.pq),
                     ),
                 ),
             ),
@@ -292,7 +301,7 @@ class Api(
     }
 
     /** Antwort des Passkeys ([credential], WebAuthn-JSON) gegen einen Geräteschlüssel tauschen. */
-    suspend fun passkeyLogin(start: PasskeyStart, credential: String, deviceName: String, appVersion: String, deviceKey: String = ""): Paired =
+    suspend fun passkeyLogin(start: PasskeyStart, credential: String, deviceName: String, appVersion: String, deviceKey: DeviceKeys.PublicKeys = DeviceKeys.PublicKeys()): Paired =
         decodeApi(
             expect(
                 "POST",
@@ -305,8 +314,8 @@ class Api(
                             "name" to deviceName,
                             "platform" to "android",
                             "app_version" to appVersion,
-                            "device_key" to deviceKey,
-                        ) + ("credential" to json.parseToJsonElement(credential)),
+                            "device_key" to deviceKey.key,
+                        ) + pqField("device_pq_key", deviceKey.pq) + ("credential" to json.parseToJsonElement(credential)),
                     ),
                 ),
             ),
@@ -334,14 +343,17 @@ class Api(
 
     private fun authStep(status: Int, text: String, previous: String?): LoginStep = parseAuthStep(status, text, previous)
 
-    suspend fun createDevice(sessionToken: String, deviceName: String, appVersion: String, deviceKey: String = ""): Paired =
+    suspend fun createDevice(sessionToken: String, deviceName: String, appVersion: String, deviceKey: DeviceKeys.PublicKeys = DeviceKeys.PublicKeys()): Paired =
         decodeApi(
             expect(
                 "POST",
                 "/api/app/v1/devices/",
                 json.encodeToString(
                     JsonObject.serializer(),
-                    jsonObjectOf("name" to deviceName, "platform" to "android", "app_version" to appVersion, "device_key" to deviceKey),
+                    JsonObject(
+                        jsonObjectOf("name" to deviceName, "platform" to "android", "app_version" to appVersion, "device_key" to deviceKey.key) +
+                            pqField("device_pq_key", deviceKey.pq),
+                    ),
                 ),
                 mapOf("X-Session-Token" to sessionToken),
             ),
@@ -361,17 +373,27 @@ class Api(
     suspend fun renewChallenge(): String =
         decodeApi<RenewChallenge>(expect("POST", "/api/app/v1/devices/current/renew/")).challenge
 
-    suspend fun renew(challenge: String, signature: String): Renewed = decodeApi(
+    suspend fun renew(challenge: String, signature: String, signaturePq: String = ""): Renewed = decodeApi(
         expect(
             "POST",
             "/api/app/v1/devices/current/renew/",
-            """{"challenge":${quote(challenge)},"signature":${quote(signature)}}""",
+            json.encodeToString(
+                JsonObject.serializer(),
+                JsonObject(jsonObjectOf("challenge" to challenge, "signature" to signature) + pqField("signature_pq", signaturePq)),
+            ),
         ),
     )
 
     /** Schlüsselpaar einer älteren Verbindung nachmelden. */
-    suspend fun registerDeviceKey(publicKey: String): DeviceInfo = decodeApi(
-        expect("PUT", "/api/app/v1/devices/current/key/", """{"device_key":${quote(publicKey)}}"""),
+    suspend fun registerDeviceKey(publicKey: DeviceKeys.PublicKeys): DeviceInfo = decodeApi(
+        expect(
+            "PUT",
+            "/api/app/v1/devices/current/key/",
+            json.encodeToString(
+                JsonObject.serializer(),
+                JsonObject(jsonObjectOf("device_key" to publicKey.key) + pqField("device_pq_key", publicKey.pq)),
+            ),
+        ),
     )
 
     suspend fun logout(deviceId: Int) {
@@ -475,24 +497,30 @@ class Api(
     suspend fun adminOverview(): AdminOverview = decodeApi(expect("GET", "/api/app/v1/admin/"))
 
     /** Mit Passwort und Zwei-Faktor-Code freischalten; liefert den Vorstandsschlüssel. */
-    suspend fun unlockAdmin(password: String, code: String, adminKey: String = ""): AdminUnlock = decodeApi(
-        expect(
-            "POST",
-            "/api/app/v1/admin/unlock/",
-            """{"password":${quote(password)},"code":${quote(code)},"admin_key":${quote(adminKey)}}""",
-        ),
-    )
-
-    /** Mit Passkey statt Passwort und Code freischalten (Aufgabe aus [passkeyBegin]). */
-    suspend fun unlockAdminWithPasskey(start: PasskeyStart, credential: String, adminKey: String = ""): AdminUnlock = decodeApi(
+    suspend fun unlockAdmin(password: String, code: String, adminKey: DeviceKeys.PublicKeys = DeviceKeys.PublicKeys()): AdminUnlock = decodeApi(
         expect(
             "POST",
             "/api/app/v1/admin/unlock/",
             json.encodeToString(
                 JsonObject.serializer(),
                 JsonObject(
-                    jsonObjectOf("passkey_challenge_id" to start.challengeId, "admin_key" to adminKey) +
-                        ("passkey_credential" to json.parseToJsonElement(credential)),
+                    jsonObjectOf("password" to password, "code" to code, "admin_key" to adminKey.key) +
+                        pqField("admin_pq_key", adminKey.pq),
+                ),
+            ),
+        ),
+    )
+
+    /** Mit Passkey statt Passwort und Code freischalten (Aufgabe aus [passkeyBegin]). */
+    suspend fun unlockAdminWithPasskey(start: PasskeyStart, credential: String, adminKey: DeviceKeys.PublicKeys = DeviceKeys.PublicKeys()): AdminUnlock = decodeApi(
+        expect(
+            "POST",
+            "/api/app/v1/admin/unlock/",
+            json.encodeToString(
+                JsonObject.serializer(),
+                JsonObject(
+                    jsonObjectOf("passkey_challenge_id" to start.challengeId, "admin_key" to adminKey.key) +
+                        pqField("admin_pq_key", adminKey.pq) + ("passkey_credential" to json.parseToJsonElement(credential)),
                 ),
             ),
         ),
@@ -1244,6 +1272,10 @@ internal fun liveTarget(target: String): String =
 
 private fun quote(value: String): String =
     json.encodeToString(JsonPrimitive.serializer(), JsonPrimitive(value))
+
+/** Post-Quanten-Feld nur mitschicken, wenn es einen Wert hat (Geräte ohne ML-DSA wie bisher). */
+private fun pqField(name: String, value: String): Map<String, JsonPrimitive> =
+    if (value.isEmpty()) emptyMap() else mapOf(name to JsonPrimitive(value))
 
 private fun jsonObjectOf(vararg pairs: Pair<String, String>): JsonObject =
     JsonObject(pairs.associate { (k, v) -> k to JsonPrimitive(v) })
