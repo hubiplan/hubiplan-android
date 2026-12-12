@@ -21,8 +21,9 @@ class KeyMaintenance(private val context: Context, private val accounts: Account
         return try {
             val api = Api(server, token)
             val challenge = api.renewChallenge()
-            val signature = DeviceKeys.sign(alias, SignedFormat.renewMessage(account.deviceId, challenge))
-            val renewed = api.renew(challenge, signature)
+            val message = SignedFormat.renewMessage(account.deviceId, challenge)
+            val signature = DeviceKeys.sign(alias, message)
+            val renewed = api.renew(challenge, signature, DeviceKeys.signPq(alias, message))
             store.ifCurrent(account) { store.setToken(renewed.token); renewed.token }
         } catch (e: ApiException) {
             null
