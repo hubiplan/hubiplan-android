@@ -1,0 +1,4 @@
+• Trainers see "My groups" under Training and lead their groups' sessions, even without admin rights.
+• Device keys on Android 17 and later are additionally quantum-safe (ML-DSA-65).
+• Long club names fit the header better, club colours right at start.
+• Smaller fixes to the tab bar and live meetings.
