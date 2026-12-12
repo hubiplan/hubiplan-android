@@ -1,0 +1,4 @@
+• Übungsleiter sehen unter Training „Meine Gruppen“ und leiten die Trainings ihrer Gruppen, auch ohne Verwaltungsrecht.
+• Geräteschlüssel ab Android 17 zusätzlich quantensicher (ML-DSA-65).
+• Langer Vereinsname im Kopf passt besser, Vereinsfarben gleich beim Start.
+• Kleinere Korrekturen an Reiterleiste und laufender Versammlung.
