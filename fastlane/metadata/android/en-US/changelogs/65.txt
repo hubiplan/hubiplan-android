@@ -1,0 +1,3 @@
+• Security: "Lock administration on this device" takes effect at once, even offline; removed accounts leave no keys behind.
+• Shooting log: self-confirmed entries are marked.
+• Range links in the new form also open in the app.

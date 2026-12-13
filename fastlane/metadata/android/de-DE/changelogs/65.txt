@@ -1,0 +1,3 @@
+• Sicherheit: „Verwaltung auf diesem Gerät sperren“ wirkt sofort auf dem Gerät, auch ohne Netz; entfernte Konten hinterlassen keine Schlüssel.
+• Schießbuch: selbst bestätigte Einträge sind gekennzeichnet.
+• Stand-Links in der neuen Form öffnen sich auch in der App.
