@@ -105,6 +105,8 @@ data class ShootingEntry(
     val status: String = "confirmed",
     @SerialName("status_label") val statusLabel: String = "",
     @SerialName("from_training") val fromTraining: Boolean = false,
+    /** Eigene Teilnahme selbst bestätigt (keine zweite Aufsicht da) */
+    @SerialName("self_confirmed") val selfConfirmed: Boolean = false,
 ) {
     /** Nur gemeldete, noch nicht bestätigte Einträge kann das Mitglied zurückziehen. */
     val canWithdraw: Boolean get() = status == "reported"
@@ -307,6 +309,7 @@ fun shootingDetails(e: ShootingEntry): String = listOf(
     if (e.competition) tr("Wettkampf") else "",
     if (e.external) tr("anderer Verein") else "",
     if (e.permitRequired) "" else tr("erlaubnisfrei"),
+    if (e.selfConfirmed) tr("selbst bestätigt") else "",
 ).filter { it.isNotBlank() }.joinToString(" · ")
 
 fun okText(ok: Boolean): String = if (ok) tr("erfüllt") else tr("nicht erfüllt")

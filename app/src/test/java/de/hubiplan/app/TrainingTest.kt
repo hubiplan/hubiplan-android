@@ -54,6 +54,11 @@ class TrainingTest {
         val log = t.shooting!!
         assertTrue(log.entries.single().canWithdraw)
         assertEquals("Kurzwaffe · .22 lr · Schießstand Beispielhausen · anderer Verein", shootingDetails(log.entries.single()))
+        // Selbst bestätigt (Vier-Augen-Prinzip): steht in der Kurzzeile
+        assertEquals(
+            "Kurzwaffe · .22 lr · Schießstand Beispielhausen · anderer Verein · selbst bestätigt",
+            shootingDetails(log.entries.single().copy(selfConfirmed = true)),
+        )
         val lines = evaluationLines(log.evaluation)
         assertEquals("Erwerb (Abs. 3): letzte 12 Monate: erfüllt", lines.first())
         assertTrue(lines.any { it.startsWith("Längere Pause: 140 Tage") })
