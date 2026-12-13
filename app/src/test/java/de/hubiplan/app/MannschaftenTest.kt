@@ -11,7 +11,9 @@ import de.hubiplan.app.ui.IchBereich
 import de.hubiplan.app.ui.choiceLabel
 import de.hubiplan.app.ui.ichBereiche
 import de.hubiplan.app.ui.lightLabel
+import de.hubiplan.app.ui.nextPollAnswer
 import de.hubiplan.app.ui.nextSquadStatus
+import de.hubiplan.app.ui.pollOptionCounts
 import de.hubiplan.app.ui.resultLine
 import de.hubiplan.app.ui.squadLine
 import de.hubiplan.app.ui.startBereich
@@ -96,8 +98,28 @@ class MannschaftenTest {
         val on = PortalAccess(5, "Sportverein Musterstadt", teamsEnabled = true, teamsOpen = 2)
         assertTrue(IchBereich.MANNSCHAFTEN in ichBereiche(on))
         assertFalse(IchBereich.MANNSCHAFTEN in ichBereiche(on.copy(teamsEnabled = false)))
-        assertEquals("2 Spiele warten auf deine Zusage", teamsSummary(2))
+        assertEquals("2 Abfragen warten auf deine Antwort", teamsSummary(2))
         assertEquals("Spiele, Zu- und Absagen", teamsSummary(0))
         assertEquals(IchBereich.MANNSCHAFTEN, startBereich("teams"))
+    }
+
+    @Test
+    fun verfuegbarkeitsabfrage() {
+        val data = json.decodeFromString<MyTeams>(
+            """
+            {"teams":[{"id":3,"name":"D-Jugend","polls":[{"id":5,"title":"Hallenturnier","note":"",
+              "deadline":"2099-01-10T20:00:00+01:00","closed":false,"open":true,"players":12,"unanswered":4,
+              "options":[{"id":7,"starts_at":"2099-01-20T10:00:00+01:00","label":"","yes":6,"maybe":1,"no":1},
+                         {"id":8,"starts_at":"2099-01-27T10:00:00+01:00","label":"Ausweichtermin","yes":2,"maybe":0,"no":5}],
+              "my_answers":{"7":"yes"}}]}]}
+            """.trimIndent(),
+        )
+        val poll = data.teams.single().polls.single()
+        assertEquals("yes", poll.myAnswers["7"])
+        assertNull(poll.myAnswers["8"])
+        assertEquals("6 können, 1 vielleicht, 1 können nicht", pollOptionCounts(poll.options.first()))
+        assertEquals("", nextPollAnswer("yes", "yes"))
+        assertEquals("no", nextPollAnswer("yes", "no"))
+        assertEquals("maybe", nextPollAnswer(null, "maybe"))
     }
 }
