@@ -157,7 +157,15 @@ private fun CircularDetail(access: PortalAccess, id: Int, vm: AppViewModel, onBa
         val api = vm.api() ?: return@LaunchedEffect
         error = null
         try {
-            item = api.circular(access.id, id)
+            val loaded = api.circular(access.id, id)
+            item = loaded
+            // Lesebestätigung; ein Fehler stört das Lesen nicht
+            if (loaded.readAt == null) {
+                try {
+                    api.markCircularRead(access.id, id)
+                } catch (_: ApiException) {
+                }
+            }
         } catch (e: ApiException) {
             if (e.status == 401) vm.deviceRevoked(e) else error = e.problem()
         }

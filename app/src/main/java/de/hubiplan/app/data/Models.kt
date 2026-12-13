@@ -456,6 +456,8 @@ data class CircularItem(
     val attachments: List<CircularFile> = emptyList(),
     // Versandweg: app, mail, letter, portal
     val channel: String = "",
+    /** Zuerst geöffnet (Lesebestätigung); null: noch nicht */
+    @SerialName("read_at") val readAt: String? = null,
 )
 
 /** Einheit, an deren Mitglieder dieses Konto Kurzmitteilungen senden darf. */

@@ -33,6 +33,8 @@ import de.hubiplan.app.data.MatchSummary
 import de.hubiplan.app.data.MyTeams
 import de.hubiplan.app.data.PortalAccess
 import de.hubiplan.app.data.PortalTeam
+import de.hubiplan.app.data.TeamPoll
+import de.hubiplan.app.data.TeamPollOption
 import de.hubiplan.app.data.TeamMatch
 import de.hubiplan.app.logik.Problem
 import de.hubiplan.app.logik.formatDayTime
@@ -42,10 +44,19 @@ import de.hubiplan.app.tr
 import de.hubiplan.app.trn
 import kotlinx.coroutines.launch
 
-/** Kurzstand rechts neben „Mannschaften“: offene Zusagen. */
+/** Kurzstand rechts neben „Mannschaften“: offene Zusagen und Verfügbarkeitsabfragen. */
 internal fun teamsSummary(open: Int): String =
-    if (open > 0) trn("{n} Spiel wartet auf deine Zusage", "{n} Spiele warten auf deine Zusage", open)
+    if (open > 0) trn("{n} Abfrage wartet auf deine Antwort", "{n} Abfragen warten auf deine Antwort", open)
     else tr("Spiele, Zu- und Absagen")
+
+/** „3 können, 1 vielleicht, 2 können nicht“ */
+internal fun pollOptionCounts(o: TeamPollOption): String = tr(
+    "{ja} können, {vielleicht} vielleicht, {nein} können nicht",
+    "ja" to o.yes.toString(), "vielleicht" to o.maybe.toString(), "nein" to o.no.toString(),
+)
+
+/** Antippen der gewählten Antwort nimmt sie zurück, sonst gilt die neue. */
+internal fun nextPollAnswer(current: String?, tapped: String): String = if (current == tapped) "" else tapped
 
 /** Ampel wie im Browser: reicht, knapp, zu wenige. */
 internal fun lightLabel(light: String): String = when (light) {
@@ -164,6 +175,14 @@ internal fun MannschaftenSection(access: PortalAccess, vm: AppViewModel) {
         }
         d.teams.forEach { team ->
             TeamHeader(team)
+            team.polls.forEach { p ->
+                PollCard(p, busy) { option, answer ->
+                    act(if (answer.isBlank()) tr("Antwort zurückgenommen.") else tr("Danke für deine Antwort.")) {
+                        it.answerPoll(access.id, p.id, option, answer)
+                        attempt++
+                    }
+                }
+            }
             if (team.nextMatches.isEmpty()) {
                 Text(tr("Keine kommenden Spiele."))
             }
@@ -188,6 +207,45 @@ private fun TeamHeader(team: PortalTeam) {
     Text(team.name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.asHeading())
     val line = listOf(team.league, team.ageGroup).filter { it.isNotBlank() }.joinToString(" · ")
     if (line.isNotBlank()) Text(line, style = MaterialTheme.typography.bodySmall)
+}
+
+/** Verfügbarkeitsabfrage: je Termin „kann“, „vielleicht“ oder „kann nicht“ (Eltern für ihr Kind). */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun PollCard(p: TeamPoll, busy: Boolean, onAnswer: (Int, String) -> Unit) {
+    OutlinedCard(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(Abstand.mittel), verticalArrangement = Arrangement.spacedBy(Abstand.klein)) {
+            Text(tr("Verfügbarkeit: {titel}", "titel" to p.title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.asHeading())
+            if (p.note.isNotBlank()) Text(p.note, style = MaterialTheme.typography.bodySmall)
+            p.deadline?.let { Text(tr("Antworten bis {datum}", "datum" to formatDayTime(it)), style = MaterialTheme.typography.bodySmall) }
+            p.options.forEach { o ->
+                val mine = p.myAnswers[o.id.toString()]
+                val head = if (o.label.isNotBlank()) "${formatDayTime(o.startsAt)} · ${o.label}" else formatDayTime(o.startsAt)
+                Text(head, style = MaterialTheme.typography.titleSmall)
+                Text(pollOptionCounts(o), style = MaterialTheme.typography.bodySmall)
+                if (p.open) {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(Abstand.klein)) {
+                        listOf("yes" to tr("kann"), "maybe" to tr("vielleicht"), "no" to tr("kann nicht")).forEach { (value, label) ->
+                            val description = "$head: $label"
+                            if (mine == value) {
+                                Button(
+                                    onClick = { onAnswer(o.id, nextPollAnswer(mine, value)) },
+                                    enabled = !busy,
+                                    modifier = Modifier.semantics { contentDescription = description },
+                                ) { Text(label) }
+                            } else {
+                                OutlinedButton(
+                                    onClick = { onAnswer(o.id, nextPollAnswer(mine, value)) },
+                                    enabled = !busy,
+                                    modifier = Modifier.semantics { contentDescription = description },
+                                ) { Text(label) }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
 }
 
 @OptIn(ExperimentalLayoutApi::class)

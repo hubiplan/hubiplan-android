@@ -32,6 +32,38 @@ data class PortalTeam(
     val coaches: List<String> = emptyList(),
     val members: List<TeamMemberRow> = emptyList(),
     @SerialName("next_matches") val nextMatches: List<TeamMatch> = emptyList(),
+    /** Laufende Verfügbarkeitsabfragen (höchstens fünf) */
+    val polls: List<TeamPoll> = emptyList(),
+)
+
+/**
+ * Verfügbarkeitsabfrage: Der Trainer fragt mögliche Termine ab, jede Kaderperson antwortet je
+ * Termin mit yes („kann“), maybe oder no. Anlegen und Auswerten geht im Browser.
+ */
+@Serializable
+data class TeamPoll(
+    val id: Int,
+    val title: String = "",
+    val note: String = "",
+    val deadline: String? = null,
+    val closed: Boolean = false,
+    /** Antworten noch möglich (nicht abgeschlossen, Frist nicht vorbei) */
+    val open: Boolean = false,
+    val players: Int = 0,
+    val unanswered: Int = 0,
+    val options: List<TeamPollOption> = emptyList(),
+    /** Termin-ID (als Text) → eigene Antwort */
+    @SerialName("my_answers") val myAnswers: Map<String, String> = emptyMap(),
+)
+
+@Serializable
+data class TeamPollOption(
+    val id: Int,
+    @SerialName("starts_at") val startsAt: String = "",
+    val label: String = "",
+    val yes: Int = 0,
+    val maybe: Int = 0,
+    val no: Int = 0,
 )
 
 @Serializable

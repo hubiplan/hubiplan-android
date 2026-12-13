@@ -1130,6 +1130,14 @@ class Api(
         )
     }
 
+    /** Antwort zu einem Termin einer Verfügbarkeitsabfrage ([answer] yes, maybe, no; leer nimmt zurück). */
+    suspend fun answerPoll(accessId: Int, pollId: Int, optionId: Int, answer: String): TeamPoll {
+        val body = JsonObject(mapOf("answers" to JsonObject(mapOf(optionId.toString() to JsonPrimitive(answer)))))
+        return decodeApi(
+            expect("POST", "/api/portal/$accessId/teams/polls/$pollId/answers/", json.encodeToString(JsonObject.serializer(), body)),
+        )
+    }
+
     /** Spieltagskader ersetzen (nur Trainer). */
     suspend fun saveSquad(accessId: Int, id: Int, squad: List<MatchSquadRow>): TeamMatch {
         val body = JsonObject(
@@ -1216,6 +1224,11 @@ class Api(
 
     suspend fun circular(accessId: Int, id: Int): CircularItem =
         decodeApi(expect("GET", "/api/portal/$accessId/circulars/$id/"))
+
+    /** Lesebestätigung: der Verein sieht, dass die Mitteilung geöffnet wurde (zählt einmal). */
+    suspend fun markCircularRead(accessId: Int, id: Int) {
+        expect("POST", "/api/portal/$accessId/circulars/$id/read/", "{}")
+    }
 
     // --- Noten in der App (N3–N8) ---
 
