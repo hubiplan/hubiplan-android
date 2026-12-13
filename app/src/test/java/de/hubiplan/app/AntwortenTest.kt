@@ -81,6 +81,7 @@ import de.hubiplan.app.data.StartSeite
 import de.hubiplan.app.data.SurveyList
 import de.hubiplan.app.data.TeamMatch
 import de.hubiplan.app.data.TeamMatchList
+import de.hubiplan.app.data.TeamPoll
 import de.hubiplan.app.data.TitleItem
 import de.hubiplan.app.data.TodoItem
 import de.hubiplan.app.data.TodoList
@@ -88,6 +89,7 @@ import de.hubiplan.app.data.TrainingDetail
 import de.hubiplan.app.data.json
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.KSerializer
+import kotlinx.serialization.Serializable
 import kotlinx.serialization.descriptors.SerialDescriptor
 import kotlinx.serialization.descriptors.StructureKind
 import kotlinx.serialization.json.JsonArray
@@ -147,6 +149,9 @@ class AntwortenTest {
         "${P}teams/" to serializer<MyTeams>(),
         "${P}teams/<id>/matches/" to serializer<TeamMatchList>(),
         "${P}teams/matches/<id>/" to serializer<TeamMatch>(),
+        "${P}teams/polls/<id>/" to serializer<TeamPoll>(),
+        // Abfragen einer Mannschaft samt abgeschlossener: liest die App nicht (laufende stehen in teams/)
+        "${P}teams/<id>/polls/" to serializer<NurImBrowserAbfragen>(),
         "${P}photo/" to serializer<PhotoState>(),
         "${P}pinboard/" to serializer<PinboardList>(),
         "${P}rankings/" to serializer<Rankings>(),
@@ -295,3 +300,7 @@ class AntwortenTest {
         const val D = "/api/app/v1/admin/d/<untereinheit>/"
     }
 }
+
+/** Nur im Browser gelesen; hier nur, damit die Felder der Abfragen zur App passen. */
+@Serializable
+private data class NurImBrowserAbfragen(val polls: List<TeamPoll> = emptyList())
