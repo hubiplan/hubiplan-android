@@ -30,6 +30,7 @@ object Kontobereinigung {
         }
         // Noch wartende Zu-/Absagen dieses Kontos verwerfen (C-F02)
         runCatching { RsvpActionReceiver.cancelFor(context, account) }
+        runCatching { de.hubiplan.app.data.DeviceTokens.forget(account.token) }
     }
 
     /**
