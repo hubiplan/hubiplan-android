@@ -51,13 +51,13 @@ data class TeamPoll(
     val open: Boolean = false,
     val players: Int = 0,
     val unanswered: Int = 0,
-    val options: List<PollOption> = emptyList(),
+    val options: List<TeamPollOption> = emptyList(),
     /** Termin-ID (als Text) → eigene Antwort */
     @SerialName("my_answers") val myAnswers: Map<String, String> = emptyMap(),
 )
 
 @Serializable
-data class PollOption(
+data class TeamPollOption(
     val id: Int,
     @SerialName("starts_at") val startsAt: String = "",
     val label: String = "",

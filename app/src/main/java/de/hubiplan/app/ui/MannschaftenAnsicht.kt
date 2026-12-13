@@ -32,9 +32,9 @@ import de.hubiplan.app.data.MatchSquadRow
 import de.hubiplan.app.data.MatchSummary
 import de.hubiplan.app.data.MyTeams
 import de.hubiplan.app.data.PortalAccess
-import de.hubiplan.app.data.PollOption
 import de.hubiplan.app.data.PortalTeam
 import de.hubiplan.app.data.TeamPoll
+import de.hubiplan.app.data.TeamPollOption
 import de.hubiplan.app.data.TeamMatch
 import de.hubiplan.app.logik.Problem
 import de.hubiplan.app.logik.formatDayTime
@@ -50,7 +50,7 @@ internal fun teamsSummary(open: Int): String =
     else tr("Spiele, Zu- und Absagen")
 
 /** „3 können, 1 vielleicht, 2 können nicht“ */
-internal fun pollOptionCounts(o: PollOption): String = tr(
+internal fun pollOptionCounts(o: TeamPollOption): String = tr(
     "{ja} können, {vielleicht} vielleicht, {nein} können nicht",
     "ja" to o.yes.toString(), "vielleicht" to o.maybe.toString(), "nein" to o.no.toString(),
 )
