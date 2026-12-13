@@ -35,6 +35,11 @@ class SchiessenTest {
         assertEquals(token, link?.token)
         assertEquals("https://verein.example.org/stand/zugang/$token", link?.url)
         assertEquals(link, StandLink.parse(" https://verein.example.org/stand/zugang/$token/ "))
+        // Neue Links der Weboberfläche: Schlüssel hinter „#“
+        assertEquals(link, StandLink.parse("https://verein.example.org/stand/zugang#$token"))
+        assertNull(StandLink.parse("https://verein.example.org/stand/zugang#kurz"))
+        assertNull(StandLink.parse("https://verein.example.org/stand/zugang/$token#$token"))
+        assertNull(StandLink.parse("https://verein.example.org/mein-konto#$token"))
     }
 
     @Test

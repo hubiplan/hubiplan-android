@@ -44,7 +44,12 @@ fun openCompetitions(all: List<AdminCompetition>, today: String): List<AdminComp
 /** Adresse des Standmodus mit Standzugang. */
 fun standUrl(server: String, token: String): String = "${server.trimEnd('/')}/stand/zugang/$token"
 
-/** Inhalt eines Stand-QR-Codes: https://<Instanz>/stand/zugang/<Schlüssel>. */
+/**
+ * Inhalt eines Stand-QR-Codes: https://<Instanz>/stand/zugang#<Schlüssel> (Weboberfläche ab
+ * 13.12.2026, Schlüssel geht nicht an den Server) oder älter https://<Instanz>/stand/zugang/<Schlüssel>.
+ * Die App baut weiter die ältere Form: Jede Instanz versteht sie, und die Seite nimmt den Schlüssel
+ * sofort aus Adresse und Verlauf.
+ */
 data class StandLink(val server: String, val token: String) {
     val url: String get() = standUrl(server, token)
 
@@ -59,8 +64,13 @@ data class StandLink(val server: String, val token: String) {
             }
             if (uri.scheme != "https" || uri.host.isNullOrBlank() || uri.rawQuery != null) return null
             val path = uri.rawPath ?: return null
-            if (!path.startsWith("/stand/zugang/")) return null
-            val token = path.removePrefix("/stand/zugang/").trimEnd('/')
+            val fragment = uri.rawFragment
+            val token = when {
+                fragment != null && path.trimEnd('/') == "/stand/zugang" -> fragment
+                fragment == null && path.startsWith("/stand/zugang/") ->
+                    path.removePrefix("/stand/zugang/").trimEnd('/')
+                else -> return null
+            }
             if (!TOKEN.matches(token)) return null
             val server = httpsOrigin(uri) ?: return null
             return StandLink(server, token)
