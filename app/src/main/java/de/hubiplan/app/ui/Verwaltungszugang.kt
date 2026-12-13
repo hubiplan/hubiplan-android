@@ -337,10 +337,15 @@ class Verwaltungszugang(
     /** Verwaltung auf diesem Gerät sperren (Gerät bleibt angemeldet). */
     fun lock() {
         val target = adminTarget() ?: return
+        // Erst auf dem Gerät sperren, dann dem Server Bescheid geben (wie iOS): Ohne Netz dauert
+        // die Antwort bis zu zwei Minuten, so lange bliebe die Verwaltung sonst offen
+        // (Sicherheitsprüfung 13.12.2026, M-12)
+        kassenMerker.vergessen()
+        lockNow()
         scope.launch {
-            runCatching { Api(target.account.server, target.account.token).lockAdmin() }
             // Gesperrt ist der Schlüssel dieses Kontos, auch wenn inzwischen gewechselt wurde
             target.store.setSealedAdminToken(null)
+            runCatching { Api(target.account.server, target.account.token).lockAdmin() }
             if (target.current()) load(target)
         }
     }

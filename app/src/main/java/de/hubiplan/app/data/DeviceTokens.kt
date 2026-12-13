@@ -31,6 +31,22 @@ object DeviceTokens {
         if (old != new) replaced[old] = new
     }
 
+    /**
+     * Konto entfernt: dessen alte und neue Schlüssel nicht im Arbeitsspeicher behalten
+     * (Sicherheitsprüfung 13.12.2026, L-17).
+     */
+    fun forget(token: String) {
+        val chain = mutableSetOf(token, current(token))
+        var grown = true
+        while (grown) {
+            grown = false
+            for ((old, new) in replaced) {
+                if ((old in chain || new in chain) && chain.add(if (old in chain) new else old)) grown = true
+            }
+        }
+        chain.forEach { replaced.remove(it) }
+    }
+
     /** Nacheinander erneuern: zwei gleichzeitige Erneuerungen würden sich gegenseitig ersetzen. */
     suspend fun renew(server: String, token: String): String? = mutex.withLock {
         val now = current(token)
