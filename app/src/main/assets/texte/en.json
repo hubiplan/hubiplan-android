@@ -1811,5 +1811,7 @@
  "Antworten bis {datum}": "Answers by {datum}",
  "kann": "can",
  "vielleicht": "maybe",
- "kann nicht": "cannot"
+ "kann nicht": "cannot",
+ "Geräte-PIN": "Device PIN",
+ "Bitte richte zuerst eine Bildschirmsperre ein.": "Please set up a screen lock first."
 }
