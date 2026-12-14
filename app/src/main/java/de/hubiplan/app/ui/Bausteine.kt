@@ -156,14 +156,7 @@ fun Zeile(
 fun rememberBestaetigung(): () -> Unit {
     val view = androidx.compose.ui.platform.LocalView.current
     return remember(view) {
-        {
-            val art = if (android.os.Build.VERSION.SDK_INT >= 30) {
-                android.view.HapticFeedbackConstants.CONFIRM
-            } else {
-                android.view.HapticFeedbackConstants.VIRTUAL_KEY
-            }
-            view.performHapticFeedback(art)
-        }
+        { view.performHapticFeedback(android.view.HapticFeedbackConstants.CONFIRM) }
     }
 }
 
