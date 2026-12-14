@@ -32,6 +32,8 @@ data class PortalTeam(
     val coaches: List<String> = emptyList(),
     val members: List<TeamMemberRow> = emptyList(),
     @SerialName("next_matches") val nextMatches: List<TeamMatch> = emptyList(),
+    /** Beendete Spiele mit laufender oder eben beendeter Wahl „Spieler des Spiels“ */
+    @SerialName("vote_matches") val voteMatches: List<TeamMatch> = emptyList(),
     /** Laufende Verfügbarkeitsabfragen (höchstens fünf) */
     val polls: List<TeamPoll> = emptyList(),
 )
@@ -112,7 +114,34 @@ data class TeamMatch(
     @SerialName("can_manage") val canManage: Boolean = false,
     /** Ergebnis, sobald eingetragen (Heim zuerst, etwa „3:1 (25:20, …)“) */
     val result: MatchResult? = null,
+    /** Spieler des Spiels; null, wenn die Mannschaft nicht abstimmt */
+    val vote: MatchVote? = null,
 )
+
+/** Abstimmung „Spieler des Spiels“: ab Anpfiff drei Tage, danach das Ergebnis. */
+@Serializable
+data class MatchVote(
+    val open: Boolean = false,
+    val until: String = "",
+    val closed: Boolean = false,
+    /** abgegebene Stimmen */
+    val votes: Int = 0,
+    @SerialName("can_vote") val canVote: Boolean = false,
+    @SerialName("my_choice") val myChoice: Int? = null,
+    /** wählbar, ohne die Person selbst */
+    val candidates: List<VoteCandidate> = emptyList(),
+    /** nach dem Ende: meiste Stimmen (bei Gleichstand mehrere) */
+    val winners: List<VoteWinner> = emptyList(),
+) {
+    /** Was die App zeigt: Wahl, Stand oder Ergebnis; nichts vor dem Anpfiff */
+    val sichtbar: Boolean get() = open || closed
+}
+
+@Serializable
+data class VoteCandidate(val membership: Int, val name: String = "")
+
+@Serializable
+data class VoteWinner(val membership: Int, val name: String = "", val votes: Int = 0)
 
 @Serializable
 data class MatchResult(

@@ -19,6 +19,8 @@ import de.hubiplan.app.ui.squadLine
 import de.hubiplan.app.ui.startBereich
 import de.hubiplan.app.ui.summaryText
 import de.hubiplan.app.ui.teamsSummary
+import de.hubiplan.app.ui.voteCount
+import de.hubiplan.app.ui.winnersLine
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -121,5 +123,34 @@ class MannschaftenTest {
         assertEquals("", nextPollAnswer("yes", "yes"))
         assertEquals("no", nextPollAnswer("yes", "no"))
         assertEquals("maybe", nextPollAnswer(null, "maybe"))
+    }
+
+    @Test
+    fun spielerDesSpiels() {
+        val data = json.decodeFromString<MyTeams>(
+            """
+            {"teams":[{"id":3,"name":"D-Jugend","next_matches":[],
+              "vote_matches":[
+                {"id":9,"team":{"id":3,"name":"D-Jugend"},"title":"D-Jugend – SV Beispiel","starts_at":"2099-05-02T10:00:00+02:00",
+                 "vote":{"open":true,"until":"2099-05-05T10:00:00+02:00","closed":false,"votes":3,
+                   "can_vote":true,"my_choice":12,"candidates":[{"membership":12,"name":"Mia Mitte"},
+                   {"membership":13,"name":"Ben Beispiel"}],"winners":[]}},
+                {"id":8,"team":{"id":3,"name":"D-Jugend"},"title":"D-Jugend – TV Muster","starts_at":"2099-04-25T10:00:00+02:00",
+                 "vote":{"open":false,"until":"2099-04-28T10:00:00+02:00","closed":true,"votes":5,
+                   "can_vote":false,"my_choice":null,"candidates":[],
+                   "winners":[{"membership":12,"name":"Mia Mitte","votes":2},{"membership":13,"name":"Ben Beispiel","votes":2}]}},
+                {"id":7,"team":{"id":3,"name":"D-Jugend"},"title":"D-Jugend – SC Probe","starts_at":"2099-04-18T10:00:00+02:00","vote":null}]}]}
+            """.trimIndent(),
+        )
+        val (offen, zu, ohne) = data.teams.single().voteMatches
+        val v = offen.vote!!
+        assertTrue(v.sichtbar && v.canVote)
+        assertEquals(12, v.myChoice)
+        assertEquals(listOf("Mia Mitte", "Ben Beispiel"), v.candidates.map { it.name })
+        assertEquals("3 Stimmen", voteCount(v.votes))
+        assertEquals("1 Stimme", voteCount(1))
+        assertEquals("Mia Mitte (2 Stimmen), Ben Beispiel (2 Stimmen)", winnersLine(zu.vote!!))
+        assertEquals("Keine Stimmen abgegeben.", winnersLine(v.copy(winners = emptyList())))
+        assertNull(ohne.vote)
     }
 }
