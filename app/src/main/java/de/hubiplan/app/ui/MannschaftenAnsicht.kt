@@ -30,6 +30,7 @@ import de.hubiplan.app.data.Choice
 import de.hubiplan.app.data.MatchResult
 import de.hubiplan.app.data.MatchSquadRow
 import de.hubiplan.app.data.MatchSummary
+import de.hubiplan.app.data.MatchVote
 import de.hubiplan.app.data.MyTeams
 import de.hubiplan.app.data.PortalAccess
 import de.hubiplan.app.data.PortalTeam
@@ -141,6 +142,12 @@ internal fun MannschaftenSection(access: PortalAccess, vm: AppViewModel) {
             }
         }
     }
+    fun vote(m: TeamMatch, player: Int?) {
+        act(if (player == null) tr("Stimme zurückgenommen.") else tr("Danke für deine Stimme.")) {
+            it.voteMatch(access.id, m.id, player)
+            attempt++
+        }
+    }
     SectionColumn {
         error?.let { ProblemNotice(it, onRetry = { attempt++ }, inset = false) }
         ActionNotice(notice) { notice = null }
@@ -196,6 +203,15 @@ internal fun MannschaftenSection(access: PortalAccess, vm: AppViewModel) {
                         }
                     },
                     onManage = { act(null) { open = it.teamMatch(access.id, m.id) } },
+                    onVote = { player -> vote(m, player) },
+                )
+            }
+            team.voteMatches.forEach { m ->
+                MatchCard(
+                    m, d, team, busy,
+                    onReply = { _, _ -> },
+                    onManage = { act(null) { open = it.teamMatch(access.id, m.id) } },
+                    onVote = { player -> vote(m, player) },
                 )
             }
         }
@@ -257,6 +273,7 @@ private fun MatchCard(
     busy: Boolean,
     onReply: (String, String) -> Unit,
     onManage: () -> Unit,
+    onVote: (Int?) -> Unit = {},
 ) {
     var note by remember(m.id, m.myReply) { mutableStateOf(m.myReply?.note ?: "") }
     OutlinedCard(Modifier.fillMaxWidth()) {
@@ -305,8 +322,50 @@ private fun MatchCard(
                 Text(tr("Aufstellung"), style = MaterialTheme.typography.titleSmall)
                 m.squad.forEach { Text(squadLine(it, d)) }
             }
+            m.vote?.takeIf { it.sichtbar }?.let { VoteBlock(it, busy, onVote) }
             if (team.canManage) {
                 OutlinedButton(onClick = onManage, enabled = !busy) { Text(tr("Zu- und Absagen")) }
+            }
+        }
+    }
+}
+
+/** „2 Stimmen“ bzw. „Mia Mitte (3 Stimmen)“. */
+internal fun voteCount(n: Int): String = trn("1 Stimme", "{n} Stimmen", n)
+
+internal fun winnersLine(v: MatchVote): String =
+    if (v.winners.isEmpty()) tr("Keine Stimmen abgegeben.")
+    else v.winners.joinToString(", ") { "${it.name} (${voteCount(it.votes)})" }
+
+/** Spieler des Spiels: Wahl bis zum Ende, danach das Ergebnis. Erneut tippen nimmt die Stimme zurück. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun VoteBlock(v: MatchVote, busy: Boolean, onVote: (Int?) -> Unit) {
+    Text(tr("Spieler des Spiels"), style = MaterialTheme.typography.titleSmall)
+    if (v.closed) {
+        Text(winnersLine(v))
+        return
+    }
+    Text(
+        tr("Wahl bis {datum} · {stimmen}", "datum" to formatDayTime(v.until), "stimmen" to voteCount(v.votes)),
+        style = MaterialTheme.typography.bodySmall,
+    )
+    if (!v.canVote) return
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(Abstand.klein)) {
+        v.candidates.forEach { c ->
+            val description = tr("{name} wählen", "name" to c.name)
+            if (v.myChoice == c.membership) {
+                Button(
+                    onClick = { onVote(null) },
+                    enabled = !busy,
+                    modifier = Modifier.semantics { contentDescription = tr("Stimme für {name} zurücknehmen", "name" to c.name) },
+                ) { Text(c.name) }
+            } else {
+                OutlinedButton(
+                    onClick = { onVote(c.membership) },
+                    enabled = !busy,
+                    modifier = Modifier.semantics { contentDescription = description },
+                ) { Text(c.name) }
             }
         }
     }

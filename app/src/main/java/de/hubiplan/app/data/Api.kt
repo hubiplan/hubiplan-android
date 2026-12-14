@@ -1130,6 +1130,14 @@ class Api(
         )
     }
 
+    /** Spieler des Spiels wählen ([player] null nimmt die eigene Stimme zurück). */
+    suspend fun voteMatch(accessId: Int, id: Int, player: Int?): TeamMatch {
+        val body = JsonObject(mapOf("player" to (player?.let { JsonPrimitive(it) } ?: JsonPrimitive(""))))
+        return decodeApi(
+            expect("POST", "/api/portal/$accessId/teams/matches/$id/vote/", json.encodeToString(JsonObject.serializer(), body)),
+        )
+    }
+
     /** Antwort zu einem Termin einer Verfügbarkeitsabfrage ([answer] yes, maybe, no; leer nimmt zurück). */
     suspend fun answerPoll(accessId: Int, pollId: Int, optionId: Int, answer: String): TeamPoll {
         val body = JsonObject(mapOf("answers" to JsonObject(mapOf(optionId.toString() to JsonPrimitive(answer)))))
