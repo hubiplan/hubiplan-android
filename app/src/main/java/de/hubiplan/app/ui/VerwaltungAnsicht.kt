@@ -104,7 +104,10 @@ internal fun AdminPane(
     reiter: VerwaltungReiter? = null,
     /** Meldet die gewählte Einheit, damit die Leiste deren Reiter zeigt */
     onUnit: ((AdminUnit) -> Unit)? = null,
-) {
+) = NurImArbeitsspeicher { AdminPaneInhalt(main, vm, reiter, onUnit) }
+
+@Composable
+private fun AdminPaneInhalt(main: Screen.Main, vm: AppViewModel, reiter: VerwaltungReiter?, onUnit: ((AdminUnit) -> Unit)?) {
     val context = LocalContext.current
     val actionMessages = LocalActionMessages.current
     val state by vm.admin.collectAsStateWithLifecycle()
