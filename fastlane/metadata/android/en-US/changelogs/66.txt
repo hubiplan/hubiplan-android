@@ -1,0 +1,3 @@
+• Teams: answer availability polls (also for your child) and vote for the player of the match.
+• Messages: read receipt when opened.
+• Security: on Android 9 and 10, administration unlocks only with strong biometrics or the device PIN; drafts stay in memory only.
