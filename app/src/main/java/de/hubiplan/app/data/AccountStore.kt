@@ -38,10 +38,12 @@ data class Account(
 
 // Je Datei darf es nur einen DataStore geben: einmal je Platz anlegen
 private val dataStores = mutableMapOf<String, DataStore<Preferences>>()
-/** Kennung der Kontogeneration für Konten von vor der gespeicherten Generation: SHA-256 des Schlüssels. */
-internal fun legacyGeneration(token: String): String =
-    java.security.MessageDigest.getInstance("SHA-256").digest(token.toByteArray())
-        .joinToString("") { "%02x".format(it) }
+/**
+ * Kennung der Kontogeneration für Konten von vor der gespeicherten Generation: Instanz und
+ * Gerätenummer. Früher kam der Schlüssel dazu; der ändert sich aber bei jeder Erneuerung, und
+ * dann hielt `ifCurrent` das eigene Konto für ein anderes (Prüfung 13.12., Nr. 17).
+ */
+internal fun legacyGeneration(server: String, deviceId: Int?): String = "$server:$deviceId:alt"
 
 private val generations = mutableMapOf<Int, AccountGeneration>()
 
@@ -241,9 +243,9 @@ class AccountStore(private val context: Context, val slot: Int = 0) : AccountMut
             display = this[Keys.display] ?: "",
             selectedAccess = this[Keys.selectedAccess],
             keyAlias = this[Keys.keyAlias],
-            // Ältere Konten ohne gespeicherte Generation: aus einer Prüfsumme des Schlüssels, nie
-            // dem Schlüssel selbst (Sicherheitsprüfung 04.12.2026, MOB-L1)
-            generation = this[Keys.generation] ?: "$server:${this[Keys.deviceId]}:${legacyGeneration(token)}",
+            // Ältere Konten ohne gespeicherte Generation: aus Instanz und Gerätenummer, nie aus
+            // dem Schlüssel (MOB-L1 04.12.; Prüfung 13.12., Nr. 17)
+            generation = this[Keys.generation] ?: legacyGeneration(server, this[Keys.deviceId]),
         )
     }
 

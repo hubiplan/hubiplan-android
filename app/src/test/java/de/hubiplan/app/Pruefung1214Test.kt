@@ -30,4 +30,14 @@ class Pruefung1214Test {
         // Speichern nach dem Inhalt, sonst sind die Einträge beim Aufräumen schon weg
         assertTrue(rahmen.indexOf("content = content)") < rahmen.indexOf("registry.performSave()"))
     }
+
+    /** Nr. 17: Die Generation alter Konten hängt nicht am (erneuerten) Schlüssel. */
+    @Test
+    fun alteGenerationOhneSchluessel() {
+        assertEquals(
+            de.hubiplan.app.data.legacyGeneration("https://verein.example.invalid", 4),
+            de.hubiplan.app.data.legacyGeneration("https://verein.example.invalid", 4),
+        )
+        assertFalse("legacyGeneration(token)" in File("src/main/java/de/hubiplan/app/data/AccountStore.kt").readText())
+    }
 }
