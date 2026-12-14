@@ -1,5 +1,7 @@
 package de.hubiplan.app
 
+import androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_STRONG
+import androidx.biometric.BiometricManager.Authenticators.DEVICE_CREDENTIAL
 import de.hubiplan.app.ui.DeviceUnlock
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -11,13 +13,19 @@ import java.io.File
 class Pruefung1214Test {
     private fun src(name: String) = File("src/main/java/de/hubiplan/app/ui/$name").readText()
 
-    /** M-13: Android 9/10 nur starke Biometrie oder Geräte-PIN, nie schwache Biometrie. */
+    /**
+     * M-13: nur starke Biometrie oder Geräte-PIN, nie schwache Biometrie. Seit Android 11 als
+     * Mindestversion ohne Sonderweg über die alte Systemabfrage der Geräte-PIN.
+     */
     @Test
     fun keineSchwacheBiometrie() {
-        assertEquals(DeviceUnlock.Weg.STARK_ODER_PIN, DeviceUnlock.weg(30, false))
-        assertEquals(DeviceUnlock.Weg.STARK_DANN_PIN, DeviceUnlock.weg(29, true))
-        assertEquals(DeviceUnlock.Weg.NUR_PIN, DeviceUnlock.weg(28, false))
-        assertFalse("BIOMETRIC_WEAK" in src("DeviceUnlock.kt"))
+        assertEquals(BIOMETRIC_STRONG or DEVICE_CREDENTIAL, DeviceUnlock.ERLAUBT)
+        val unlock = src("DeviceUnlock.kt")
+        assertFalse("BIOMETRIC_WEAK" in unlock)
+        assertFalse("createConfirmDeviceCredentialIntent" in unlock)
+        assertFalse("SDK_INT" in unlock)
+        assertTrue("minSdk = 30" in File("build.gradle.kts").readText())
+        assertFalse("setUserAuthenticationValidityDurationSeconds" in File("src/main/java/de/hubiplan/app/data/AdminVault.kt").readText())
     }
 
     /** Nr. 16: Verwaltungsentwürfe (Quittung mit Unterschrift) nicht im Systemzustand der Activity. */

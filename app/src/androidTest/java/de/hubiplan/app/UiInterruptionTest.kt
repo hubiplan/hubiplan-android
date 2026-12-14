@@ -56,7 +56,7 @@ class UiInterruptionTest {
             shell("input keyevent 67 67 67 67 67 67")
             shell("input text " + pin)
         }
-        val entered = Build.VERSION.SDK_INT >= 30 && requireNotNull(editable(instrumentation.uiAutomation.rootInActiveWindow))
+        val entered = requireNotNull(editable(instrumentation.uiAutomation.rootInActiveWindow))
             .performAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_IME_ENTER.id)
         if (!entered) shell("input keyevent 66")
         // Der aktive Accessibility-Knoten kann noch zur Systemleiste gehören.

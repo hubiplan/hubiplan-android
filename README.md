@@ -13,7 +13,7 @@ nur mit der HUBIplan-Instanz des eigenen Vereins, nie mit einem fremden Dienst. 
 > English; the developer documentation is in German. Issues and security reports in English
 > are welcome.
 
-Paketname `de.hubiplan.app`, Version 1.13.1, ab Android 9, für Telefon und Tablet. Für iPhone und
+Paketname `de.hubiplan.app`, Version 1.17.0, ab Android 11, für Telefon und Tablet. Für iPhone und
 iPad gibt es [hubiplan-ios](https://github.com/hubiplan/hubiplan-ios) mit demselben Umfang und
 derselben Gestaltung („Frisch mobil“).
 
@@ -171,7 +171,7 @@ Abhängigkeitsgraphen der Variante. Einzelheiten: [docs/lizenzen.md](docs/lizenz
 
 Kotlin, Jetpack Compose mit Material 3, OkHttp, kotlinx.serialization, WorkManager,
 DataStore, ZXing (QR-Codes), AndroidX Biometric. Gebaut mit Gradle und dem Android Gradle
-Plugin 9; Ziel- und Kompilierversion SDK 37, Mindestversion SDK 28 (Android 9).
+Plugin 9; Ziel- und Kompilierversion SDK 37, Mindestversion SDK 30 (Android 11).
 
 ```text
 app/src/main/java/de/hubiplan/app/

@@ -98,7 +98,7 @@ object DeviceKeys {
         val builder = KeyGenParameterSpec.Builder(alias, KeyProperties.PURPOSE_SIGN)
             .setAlgorithmParameterSpec(ECGenParameterSpec("secp256r1"))
             .setDigests(KeyProperties.DIGEST_SHA256)
-        // Ab Android 9 (Mindestversion seit 0.24.0, Fachfrage 19)
+        // StrongBox und Bindung an das entsperrte Telefon gibt es seit Android 9 (Fachfrage 19)
         if (strongBox) builder.setIsStrongBoxBacked(true)
         if (admin) builder.setUnlockedDeviceRequired(true)
         val generator = KeyPairGenerator.getInstance(KeyProperties.KEY_ALGORITHM_EC, PROVIDER)

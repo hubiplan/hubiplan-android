@@ -16,8 +16,8 @@ android {
 
     defaultConfig {
         applicationId = "de.hubiplan.app"
-        // Benachrichtigungskanäle und einheitliche Hintergrundregeln
-        minSdk = 28
+        // Android 11: Entsperren mit starker Biometrie oder Geräte-PIN in einem Systemdialog
+        minSdk = 30
         targetSdk = 37
         versionCode = 66
         versionName = "1.17.0"

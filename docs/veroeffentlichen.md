@@ -55,7 +55,7 @@ ohne Push-App gleicht die App alle 15 Minuten ab, mit Push alle 6 Stunden. Die V
 (Firebase über das Push-Gateway) bleibt im Code, wird aber nicht veröffentlicht.
 
 Voraussetzungen von Google (Stand 10/2026): `targetSdk` mindestens 36 (Android 16) für neue Apps
-und Updates; die App zielt schon auf 37 (Android 17, AGP 9, Gradle 9). `minSdk` ist 28 (Android 9, seit 0.25.0: Schlüsselschutz bei gesperrtem Telefon). Ein Weg
+und Updates; die App zielt schon auf 37 (Android 17, AGP 9, Gradle 9). `minSdk` ist 30 (Android 11, seit Dezember 2026: Entsperren nur mit starker Biometrie oder Geräte-PIN im Systemdialog; vorher 28 seit 0.25.0). Ein Weg
 zum Löschen von Konto und Daten in der App (Konto › „Konto und Daten löschen“) und als Webseite des
 Herausgebers. Für die Prüfung einen eigenen Zugang mit ausschließlich erfundenen Daten
 bereitstellen; dessen Zugangsdaten nur vertraulich an die Store-Prüfer übermitteln.

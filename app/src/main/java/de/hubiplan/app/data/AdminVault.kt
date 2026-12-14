@@ -1,6 +1,5 @@
 package de.hubiplan.app.data
 
-import android.os.Build
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyPermanentlyInvalidatedException
 import android.security.keystore.KeyProperties
@@ -39,15 +38,10 @@ object AdminVault {
             .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
             .setKeySize(256)
             .setUserAuthenticationRequired(true)
-        if (Build.VERSION.SDK_INT >= 30) {
-            builder.setUserAuthenticationParameters(
+            .setUserAuthenticationParameters(
                 UNLOCK_SECONDS,
                 KeyProperties.AUTH_BIOMETRIC_STRONG or KeyProperties.AUTH_DEVICE_CREDENTIAL,
             )
-        } else {
-            @Suppress("DEPRECATION")
-            builder.setUserAuthenticationValidityDurationSeconds(UNLOCK_SECONDS)
-        }
         val generator = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore")
         generator.init(builder.build())
         return generator.generateKey()

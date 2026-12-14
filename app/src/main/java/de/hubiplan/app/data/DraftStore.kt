@@ -88,7 +88,7 @@ internal object DraftCrypto {
             .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
             .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
             .setKeySize(256)
-        // Nur bei entsperrtem Telefon lesbar (Android 9 ist Mindestversion, Fachfrage 19)
+        // Nur bei entsperrtem Telefon lesbar (Fachfrage 19)
         builder.setUnlockedDeviceRequired(true)
         val generator = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore")
         generator.init(builder.build())
