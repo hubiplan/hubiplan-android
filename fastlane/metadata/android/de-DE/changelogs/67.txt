@@ -1,0 +1,3 @@
+• Sicherheit: Unfertige Verwaltungsentwürfe werden beim Abmelden und Kontowechsel verworfen.
+• Mail-Verweise funktionieren auch mit Sonderzeichen in der Adresse.
+• Die App braucht jetzt mindestens Android 11.
