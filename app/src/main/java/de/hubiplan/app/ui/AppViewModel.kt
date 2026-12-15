@@ -472,6 +472,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     private suspend fun switchTo(slot: Int) {
         accounts.setActive(slot)
+        Entwurfsstand.verwerfen()
         closeFullscreen()
         _canSend.value = false
         _unreadCirculars.value = emptySet()
@@ -1014,6 +1015,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val slotStore = accounts.store(slot)
         val account = main.account
         if (!loggingOut.add(slot)) return
+        Entwurfsstand.verwerfen()
         viewModelScope.launch {
             try {
                 // Auch ohne Netz lokal abmelden; der Server lässt den Schlüssel sonst nach 180 Tagen verfallen
