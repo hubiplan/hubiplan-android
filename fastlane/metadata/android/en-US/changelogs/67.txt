@@ -1,0 +1,3 @@
+• Security: unfinished administration drafts are discarded on sign-out and account switch.
+• Mail links also work with special characters in the address.
+• The app now requires Android 11 or later.
