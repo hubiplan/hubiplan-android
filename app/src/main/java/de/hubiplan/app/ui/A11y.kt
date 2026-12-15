@@ -57,6 +57,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import de.hubiplan.app.tr
+import de.hubiplan.app.logik.mailVerweis
 import de.hubiplan.app.logik.DAY_INPUT_FORMAT
 import de.hubiplan.app.logik.parseGermanDate
 import de.hubiplan.app.logik.parseTime
@@ -185,7 +186,7 @@ fun ContactRows(contact: de.hubiplan.app.data.Contact) {
             leadingContent = { Icon(Icons.Filled.Email, contentDescription = null) },
             headlineContent = { Text(contact.email) },
             overlineContent = { Text(tr("E-Mail")) },
-            modifier = Modifier.openRow(tr("E-Mail schreiben")) { start(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:${contact.email}"))) },
+            modifier = Modifier.openRow(tr("E-Mail schreiben")) { start(Intent(Intent.ACTION_SENDTO, Uri.parse(mailVerweis(contact.email)))) },
         )
     }
     val address = listOf(contact.street, "${contact.postalCode} ${contact.city}".trim()).filter { it.isNotBlank() }.joinToString(", ")

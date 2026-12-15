@@ -115,3 +115,16 @@ fun changedFields(before: Map<String, String>, after: Map<String, String>): Map<
 /** Datum ohne Uhrzeit („2020-05-01“) als „01.05.2020“. */
 fun formatPlainDate(date: String?): String =
     date?.let { runCatching { java.time.LocalDate.parse(it.take(10)).format(java.time.format.DateTimeFormatter.ofPattern(if (english) "dd/MM/yyyy" else "dd.MM.yyyy")) }.getOrNull() } ?: ""
+
+/**
+ * `mailto:` mit kodierter Adresse aus Vereinsdaten: Ein „?subject=…&body=…“ in der Angabe
+ * bleibt Teil der Adresse und füllt keinen Entwurf vor.
+ */
+fun mailVerweis(email: String): String = buildString {
+    append("mailto:")
+    for (byte in email.trim().toByteArray(Charsets.UTF_8)) {
+        val zeichen = byte.toInt().toChar()
+        if (byte >= 0 && (zeichen.isLetterOrDigit() || zeichen in "@._+-")) append(zeichen)
+        else append("%%%02X".format(byte.toInt() and 0xFF))
+    }
+}

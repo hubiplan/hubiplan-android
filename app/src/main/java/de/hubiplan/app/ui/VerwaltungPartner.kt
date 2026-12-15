@@ -33,6 +33,7 @@ import de.hubiplan.app.data.AdminClient
 import de.hubiplan.app.data.ApiException
 import de.hubiplan.app.data.PartnerContact
 import de.hubiplan.app.data.PartnerItem
+import de.hubiplan.app.logik.mailVerweis
 import de.hubiplan.app.tr
 import de.hubiplan.app.trn
 import kotlinx.coroutines.delay
@@ -195,7 +196,7 @@ private fun ContactPersonRows(c: PartnerContact) {
             leadingContent = { Icon(Icons.Filled.Email, contentDescription = null) },
             headlineContent = { Text(c.email) },
             overlineContent = { Text(tr("E-Mail")) },
-            modifier = Modifier.openRow(tr("E-Mail schreiben")) { start(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:${c.email}"))) },
+            modifier = Modifier.openRow(tr("E-Mail schreiben")) { start(Intent(Intent.ACTION_SENDTO, Uri.parse(mailVerweis(c.email)))) },
         )
     }
 }
