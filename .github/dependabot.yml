@@ -1,0 +1,11 @@
+# Nur Sicherheitsupdates (Sicherheitsprüfung 15.12.2026, N-1): Dependabot schlägt einen Pull
+# Request vor, sobald für eine Abhängigkeit eine Lücke bekannt wird. Gewöhnliche neue Fassungen
+# kommen weiter von Hand (open-pull-requests-limit: 0). Nach jeder Änderung die Prüfsummen in
+# gradle/verification-metadata.xml nachziehen (docs/veroeffentlichen.md).
+version: 2
+updates:
+  - package-ecosystem: gradle
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
