@@ -35,7 +35,7 @@ data class AdminState(
     // Konto, zu dem dieser Zustand gehört (Audit 02.11., WA-S02); siehe [accountKey]
     val owner: String? = null,
 ) {
-    val visible: Boolean get() = overview?.allUnits?.isNotEmpty() == true
+    val visible: Boolean get() = overview?.zeigtVerwaltung == true
 }
 
 /** Abstand, in dem die geschlossene Verwaltung ihre Übersicht höchstens neu liest. */

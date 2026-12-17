@@ -138,6 +138,14 @@ private fun AdminPaneInhalt(main: Screen.Main, vm: AppViewModel, reiter: Verwalt
         }
     }
     val overview = state.overview
+    if (overview != null && overview.nurRuhend) {
+        // UI-/UX-Prüfung 17.12. S4: Rechte ruhen nur, Grund und Weg statt „nicht verfügbar“
+        Notice(
+            tr("Deine Verwaltungsrechte ruhen, bis du die Zwei-Faktor-Anmeldung eingerichtet hast. Bitte im Browser unter „Mein Konto › Anmeldung & Sicherheit“ einrichten, danach gelten sie sofort wieder."),
+            tr("Mein Konto öffnen"),
+        ) { openInBrowser(context, "${main.account.server}/mein-konto/anmeldung", actionMessages) }
+        return
+    }
     if (overview == null || overview.allUnits.isEmpty()) {
         Notice(tr("Die Aufgabe oder der Verwaltungsbereich ist nicht verfügbar. Bitte Verbindung und Berechtigung prüfen."), tr("Erneut laden"), vm::reload)
         return
