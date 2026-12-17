@@ -119,7 +119,7 @@ Verwaltung auf eigenen Reitern ([Einzelheiten](docs/bedienung.md#konten-ohne-mit
   Ansprechpartnern (anrufen, mailen) und Rechnungsanschrift; Organisationen aufnehmen
   (Ansprechpartner pflegen im Browser)
 - Änderungsmeldungen und Fotos freigeben, Mitgliedsausweis per QR-Code prüfen
-- Beitrittsanträge prüfen und aufnehmen, Anfragen zur Belegung freigeben, Versammlung leiten
+- Mitgliedsanträge prüfen und aufnehmen, Anfragen zur Belegung freigeben, Versammlung leiten
   (Anmeldung per QR-Code, Anwesenheit, Abstimmungen)
 - Termine mit Zu- und Absagen, Rückmeldung für Mitglieder eintragen, einfache Termine
   anlegen und absagen; eine geteilte Kalenderdatei (`.ics`) füllt einen neuen Termin vor

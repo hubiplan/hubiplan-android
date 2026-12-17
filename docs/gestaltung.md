@@ -15,6 +15,20 @@ und vergleicht die Werte im Code (`Colors.kt`, `Design.kt`, `Abstand.kt`, `Baust
 der Datei. Wer einen Wert oder ein Symbol ändert, ändert die Datei in beiden Apps und zieht in
 beiden den Test nach.
 
+## Farbregeln
+
+Gemessen und im Test festgehalten (`DesignWerteTest.farbpaareHaltenDenKontrast`, iOS
+`GestaltungTests`), hell wie dunkel:
+
+- Text steht in `onSurface` oder `onSurfaceVariant` auf `surface` bis `containerHighest`
+  (mindestens 4,5 : 1); Zustandsschrift auf ihrer Zustandsfläche ebenso.
+- `outline` ist nur für Ränder von Bedienelementen da (mindestens 3 : 1 zu `surface` und
+  `containerHighest`), nie für Text, auch nicht für Platzhalter oder Hilfetexte.
+- `outlineVariant` nur für schmückende Trenner und Kartenränder, deren Inhalt die Karte schon
+  erkennbar macht; nie als einzige Grenze eines Eingabefelds oder Knopfs.
+- Die Akzentfarbe (`marke.akzent`) nur als Fläche mit dunkler Schrift, nie als Schrift oder
+  Symbol auf hellem Grund.
+
 ## Schrift
 
 Inter (SIL Open Font License 1.1) als variable Schrift in `app/src/main/res/font/inter.ttf`,
