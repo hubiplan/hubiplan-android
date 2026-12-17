@@ -93,7 +93,7 @@ class VerwaltungReiterTest {
             listOf(Section.TASKS, Section.EVENTS, Section.TODOS, Section.MEMBERS, Section.FINANCE, Section.BILLING),
             emptyList(),
         )
-        assertEquals(listOf(REITER_START, "g:PLANEN", "s:MEMBERS", "g:VERWALTUNG"), drei.map { it.key })
+        assertEquals(listOf(REITER_START, "g:PLANUNG", "s:MEMBERS", "g:FINANZEN"), drei.map { it.key })
         // Gruppe mit genau einem Bereich öffnet ihn direkt
         assertTrue(drei[2].einzeln)
         assertEquals(listOf(Section.FINANCE, Section.BILLING), drei[3].sections)
@@ -102,7 +102,7 @@ class VerwaltungReiterTest {
     @Test
     fun vierGruppenLetzteUnterMehr() {
         val alle = verwaltungReiter(Section.entries, emptyList())
-        assertEquals(listOf(REITER_START, "g:PLANEN", "g:VEREIN", REITER_MEHR), alle.map { it.key })
+        assertEquals(listOf(REITER_START, "g:PLANUNG", "g:VEREIN", REITER_MEHR), alle.map { it.key })
         assertEquals(MITTLERE_REITER + 1, alle.size)
         assertEquals(
             listOf(Section.MEETINGS, Section.BOOKINGS, Section.COMPETITIONS, Section.FINANCE, Section.BILLING, Section.PARTNERS).toSet(),

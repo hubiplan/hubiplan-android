@@ -182,7 +182,7 @@ fun Zaehler(anzahl: Int, modifier: Modifier = Modifier) {
     ) {
         Text(
             zaehlerText(anzahl),
-            style = MaterialTheme.typography.labelMedium,
+            style = MaterialTheme.typography.marke,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.onPrimary,
         )

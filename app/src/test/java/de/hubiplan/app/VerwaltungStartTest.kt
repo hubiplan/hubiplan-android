@@ -35,7 +35,7 @@ class VerwaltungStartTest {
     fun bereicheInVierGruppen() {
         val gruppen = sectionGroups(Section.entries)
         assertEquals(
-            listOf(VerwaltungGruppe.PLANEN, VerwaltungGruppe.VEREIN, VerwaltungGruppe.VEREINSLEBEN, VerwaltungGruppe.VERWALTUNG),
+            listOf(VerwaltungGruppe.PLANUNG, VerwaltungGruppe.VEREIN, VerwaltungGruppe.VEREINSLEBEN, VerwaltungGruppe.FINANZEN),
             gruppen.map { it.first },
         )
         // „Zu erledigen“ steht für sich; alles andere hat genau eine Gruppe
@@ -44,7 +44,7 @@ class VerwaltungStartTest {
         assertEquals(listOf(Section.FINANCE, Section.BILLING, Section.PARTNERS), gruppen[3].second)
         // Leere Gruppen fallen weg, die Reihenfolge der Bereiche bleibt
         assertEquals(
-            listOf(VerwaltungGruppe.PLANEN to listOf(Section.EVENTS, Section.TODOS), VerwaltungGruppe.VEREIN to listOf(Section.MEMBERS)),
+            listOf(VerwaltungGruppe.PLANUNG to listOf(Section.EVENTS, Section.TODOS), VerwaltungGruppe.VEREIN to listOf(Section.MEMBERS)),
             sectionGroups(listOf(Section.TASKS, Section.EVENTS, Section.TODOS, Section.MEMBERS)),
         )
         // Jeder Bereich hat ein eigenes Symbol
@@ -55,7 +55,7 @@ class VerwaltungStartTest {
     fun gruppenNachHauptmenuepunktenDerEinheit() {
         // Ohne Angabe vom Server: die festen Gruppen
         assertEquals(
-            listOf("Planen", "Verein", "Vereinsleben", "Verwaltung"),
+            listOf("Planung", "Verein", "Vereinsleben", "Finanzen"),
             sectionGroupsFor(Section.entries, emptyList()).map { it.label },
         )
         // Mit Angabe: Hauptmenüpunkte in Leistenreihenfolge, leere entfallen

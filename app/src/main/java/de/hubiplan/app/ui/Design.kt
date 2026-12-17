@@ -74,7 +74,7 @@ fun Abzeichen(text: String, zustand: Zustand, modifier: Modifier = Modifier, ico
         horizontalArrangement = Arrangement.spacedBy(Abstand.eng),
     ) {
         icon?.let { Icon(it, contentDescription = null, tint = Color(farben.schrift), modifier = Modifier.size(16.dp)) }
-        Text(text, color = Color(farben.schrift), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
+        Text(text, color = Color(farben.schrift), style = MaterialTheme.typography.marke)
     }
 }
 

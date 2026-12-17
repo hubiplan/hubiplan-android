@@ -3,6 +3,8 @@ package de.hubiplan.app
 import de.hubiplan.app.data.Licenses
 import de.hubiplan.app.ui.Abstand
 import de.hubiplan.app.ui.GETOENT
+import de.hubiplan.app.ui.MARKE_GROESSE
+import de.hubiplan.app.ui.MARKE_ZEILE
 import de.hubiplan.app.logik.NEUTRAL_DUNKEL
 import de.hubiplan.app.logik.NEUTRAL_HELL
 import de.hubiplan.app.logik.Neutral
@@ -49,7 +51,7 @@ class DesignWerteTest {
 
     @Test
     fun dateienSindDieselbenWieInDerIosApp() {
-        assertEquals("bd5ec229a52c6d716c822c52dc7d5cfcadee166524abfdfd37c504f42a41735c", sha256(werteDatei))
+        assertEquals("71a23db6b4ddb235ae484df94d9d7cc57b47b315763390b0f24625023e388381", sha256(werteDatei))
         assertEquals("856e26da5760d165a35744ec1671dbb137f9f74aee396c97f1b803c039299f51", sha256(symbolDatei))
     }
 
@@ -113,6 +115,15 @@ class DesignWerteTest {
             assertEquals("$name $modus", parseHexColor(o.getValue("schrift").jsonPrimitive.content), farben.schrift)
             assertEquals("$name $modus", parseHexColor(o.getValue("flaeche").jsonPrimitive.content), farben.flaeche)
         }
+    }
+
+    /** Abzeichen und Zähler nicht kleiner als die Stufe „klein“ (UI-/UX-Prüfung M-02). */
+    @Test
+    fun markeStufeStimmtMitDerWerteDatei() {
+        val marke = obj("schrift", "stufen", "marke")
+        assertEquals(MARKE_GROESSE, marke.getValue("groesse").jsonPrimitive.int)
+        assertEquals(MARKE_ZEILE, marke.getValue("zeile").jsonPrimitive.int)
+        assertTrue(MARKE_GROESSE >= obj("schrift", "stufen", "klein").getValue("groesse").jsonPrimitive.int)
     }
 
     @Test
