@@ -332,21 +332,21 @@ record shows the partner's roles, phone, e-mail and address and its contact pers
 the phone or e-mail calls or opens the mail program. Creating and changing is only possible in
 the browser. Needs a HUBIplan version with business partners (November 2026).
 
-## Beitrittsanträge, Belegung und Versammlung leiten
+## Mitgliedsanträge, Belegung und Versammlungen
 
-Wer Mitglieder lesen darf, findet in der Verwaltung „Beitrittsanträge“: offene Online-Anträge
+Wer Mitglieder lesen darf, findet in der Verwaltung „Mitgliedsanträge“ (Name wie im Browser): offene Online-Anträge
 mit Stand und dem, was noch fehlt. Im Antrag stehen die Angaben, mögliche Treffer (schon oder
 früher Mitglied, anderswo aktiv) und die bisherigen Zustimmungen. Zustimmende tippen „Zustimmen“
 oder „Nicht zustimmen“; wer Mitglieder bearbeiten darf, nimmt mit Eintrittsdatum auf, lehnt ab
 (auf Wunsch mit Absage per Mail) oder stellt eine Rückfrage. Offene Anträge erscheinen auch unter
 „Zu erledigen“.
 
-Mit dem Recht „Belegung bearbeiten“ zeigt „Belegung freigeben“ die offenen Anfragen für
+Mit dem Recht „Belegung bearbeiten“ zeigt „Belegung“ die offenen Anfragen für
 Schützenhaus, Stand oder Material mit Zeitraum und Anfragendem; „Freigeben“ oder „Ablehnen“
 entscheidet, die Anfragenden bekommen wie im Browser Bescheid. Wurde die Anfrage inzwischen
 geändert, lädt die Liste neu.
 
-Mit dem Recht „Versammlungen bearbeiten“ öffnet „Versammlung leiten“ eine laufende oder kommende
+Mit dem Recht „Versammlungen bearbeiten“ öffnet „Versammlungen“ eine laufende oder kommende
 Versammlung: Anmeldung per App öffnen und den wechselnden QR-Code zeigen (auch groß; der
 Bildschirm bleibt dabei an), Teilnahme aus der Ferne erlauben, Abstimmungen zu Beschlüssen und
 Wahlen anlegen, starten, beenden und als Beschluss übernehmen. Wer auch Mitglieder lesen darf,
@@ -358,8 +358,8 @@ Fassung vom 21.11.2026.
 applications with status and what is still missing. An application shows the details, possible
 matches and earlier approvals. Approvers tap “Approve” or “Do not approve”; whoever may edit
 members accepts with a joining date, rejects (optionally with an email) or asks a question.
-“Approve bookings” lists open requests for the clubhouse, range or equipment to approve or reject.
-“Run meeting” opens app check-in with the changing QR code, allows remote participation and
+“Bookings” lists open requests for the clubhouse, range or equipment to approve or reject.
+“Meetings” opens app check-in with the changing QR code, allows remote participation and
 creates, starts, closes and applies votes; with the right to view members also attendance, guests
 and scanning membership cards at the entrance. Preparing, inviting, proxies and minutes stay in
 the browser. Needs HUBIplan from 21 November 2026.
@@ -371,7 +371,7 @@ das Mitglied gehört, mit Rolle, Datum und den übrigen Mitgliedern; Tippen öff
 Ist das Modul Qualifikationen an, zeigt die Akte die aktuellen Nachweise mit Stand und
 Gültigkeit, und die Verwaltung hat den Bereich „Qualifikationen“ (Vorgabe: was bald abläuft
 oder abgelaufen ist; „Alle“ zeigt alle maßgeblichen Nachweise). Wer den Fristenkalender lesen
-darf, findet den Bereich „Fristen“: überfällige und bald fällige Pflichten zuerst, mit Frist,
+darf, findet den Bereich „Fristenkalender“: überfällige und bald fällige Pflichten zuerst, mit Frist,
 zuständiger Rolle, Hinweis und Verlauf. Alles nur lesen; gepflegt wird im Browser.
 
 Ansprechpartner einer Firma, die für Mitarbeiter zahlt, sehen unter „Ich“ den Bereich
@@ -383,7 +383,7 @@ Browser. Braucht HUBIplan ab der Fassung mit Haushalten (November 2026).
 the member belongs to, with role, date and the other members; tapping opens their record. With
 the Qualifications module on, the record shows current records with status and validity, and
 Admin has the area “Qualifications” (default: what expires soon or has expired; “All” shows all
-relevant records). Whoever may read the deadline calendar finds the area “Deadlines”: overdue
+relevant records). Whoever may read the deadline calendar finds the area “Deadline calendar”: overdue
 and soon due obligations first, with deadline, responsible role, note and history. All of this
 is read only; changes are made in the browser. Contact persons of a company that pays for
 employees see the area “Employees” under “Me”: who the company pays for and a form to report a

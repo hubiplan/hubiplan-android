@@ -35,9 +35,10 @@ internal enum class Section(private val labelText: () -> String, private val hin
     // „Aufgaben verteilen“: der Reiter „Aufgaben“ zeigt die eigenen (UX-Audit 08.11. A-04)
     TODOS({ tr("Aufgaben verteilen") }, { tr("Aufgaben anlegen, verteilen und erledigen") }),
     MEMBERS({ tr("Mitglieder") }, { tr("Suchen, anrufen, Mitgliedsakte öffnen") }),
-    APPLICATIONS({ tr("Beitrittsanträge") }, { tr("Anträge prüfen, zustimmen, aufnehmen oder ablehnen") }),
-    BOOKINGS({ tr("Belegung freigeben") }, { tr("Anfragen für Räume, Stand und Material bestätigen") }),
-    MEETINGS({ tr("Versammlung leiten") }, { tr("Anwesenheit, Anmeldung per QR-Code und Abstimmungen") }),
+    // Name wie der Menüpunkt im Browser, die Handlung steht darunter (UI-/UX-Audit 17.12.2026, M-03)
+    APPLICATIONS({ tr("Mitgliedsanträge") }, { tr("Anträge prüfen, zustimmen, aufnehmen oder ablehnen") }),
+    BOOKINGS({ tr("Belegung") }, { tr("Anfragen für Räume, Stand und Material freigeben") }),
+    MEETINGS({ tr("Versammlungen") }, { tr("Versammlung leiten: Anwesenheit, Anmeldung per QR-Code, Abstimmungen") }),
     EVENTS({ tr("Termine") }, { tr("Termine anlegen, Zu- und Absagen eintragen") }),
     FINANCE({ tr("Kassenbuch") }, { tr("Buchungen und Quittungen") }),
     BILLING({ tr("Rechnungen") }, { tr("Offene und bezahlte Rechnungen der Mitglieder") }),
@@ -45,7 +46,7 @@ internal enum class Section(private val labelText: () -> String, private val hin
     COMPETITIONS({ tr("Wettbewerbe") }, { tr("Ergebnisse am Stand erfassen, auch ohne Empfang") }),
     PARTNERS({ tr("Geschäftspartner") }, { tr("Lieferanten, Sponsoren und Ansprechpartner nachschlagen") }),
     QUALIFICATIONS({ tr("Qualifikationen") }, { tr("Nachweise, die bald ablaufen") }),
-    OBLIGATIONS({ tr("Fristen") }, { tr("Vereinspflichten mit Frist und Zuständigkeit") });
+    OBLIGATIONS({ tr("Fristenkalender") }, { tr("Vereinspflichten mit Frist und Zuständigkeit") });
 
     val label: String get() = labelText()
     val hint: String get() = hintText()

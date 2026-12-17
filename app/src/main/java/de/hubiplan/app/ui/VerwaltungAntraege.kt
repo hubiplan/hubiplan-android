@@ -83,7 +83,7 @@ fun ApplicationsSection(client: AdminClient, errors: AdminErrors, reload: Int, o
                 if (data == null && error == null) LinearProgressIndicator(Modifier.fillMaxWidth())
                 data?.let { d ->
                     if (d.ruleText.isNotBlank()) Text(d.ruleText, style = MaterialTheme.typography.bodySmall)
-                    if (d.results.isEmpty()) Text(tr("Keine offenen Beitrittsanträge."), style = MaterialTheme.typography.bodySmall)
+                    if (d.results.isEmpty()) Text(tr("Keine offenen Mitgliedsanträge."), style = MaterialTheme.typography.bodySmall)
                 }
             }
         }
@@ -139,7 +139,7 @@ fun ApplicationScreen(client: AdminClient, id: Int, errors: AdminErrors, onBack:
     }
     LazyColumn(Modifier.fillMaxSize()) {
         item {
-            BackHead(data?.name ?: tr("Beitrittsantrag"), onBack = onBack)
+            BackHead(data?.name ?: tr("Mitgliedsantrag"), onBack = onBack)
             Column(Modifier.padding(Abstand.rand), verticalArrangement = Arrangement.spacedBy(Abstand.klein)) {
                 if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
                 error?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.announce(urgent = true)) }

@@ -15,6 +15,7 @@ import de.hubiplan.app.ui.Strich
 import de.hubiplan.app.ui.Strichsymbole
 import de.hubiplan.app.ui.ZEILE_HOEHE
 import de.hubiplan.app.ui.Zustand
+import de.hubiplan.app.logik.contrast
 import de.hubiplan.app.logik.parseHexColor
 import de.hubiplan.app.ui.zaehlerText
 import de.hubiplan.app.ui.zustandFarben
@@ -152,5 +153,37 @@ class DesignWerteTest {
         assertEquals("7", zaehlerText(7))
         assertEquals("99", zaehlerText(99))
         assertEquals("99+", zaehlerText(100))
+    }
+
+    /**
+     * Farbregeln aus docs/gestaltung.md (UI-/UX-Audit 17.12.2026, M-01): Text mindestens 4,5 : 1,
+     * Ränder von Bedienelementen mindestens 3 : 1, Akzent nur als Fläche mit dunkler Schrift.
+     */
+    @Test
+    fun farbpaareHaltenDenKontrast() {
+        val flaechen = listOf("surface", "containerLowest", "containerLow", "container", "containerHigh", "containerHighest")
+        for (modus in listOf("hell", "dunkel")) {
+            val n = obj("neutral", modus)
+            fun farbe(key: String) = parseHexColor(n.getValue(key).jsonPrimitive.content)
+            for (text in listOf("onSurface", "onSurfaceVariant")) for (f in flaechen) {
+                val k = contrast(farbe(text), farbe(f))
+                assertTrue("$modus $text auf $f: $k", k >= 4.5)
+            }
+            for (f in listOf("surface", "containerHighest")) {
+                val k = contrast(farbe("outline"), farbe(f))
+                assertTrue("$modus outline zu $f: $k", k >= 3.0)
+            }
+            for (name in listOf("gut", "hinweis", "warnung", "fehler", "neutral")) {
+                val z = obj("zustand", name, modus)
+                val k = contrast(
+                    parseHexColor(z.getValue("schrift").jsonPrimitive.content),
+                    parseHexColor(z.getValue("flaeche").jsonPrimitive.content),
+                )
+                assertTrue("$modus Zustand $name: $k", k >= 4.5)
+            }
+        }
+        val akzent = parseHexColor(obj("marke").getValue("akzent").jsonPrimitive.content)
+        val dunkleSchrift = parseHexColor(obj("neutral", "hell").getValue("onSurface").jsonPrimitive.content)
+        assertTrue("Akzent mit dunkler Schrift", contrast(akzent, dunkleSchrift) >= 4.5)
     }
 }
