@@ -75,9 +75,20 @@ data class AdminOverview(
     val passkey: Boolean = false,
     val unlocked: Boolean = false,
     val until: String? = null,
+    /** Verwaltungsrechte ruhen, bis die Zwei-Faktor-Anmeldung eingerichtet ist (Server ab 17.12.2026). */
+    @SerialName("rights_paused") val rightsPaused: Boolean = false,
 ) {
     /** Einheiten und Untereinheiten (Zugführung) zusammen, für die Auswahl. */
     val allUnits: List<AdminUnit> get() = units + departments.map { it.asUnit() }
+
+    /**
+     * Reiter „Verwaltung“ zeigen: Es gibt Einheiten, oder die Rechte ruhen nur (UI-/UX-Prüfung
+     * 17.12. S4); dann erklärt der Reiter den Grund, statt still zu verschwinden.
+     */
+    val zeigtVerwaltung: Boolean get() = allUnits.isNotEmpty() || rightsPaused
+
+    /** Alle Verwaltungsrechte ruhen, bis der zweite Faktor eingerichtet ist. */
+    val nurRuhend: Boolean get() = allUnits.isEmpty() && rightsPaused
 }
 
 @Serializable
