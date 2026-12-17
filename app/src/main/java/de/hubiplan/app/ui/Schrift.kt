@@ -1,9 +1,11 @@
 package de.hubiplan.app.ui
 
 import androidx.compose.material3.Typography
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
 import de.hubiplan.app.R
 
 /*
@@ -41,3 +43,11 @@ val HubiTypography: Typography = Typography().let { t ->
         labelSmall = t.labelSmall.copy(fontFamily = InterSchrift),
     )
 }
+
+/** Stufe „marke“ der Werte-Datei (Abzeichen, Zähler): 13 sp, Zeile 18 sp, halbfett. */
+const val MARKE_GROESSE = 13
+const val MARKE_ZEILE = 18
+
+/** Schrift für Abzeichen und Zähler; wächst wie alle sp-Größen mit der Systemschrift. */
+val Typography.marke: TextStyle
+    get() = labelMedium.copy(fontSize = MARKE_GROESSE.sp, lineHeight = MARKE_ZEILE.sp, fontWeight = FontWeight.SemiBold)

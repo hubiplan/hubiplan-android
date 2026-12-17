@@ -55,7 +55,8 @@ internal enum class Section(private val labelText: () -> String, private val hin
 /**
  * Bereiche je nach Rechten; Untereinheiten (Zugführung) haben Aufgaben, Mitglieder und Termine,
  * aber keine gemeinsame Liste offener Punkte. Die Reihenfolge folgt den Gruppen des Hauptmenüs im
- * Browser (Planen, Verein, Vereinsleben, Verwaltung), damit sich beide gleich lesen.
+ * Browser (Planung, Verein, Vereinsleben, Finanzen), damit sich beide gleich lesen. Liefert der
+ * Server eigene Gruppen, gelten diese; die Gruppen hier sind nur der Rückfall.
  */
 internal fun sectionsFor(unit: AdminUnit): List<Section> {
     val p = unit.permissions
@@ -71,7 +72,7 @@ internal fun sectionsFor(unit: AdminUnit): List<Section> {
     val members = showsMembers(unit)
     return listOfNotNull(
         Section.TASKS,
-        // Planen
+        // Planung
         Section.EVENTS.takeIf { showsEvents(unit) },
         Section.TODOS.takeIf { showsTodos(unit) },
         Section.OBLIGATIONS.takeIf { showsObligations(unit) },
@@ -84,7 +85,7 @@ internal fun sectionsFor(unit: AdminUnit): List<Section> {
         Section.MEETINGS.takeIf { showsMeetings(unit) },
         Section.BOOKINGS.takeIf { showsBookings(unit) },
         Section.COMPETITIONS.takeIf { showsCompetitions(unit) },
-        // Verwaltung: Geschäftspartner gleich nach Kasse und Rechnungen
+        // Finanzen: Geschäftspartner gleich nach Kasse und Rechnungen
         Section.FINANCE.takeIf { FINANCE_VIEW in p || FINANCE_EDIT in p },
         Section.BILLING.takeIf { BILLING_VIEW in p || BILLING_EDIT in p },
         Section.PARTNERS.takeIf { showsPartners(unit) },
@@ -93,10 +94,10 @@ internal fun sectionsFor(unit: AdminUnit): List<Section> {
 
 /** Gruppen der Startliste, wie die Gruppen des Hauptmenüs im Browser (Gestaltung „Frisch mobil“). */
 internal enum class VerwaltungGruppe(private val labelText: () -> String) {
-    PLANEN({ tr("Planen") }),
+    PLANUNG({ tr("Planung") }),
     VEREIN({ tr("Verein") }),
     VEREINSLEBEN({ tr("Vereinsleben") }),
-    VERWALTUNG({ tr("Verwaltung") });
+    FINANZEN({ tr("Finanzen") });
 
     val label: String get() = labelText()
 }
@@ -104,10 +105,10 @@ internal enum class VerwaltungGruppe(private val labelText: () -> String) {
 /** Gruppe eines Bereichs; null: „Zu erledigen“ steht für sich über den Gruppen. */
 internal fun sectionGroup(s: Section): VerwaltungGruppe? = when (s) {
     Section.TASKS -> null
-    Section.EVENTS, Section.TODOS, Section.OBLIGATIONS -> VerwaltungGruppe.PLANEN
+    Section.EVENTS, Section.TODOS, Section.OBLIGATIONS -> VerwaltungGruppe.PLANUNG
     Section.MEMBERS, Section.APPLICATIONS, Section.OCCASIONS, Section.QUALIFICATIONS -> VerwaltungGruppe.VEREIN
     Section.MEETINGS, Section.BOOKINGS, Section.COMPETITIONS -> VerwaltungGruppe.VEREINSLEBEN
-    Section.FINANCE, Section.BILLING, Section.PARTNERS -> VerwaltungGruppe.VERWALTUNG
+    Section.FINANCE, Section.BILLING, Section.PARTNERS -> VerwaltungGruppe.FINANZEN
 }
 
 /** Bereiche in ihren Gruppen, Reihenfolge wie in [sectionsFor]; leere Gruppen fallen weg. */

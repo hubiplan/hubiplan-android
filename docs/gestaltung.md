@@ -89,8 +89,10 @@ Konto › Einstellungen“ lässt sich die Darstellung wählen: wie das Gerät, 
 
 Die Verwaltung beginnt als Arbeitsplatz (`AdminStart`): oben „Ausweis prüfen“ und „Neu“ (Quittung,
 Buchung, Termin, Aufgabe je nach Rechten, `neuAktionen`), darunter „Zu erledigen“ mit Zähler, die
-Kacheln der Startseite und die Bereiche in den Gruppen des Hauptmenüs im Browser (Planen, Verein,
-Vereinsleben, Verwaltung; `sectionGroups`). Die Suche schränkt die Bereiche nach Name und
+Kacheln der Startseite und die Bereiche in den Gruppen des Hauptmenüs der Einheit. Die Gruppen
+kommen vom Server (`sectionGroupsFor`, Hauptmenüpunkte der Einheit); fehlen sie, gelten feste
+Rückfallgruppen wie die Bereiche im Browser (Planung, Verein, Vereinsleben, Finanzen;
+`sectionGroups`). Die Suche schränkt die Bereiche nach Name und
 Beschreibung ein (`sectionSearch`).
 
 Formulare schützen angefangene Eingaben überall (`rememberFormDraft`): Zurück und ein Wechsel des
