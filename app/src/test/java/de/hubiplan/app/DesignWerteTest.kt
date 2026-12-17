@@ -164,7 +164,7 @@ class DesignWerteTest {
         val flaechen = listOf("surface", "containerLowest", "containerLow", "container", "containerHigh", "containerHighest")
         for (modus in listOf("hell", "dunkel")) {
             val n = obj("neutral", modus)
-            fun farbe(key: String) = parseHexColor(n.getValue(key).jsonPrimitive.content)
+            fun farbe(key: String) = requireNotNull(parseHexColor(n.getValue(key).jsonPrimitive.content)) { key }
             for (text in listOf("onSurface", "onSurfaceVariant")) for (f in flaechen) {
                 val k = contrast(farbe(text), farbe(f))
                 assertTrue("$modus $text auf $f: $k", k >= 4.5)
@@ -176,14 +176,14 @@ class DesignWerteTest {
             for (name in listOf("gut", "hinweis", "warnung", "fehler", "neutral")) {
                 val z = obj("zustand", name, modus)
                 val k = contrast(
-                    parseHexColor(z.getValue("schrift").jsonPrimitive.content),
-                    parseHexColor(z.getValue("flaeche").jsonPrimitive.content),
+                    requireNotNull(parseHexColor(z.getValue("schrift").jsonPrimitive.content)),
+                    requireNotNull(parseHexColor(z.getValue("flaeche").jsonPrimitive.content)),
                 )
                 assertTrue("$modus Zustand $name: $k", k >= 4.5)
             }
         }
-        val akzent = parseHexColor(obj("marke").getValue("akzent").jsonPrimitive.content)
-        val dunkleSchrift = parseHexColor(obj("neutral", "hell").getValue("onSurface").jsonPrimitive.content)
+        val akzent = requireNotNull(parseHexColor(obj("marke").getValue("akzent").jsonPrimitive.content))
+        val dunkleSchrift = requireNotNull(parseHexColor(obj("neutral", "hell").getValue("onSurface").jsonPrimitive.content))
         assertTrue("Akzent mit dunkler Schrift", contrast(akzent, dunkleSchrift) >= 4.5)
     }
 }
