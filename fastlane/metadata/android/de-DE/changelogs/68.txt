@@ -1,0 +1,3 @@
+• Verwaltung: Bereiche heißen wie im Browser.
+• Ruhen die Verwaltungsrechte, weil die Zwei-Faktor-Anmeldung fehlt, erklärt der Reiter Verwaltung, was zu tun ist.
+• Besser lesbar: größere Abzeichen und Zähler, Farben mit Kontrastprüfung.

@@ -1,0 +1,3 @@
+• Administration: sections are named as in the browser.
+• If administration rights are paused because two-factor sign-in is missing, the Administration tab explains what to do.
+• Easier to read: larger badges and counters, colours with contrast checks.
