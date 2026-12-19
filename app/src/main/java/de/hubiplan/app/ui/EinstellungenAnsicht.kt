@@ -117,6 +117,11 @@ fun SettingsSection(vm: AppViewModel) {
         PushSection(vm)
 
         DarstellungWahl(vm, settings.appearance)
+        SwitchRow(tr("Große Ansicht"), settings.grosseAnsicht) { vm.einstellungen.setGrosseAnsicht(it) }
+        Text(
+            tr("Größere Schrift und Knöpfe in der App, zusätzlich zur Schriftgröße des Geräts."),
+            style = MaterialTheme.typography.bodySmall,
+        )
 
         Text(tr("Hinweise"), style = MaterialTheme.typography.titleMedium, modifier = Modifier.asHeading().padding(top = Abstand.klein))
         SwitchRow(

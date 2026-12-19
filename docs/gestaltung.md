@@ -48,6 +48,10 @@ gekürzt auf lateinische Zeichen. `Schrift.kt` setzt sie für alle Textstufen vo
 die Größen wachsen mit der Schriftgröße des Systems. Der Lizenztext steht auf der Lizenzseite
 der App (`assets/lizenzen/Inter-OFL-1.1.txt`).
 
+„Große Ansicht“ (Mein Konto › Einstellungen) vergrößert die Schrift zusätzlich zur Schriftgröße
+des Systems um 17/15 (Text 17 statt 15 sp, `schrift.grosseAnsicht` in `werte.json`), höchstens auf
+den Faktor 2,0, und hebt die Mindestgröße der Tippziele auf 56 dp (`schriftFaktor`, `Theme.kt`).
+
 ## Symbole
 
 `Strich` (in `Strichsymbole.kt`) nennt jedes Symbol; `strichsymbol(Strich.TERMINE)` liefert das

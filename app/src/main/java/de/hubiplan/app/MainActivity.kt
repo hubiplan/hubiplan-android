@@ -60,7 +60,7 @@ class MainActivity : FragmentActivity() {
             val screen by vm.screen.collectAsStateWithLifecycle()
             val connect by vm.connect.collectAsStateWithLifecycle()
             val settings by vm.einstellungen.settings.collectAsStateWithLifecycle()
-            HubiplanTheme(theme, settings.appearance) {
+            HubiplanTheme(theme, settings.appearance, settings.grosseAnsicht) {
                 Surface(Modifier.fillMaxSize()) {
                     Box(Modifier.fillMaxSize().safeDrawingPadding()) {
                         when (val s = screen) {
