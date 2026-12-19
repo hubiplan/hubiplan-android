@@ -87,6 +87,10 @@ class Einstellungen(
         scope.launch { store.setRsvpHints(on) }
     }
 
+    fun setGrosseAnsicht(an: Boolean) {
+        scope.launch { store.setGrosseAnsicht(an) }
+    }
+
     fun setAppearance(wahl: String) {
         scope.launch { store.setAppearance(wahl) }
     }

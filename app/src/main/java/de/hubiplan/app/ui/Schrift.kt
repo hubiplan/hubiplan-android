@@ -48,6 +48,27 @@ val HubiTypography: Typography = Typography().let { t ->
 const val MARKE_GROESSE = 13
 const val MARKE_ZEILE = 18
 
+/** Stufe „text“ und „Große Ansicht“ der Werte-Datei (V8): Fließtext 15 sp, in der großen Ansicht 17 sp. */
+const val TEXT_GROESSE = 15
+const val GROSSE_ANSICHT_TEXT = 17
+
+/** Mindestgröße von Zeilen und Tippzielen in der großen Ansicht (Werte-Datei „grosseAnsicht.ziel“). */
+const val GROSSE_ANSICHT_ZIEL = 56
+
+/** Höchster Schriftfaktor, den die große Ansicht selbst setzt; steht das Gerät höher, gilt das Gerät. */
+const val GROSSE_ANSICHT_HOECHSTENS = 2f
+
+/**
+ * Schriftfaktor der App: die Schriftgröße des Geräts, mit „Große Ansicht“ um 17/15 größer
+ * (Text 17 statt 15 sp). Höchstens 2,0, außer das Gerät steht schon darüber; kleiner als das Gerät
+ * wird die Schrift nie.
+ */
+fun schriftFaktor(geraet: Float, grosseAnsicht: Boolean): Float {
+    if (!grosseAnsicht) return geraet
+    val gross = geraet * GROSSE_ANSICHT_TEXT / TEXT_GROESSE
+    return maxOf(geraet, minOf(gross, GROSSE_ANSICHT_HOECHSTENS))
+}
+
 /** Schrift für Abzeichen und Zähler; wächst wie alle sp-Größen mit der Systemschrift. */
 val Typography.marke: TextStyle
     get() = labelMedium.copy(fontSize = MARKE_GROESSE.sp, lineHeight = MARKE_ZEILE.sp, fontWeight = FontWeight.SemiBold)

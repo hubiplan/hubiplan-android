@@ -67,6 +67,7 @@ private object Keys {
     val reminderMinutes = intPreferencesKey("erinnerung_minuten")
     val rsvpHints = booleanPreferencesKey("hinweis_rueckmeldung")
     val appearance = stringPreferencesKey("darstellung")
+    val grosseAnsicht = booleanPreferencesKey("grosse_ansicht")
     val introSeen = intPreferencesKey("einfuehrung_gesehen")
     val notified = stringSetPreferencesKey("hinweise_gezeigt")
     val lastSync = longPreferencesKey("letzter_abgleich")
@@ -102,6 +103,8 @@ data class AppSettings(
     val rsvpHints: Boolean = true,
     /** Darstellung: leer = wie das Gerät, "hell" oder "dunkel" */
     val appearance: String = "",
+    /** „Große Ansicht“: größere Schrift und Tippziele (V8) */
+    val grosseAnsicht: Boolean = false,
     /** Stand der Einführung „So findest du dich zurecht“, den dieses Konto geschlossen hat; null = noch nicht geladen */
     val introSeen: Int? = null,
     val lastSync: Long? = null,
@@ -140,6 +143,7 @@ class AccountStore(private val context: Context, val slot: Int = 0) : AccountMut
             reminderMinutes = (p[Keys.reminderMinutes] ?: DEFAULT_REMINDER_MINUTES).takeIf { it >= 0 },
             rsvpHints = p[Keys.rsvpHints] ?: true,
             appearance = p[Keys.appearance].orEmpty(),
+            grosseAnsicht = p[Keys.grosseAnsicht] ?: false,
             introSeen = p[Keys.introSeen] ?: 0,
             lastSync = p[Keys.lastSync],
             push = PushState(p[Keys.pushDistributor], p[Keys.pushEndpoint], p[Keys.pushError], p[Keys.pushOff] ?: false),
@@ -213,6 +217,7 @@ class AccountStore(private val context: Context, val slot: Int = 0) : AccountMut
 
 
     suspend fun setAppearance(wahl: String) = dataStore.edit { it[Keys.appearance] = wahl }
+    suspend fun setGrosseAnsicht(an: Boolean) = dataStore.edit { it[Keys.grosseAnsicht] = an }
 
     suspend fun setIntroSeen(stand: Int) = dataStore.edit { it[Keys.introSeen] = stand }
 

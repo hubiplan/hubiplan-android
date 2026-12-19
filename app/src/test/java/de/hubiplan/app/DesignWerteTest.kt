@@ -51,7 +51,7 @@ class DesignWerteTest {
 
     @Test
     fun dateienSindDieselbenWieInDerIosApp() {
-        assertEquals("a9dd61527beb4ee2778f32845efeeb0059975a18e136075ec39e34b48c27fde0", sha256(werteDatei))
+        assertEquals("e875470d443824f48e791dfadae4854b4862c4183081139eae0b42e8c771be39", sha256(werteDatei))
         assertEquals("856e26da5760d165a35744ec1671dbb137f9f74aee396c97f1b803c039299f51", sha256(symbolDatei))
     }
 

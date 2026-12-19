@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
 import de.hubiplan.app.data.Theme
 import de.hubiplan.app.logik.BLACK
 import de.hubiplan.app.logik.DEFAULT_ACCENT
@@ -146,12 +147,14 @@ fun darstellungDunkel(wahl: String, geraetDunkel: Boolean): Boolean = when (wahl
  * nach Hell oder Dunkel fragt, dieselbe Antwort erhält.
  */
 @Composable
-fun HubiplanTheme(theme: Theme?, darstellung: String = "", content: @Composable () -> Unit) {
+fun HubiplanTheme(theme: Theme?, darstellung: String = "", grosseAnsicht: Boolean = false, content: @Composable () -> Unit) {
     val geraet = isSystemInDarkTheme()
     val dark = darstellungDunkel(darstellung, geraet)
     val themed: @Composable () -> Unit = {
         CompositionLocalProvider(LocalBrand provides brandFor(theme, dark)) {
-            MaterialTheme(colorScheme = colorSchemeFor(theme, dark), shapes = HubiShapes, typography = HubiTypography, content = content)
+            MaterialTheme(colorScheme = colorSchemeFor(theme, dark), shapes = HubiShapes, typography = HubiTypography) {
+                GrosseAnsicht(grosseAnsicht, content)
+            }
         }
     }
     if (dark == geraet) {
@@ -164,4 +167,23 @@ fun HubiplanTheme(theme: Theme?, darstellung: String = "", content: @Composable 
         }
         CompositionLocalProvider(androidx.compose.ui.platform.LocalConfiguration provides config, content = themed)
     }
+}
+
+/**
+ * „Große Ansicht“ (V8, Einstellung unter „Mein Konto“): größere Schrift zusätzlich zur Schriftgröße
+ * des Geräts ([schriftFaktor]) und Tippziele von mindestens 56 dp statt 48 dp.
+ */
+@Composable
+private fun GrosseAnsicht(an: Boolean, content: @Composable () -> Unit) {
+    if (!an) {
+        content()
+        return
+    }
+    val dichte = androidx.compose.ui.platform.LocalDensity.current
+    val gross = androidx.compose.ui.unit.Density(dichte.density, schriftFaktor(dichte.fontScale, true))
+    CompositionLocalProvider(
+        androidx.compose.ui.platform.LocalDensity provides gross,
+        androidx.compose.material3.LocalMinimumInteractiveComponentSize provides GROSSE_ANSICHT_ZIEL.dp,
+        content = content,
+    )
 }
