@@ -3,6 +3,7 @@ package de.hubiplan.app
 import de.hubiplan.app.ui.RADIUS
 import de.hubiplan.app.ui.RADIUS_DIALOG
 import de.hubiplan.app.ui.RADIUS_GROSS
+import de.hubiplan.app.ui.RADIUS_KLEIN
 import de.hubiplan.app.ui.Zustand
 import de.hubiplan.app.logik.contrast
 import de.hubiplan.app.ui.datumKaestchen
