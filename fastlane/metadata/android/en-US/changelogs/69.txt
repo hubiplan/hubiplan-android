@@ -1,0 +1,5 @@
+• New bar for everyone: Home, Events, News, Club, Me. Administration is its own workspace with “My work”.
+• Search on Home for areas, events and messages.
+• Widgets “Next event” (with reply) and “Card”.
+• “Large view” setting with bigger text and touch targets.
+• Rounder shapes; events and messages open as a sheet.

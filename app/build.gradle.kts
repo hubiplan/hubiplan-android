@@ -19,8 +19,8 @@ android {
         // Android 11: Entsperren mit starker Biometrie oder Geräte-PIN in einem Systemdialog
         minSdk = 30
         targetSdk = 37
-        versionCode = 68
-        versionName = "1.19.0"
+        versionCode = 69
+        versionName = "1.20.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         testInstrumentationRunnerArguments["additionalTestOutputDir"] = "/sdcard/Android/media/de.hubiplan.app/ui-test-output"
     }
