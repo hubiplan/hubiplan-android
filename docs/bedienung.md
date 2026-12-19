@@ -445,6 +445,19 @@ Unter „Ich › Wettbewerbe“ zeigt „Ranglisten“ die Wettbewerbe so, wie d
 (nur veröffentlichte, Preisplätze oder ganze Rangliste). Laufende Wettbewerbe fragen alle 15
 Sekunden nach einem neuen Stand.
 
+## Kassenmodus am Fest
+
+In „Quittung“ und „Einlass“ der Verwaltung schaltet **Kassenmodus** ein Vollbild ein: ohne
+Reiterleiste, Kopfleiste und Einheitenwahl, der Bildschirm bleibt an. Nach „Fertig“ (und bei
+Zurück) beginnt gleich die nächste Quittung; im Einlass verlässt Zurück die Liste nicht.
+„Kassenmodus beenden“ oben beendet ihn mit einem Tipp. Die Sperre nach 5 Minuten Pause gilt
+weiter und beendet auch den Kassenmodus. Regeln in `logik/Kassenmodus.kt`.
+
+**English:** In the admin “Receipt” and “Check-in” views, **Till mode** switches to full screen
+without tab bar, top bar and unit picker, and keeps the screen on. After “Done” (and on Back) the
+next receipt starts; at check-in, Back does not leave the list. “End till mode” at the top ends
+it with one tap. The lock after 5 minutes without use still applies and also ends till mode.
+
 ## Unterschrift auf dem Display
 
 Beim Unterschreiben passen sich die Aktionsknöpfe dem verfügbaren Platz an. Bei großer Schrift

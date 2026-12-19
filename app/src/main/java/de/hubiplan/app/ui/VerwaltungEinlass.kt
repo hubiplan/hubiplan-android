@@ -67,6 +67,10 @@ fun CheckInScreen(
     eventId: Int,
     errors: AdminErrors,
     onBack: () -> Unit,
+    /** Im Kassenmodus ohne Zurück-Kopf */
+    kasse: Boolean = false,
+    /** Kassenmodus einschalten (null: schon an) */
+    onKassenmodus: (() -> Unit)? = null,
     onOpenInvoice: (Int) -> Unit,
 ) {
     val scope = rememberCoroutineScope()
@@ -139,7 +143,12 @@ fun CheckInScreen(
     }
 
     Column(Modifier.fillMaxSize().padding(Abstand.rand), verticalArrangement = Arrangement.spacedBy(Abstand.klein)) {
-        BackHead(tr("Einlass"), onBack = onBack)
+        if (kasse) {
+            Text(tr("Einlass"), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.asHeading())
+        } else {
+            BackHead(tr("Einlass"), onBack = onBack)
+        }
+        onKassenmodus?.let { KassenmodusKnopf(it) }
         if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
         error?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.announce(urgent = true)) }
         val l = list
