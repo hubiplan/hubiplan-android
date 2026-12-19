@@ -30,6 +30,8 @@ object Kontobereinigung {
         }
         // Noch wartende Zu-/Absagen dieses Kontos verwerfen (C-F02)
         runCatching { RsvpActionReceiver.cancelFor(context, account) }
+        // Widgets zeigen nichts mehr von diesem Konto
+        runCatching { de.hubiplan.app.widget.WidgetSpeicher.leeren(context, RsvpActionReceiver.accountId(account)) }
         runCatching { de.hubiplan.app.data.DeviceTokens.forget(account.token) }
     }
 

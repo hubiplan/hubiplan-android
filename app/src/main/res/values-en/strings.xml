@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_termin_name">Next event</string>
+    <string name="widget_termin_beschreibung">Your next event with accept and decline</string>
+    <string name="widget_ausweis_name">Card</string>
+    <string name="widget_ausweis_beschreibung">Opens your membership card</string>
+</resources>

@@ -47,6 +47,12 @@ Termin und Mitteilung öffnen auf dem Telefon als hohes Blatt über der Liste (`
 true)`); Wischen nach unten, Zurück oder der Pfeil im Blatt schließt es, ein angefangenes Formular
 fragt vorher nach. Ab 840 dp bleiben Liste und Detail nebeneinander.
 
+**Widgets** (`widget/`): „Nächster Termin“ zeigt Titel, Zeit und Ort des nächsten Termins im
+gewählten Zugang; ist eine Rückmeldung erbeten, stehen „Zusagen“ und „Absagen“ darunter (gesendet
+wie aus der Benachrichtigung, ohne Netz später). „Ausweis“ öffnet den Ausweis und zeigt weder Namen
+noch Mitgliedsnummer. Den Stand schreibt die App beim Laden der Termine und beim Abgleich im
+Hintergrund; beim Abmelden wird er geleert. Antworten und Öffnen prüfen den Startschlüssel der App.
+
 **English:** The bar at the bottom (at the side on tablets) has the same five tabs for everyone,
 with short single-line labels: **Start**, **Events**, **News** (messages, pinboard, surveys),
 **Club** (taking part, sheet music, tasks, meetings, documents) and **Me** (ID card, money, my
@@ -62,6 +68,9 @@ messages on the device; at most five hits per group.
 
 On phones, an event or message opens as a tall sheet over the list; swiping down, Back or the
 arrow in the sheet closes it, and a started form asks first.
+
+**Widgets**: “Next event” shows the next event of the selected access with accept and decline
+when a reply is requested; “Card” opens the membership card without showing name or number.
 
 ## Konten ohne Mitgliederbereich
 

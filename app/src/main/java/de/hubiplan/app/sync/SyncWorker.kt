@@ -75,6 +75,16 @@ class SyncWorker(context: Context, params: WorkerParameters) : CoroutineWorker(c
                 }
                 val now = OffsetDateTime.now()
                 items.filter { it.needsRsvpReminder(now) }.forEach { hints += Triple(access.id, it, access.title) }
+                // Widgets: gewählter Zugang des gerade gewählten Kontos
+                val gewaehlt = account.selectedAccess ?: me.portal.firstOrNull()?.id
+                if (store.slot == (applicationContext as HubiplanApp).accounts.active.value && access.id == gewaehlt) {
+                    store.ifCurrent(account) {
+                        de.hubiplan.app.widget.WidgetSpeicher.schreiben(
+                            applicationContext,
+                            de.hubiplan.app.widget.WidgetRegeln.stand(store.slot, RsvpActionReceiver.accountId(account), access.id, access.title, items, now),
+                        )
+                    }
+                }
             }
             // Noten: Mappen abgleichen, Verwaistes löschen, am Vortag über WLAN vorladen
             // (ohne Kontosperre: das Laden kann dauern und soll keinen Kontowechsel aufhalten)
