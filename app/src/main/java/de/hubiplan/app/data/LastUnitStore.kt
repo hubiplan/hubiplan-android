@@ -19,9 +19,24 @@ object LastUnitStore {
         prefs(context).edit().putString(key(accountKey), unitKey).apply()
     }
 
-    /** Abmelden: gemerkte Einheit dieses Kontos vergessen. */
+    private fun reiterKey(accountKey: String, unitKey: String) = "reiter:${LocalAccountData.id(accountKey)}:$unitKey"
+
+    /** Zuletzt genutzter Reiter der Verwaltung je Konto und Einheit („Bereich merken“). */
+    fun reiter(context: Context, accountKey: String, unitKey: String): String? =
+        prefs(context).getString(reiterKey(accountKey, unitKey), null)
+
+    fun putReiter(context: Context, accountKey: String, unitKey: String, reiter: String) {
+        prefs(context).edit().putString(reiterKey(accountKey, unitKey), reiter).apply()
+    }
+
+    /** Abmelden: gemerkte Einheit und Reiter dieses Kontos vergessen. */
     fun forget(context: Context, accountKey: String) {
-        prefs(context).edit().remove(key(accountKey)).apply()
+        val p = prefs(context)
+        val reiter = "reiter:${LocalAccountData.id(accountKey)}:"
+        p.edit().apply {
+            remove(key(accountKey))
+            p.all.keys.filter { it.startsWith(reiter) }.forEach(::remove)
+        }.apply()
     }
 
     /** Start-Einheit: die gemerkte, solange es sie noch gibt, sonst die erste. */

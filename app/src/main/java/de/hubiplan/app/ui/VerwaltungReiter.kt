@@ -82,6 +82,16 @@ internal fun verwaltungsModus(verwaltungAllein: Boolean, tab: Tab, adminVisible:
 internal fun nurVerwaltung(meGeladen: Boolean, zugaenge: Int, adminVisible: Boolean): Boolean =
     meGeladen && zugaenge == 0 && adminVisible
 
+/**
+ * „Bereich merken“ (Teile aus Konzept C): Die Verwaltung öffnet im zuletzt genutzten Reiter.
+ * „Ich“ zählt nicht, das ist kein Bereich der Verwaltung. Gibt es den gemerkten Reiter nicht
+ * mehr (Rechte geändert), gilt [gewaehlterReiter].
+ */
+internal fun merkbarerReiter(key: String): Boolean = key != REITER_ICH
+
+/** Reiter beim Öffnen der Verwaltung: der gemerkte, sonst „Zu tun“. */
+internal fun startReiter(gemerkt: String?): String = gemerkt?.takeIf(::merkbarerReiter) ?: REITER_START
+
 /** Gewählter Reiter, solange es ihn gibt; sonst „Start“. */
 internal fun gewaehlterReiter(reiter: List<VerwaltungReiter>, key: String): VerwaltungReiter? =
     reiter.firstOrNull { it.key == key } ?: reiter.firstOrNull()
