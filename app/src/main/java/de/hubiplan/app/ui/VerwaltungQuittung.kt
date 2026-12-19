@@ -323,6 +323,10 @@ fun ReceiptScreen(
     errors: AdminErrors,
     onBack: () -> Unit,
     onChanged: OnChanged,
+    /** Im Kassenmodus ohne Zurück-Kopf; „Fertig“ führt zur nächsten Quittung */
+    kasse: Boolean = false,
+    /** Kassenmodus einschalten (null: schon an oder nicht angeboten) */
+    onKassenmodus: (() -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -509,8 +513,9 @@ fun ReceiptScreen(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(Abstand.rand),
         verticalArrangement = Arrangement.spacedBy(Abstand.klein),
     ) {
-        BackHead(enabled = !busy, onBack = onBack)
+        if (!kasse) BackHead(enabled = !busy, onBack = onBack)
         Text(tr("Quittung"), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.asHeading())
+        onKassenmodus?.let { KassenmodusKnopf(it) }
         if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
         error?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.announce(urgent = true)) }
 

@@ -49,6 +49,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.setValue
@@ -62,6 +63,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import de.hubiplan.app.tr
 import de.hubiplan.app.trn
+import de.hubiplan.app.logik.Kassenmodus
 import de.hubiplan.app.logik.formatSince
 import de.hubiplan.app.logik.problem
 
@@ -345,8 +347,16 @@ private fun MainScreenContent(main: Screen.Main, vm: AppViewModel, leave: FormLe
     val barScale = remember(tabs.map { it.short }, vReiter.map { it.label }) { mutableFloatStateOf(1f) }
     @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
     val tastaturOffen = WindowInsets.isImeVisible
+    // Kassenmodus am Fest (V9): ohne Leiste und Kopf, Bildschirm bleibt an
+    val kasse by vm.verwaltung.kassenmodus.collectAsStateWithLifecycle()
+    val ansicht = androidx.compose.ui.platform.LocalView.current
+    DisposableEffect(kasse) {
+        ansicht.keepScreenOn = kasse != null
+        onDispose { ansicht.keepScreenOn = false }
+    }
     NavigationSuiteScaffold(
         layoutType = when {
+            !Kassenmodus.zeigtLeiste(kasse) -> androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType.None
             wide -> androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType.NavigationRail
             // Beim Tippen keine Reiterleiste über der Tastatur: Die Maske braucht den Platz
             tastaturOffen -> androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType.None
@@ -409,7 +419,7 @@ private fun MainScreenContent(main: Screen.Main, vm: AppViewModel, leave: FormLe
     ) {
         Column(Modifier.fillMaxSize()) {
             val inBrand = kopfInVereinsfarbe(tab, detail != null)
-            TopAppBar(
+            if (Kassenmodus.zeigtLeiste(kasse)) TopAppBar(
                 // In der Verwaltung nicht den persönlichen Zugang als Kopf zeigen; welche Einheit
                 // verwaltet wird, steht darunter (UX-Audit 31.10. A04)
                 title = {

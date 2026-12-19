@@ -21,6 +21,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import de.hubiplan.app.logik.KassenMerker
+import de.hubiplan.app.logik.KassenOrt
 import de.hubiplan.app.logik.userText
 
 /** Verwaltung in der App (Schritt A8). [token] ist der entsperrte Vorstandsschlüssel im Speicher. */
@@ -93,8 +94,18 @@ class Verwaltungszugang(
     /** Letzter Stand des Kassenbuchs, nur im Arbeitsspeicher (Drehen, ohne Netz). */
     val kassenMerker = KassenMerker()
 
+    private val _kassenmodus = MutableStateFlow<KassenOrt?>(null)
+
+    /** Kassenmodus am Fest (V9): Quittung oder Einlass im Vollbild; null = aus. */
+    val kassenmodus: StateFlow<KassenOrt?> = _kassenmodus
+
+    fun kassenmodusSetzen(ort: KassenOrt?) {
+        _kassenmodus.value = ort
+    }
+
     /** Verwaltungszustand verwerfen: anderes Konto gewählt oder Konto entfernt. */
     fun reset() {
+        _kassenmodus.value = null
         kassenMerker.vergessen()
         adminGeneration++
         _state.value = AdminState()
@@ -284,6 +295,7 @@ class Verwaltungszugang(
     /** Nach mehr als 5 Minuten ohne Verwaltung: Schlüssel aus dem Speicher nehmen (neu entsperren). */
     fun checkIdle() {
         if (_state.value.token != null && idle()) {
+            _kassenmodus.value = null
             _state.value = _state.value.copy(token = null)
         }
     }
@@ -309,6 +321,7 @@ class Verwaltungszugang(
 
     /** Verwaltung sofort sperren (Bildschirm aus, Telefon gesperrt). */
     fun lockNow() {
+        _kassenmodus.value = null
         if (_state.value.token != null) _state.value = _state.value.copy(token = null)
     }
 
@@ -319,6 +332,7 @@ class Verwaltungszugang(
      */
     fun use() {
         if (_state.value.token == null || idle()) {
+            _kassenmodus.value = null
             _state.value = _state.value.copy(token = null)
             throw ApiException(ADMIN_IDLE, tr("Die Verwaltung wurde nach 5 Minuten Pause gesperrt. Bitte neu entsperren."))
         }

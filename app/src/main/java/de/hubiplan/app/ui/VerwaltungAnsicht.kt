@@ -41,6 +41,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -73,6 +74,9 @@ import de.hubiplan.app.data.serverLink
 import kotlinx.coroutines.launch
 import de.hubiplan.app.tr
 import de.hubiplan.app.logik.BILLING_EDIT
+import de.hubiplan.app.logik.KassenOrt
+import de.hubiplan.app.logik.KassenZurueck
+import de.hubiplan.app.logik.Kassenmodus
 import de.hubiplan.app.logik.FINANCE_EDIT
 import de.hubiplan.app.logik.MEMBERS_EDIT
 import de.hubiplan.app.logik.canMeetingAttendance
@@ -370,6 +374,26 @@ private fun AdminHome(
             if (ort.zurueck(home)) reload++
         }
     }
+    // Kassenmodus (V9): endet mit einem Tipp, mit der Sperre oder wenn Kasse/Einlass zu ist
+    val kasse by vm.verwaltung.kassenmodus.collectAsStateWithLifecycle()
+    val adminState by vm.admin.collectAsStateWithLifecycle()
+    var naechsteQuittung by remember { mutableIntStateOf(0) }
+    val quittungOffen = ort.newReceipt
+    val einlassOffen = ort.eventId != null && ort.checkInOpen
+    LaunchedEffect(kasse, adminState.token != null, quittungOffen, einlassOffen) {
+        if (kasse != null && !Kassenmodus.bleibtAn(kasse, adminState.token != null, quittungOffen, einlassOffen)) {
+            vm.verwaltung.kassenmodusSetzen(null)
+        }
+    }
+    DisposableEffect(Unit) { onDispose { vm.verwaltung.kassenmodusSetzen(null) } }
+    // Zurück verlässt den Kassenmodus nicht: Quittung beginnt neu, Einlass bleibt (Rechnung schließt)
+    androidx.activity.compose.BackHandler(enabled = kasse != null) {
+        when (Kassenmodus.zurueck(kasse)) {
+            KassenZurueck.NAECHSTE -> requestLeave { naechsteQuittung++ }
+            KassenZurueck.BLEIBEN -> ort.invoiceId = null
+            KassenZurueck.VERLASSEN -> Unit
+        }
+    }
     val pendingTodo by vm.openTodo.collectAsStateWithLifecycle()
     LaunchedEffect(pendingTodo, leave?.busy) {
         val pending = pendingTodo ?: return@LaunchedEffect
@@ -435,17 +459,21 @@ private fun AdminHome(
 
     Scaffold(snackbarHost = { SnackbarHost(snackbar) }) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
-            UnitPicker(units, unit) { picked ->
-                if (picked.key != unit.key) {
-                    requestLeave {
-                        unitKey = picked.key
-                        LastUnitStore.put(context, accountKey, picked.key)
+            if (kasse != null) {
+                KassenStreifen { vm.verwaltung.kassenmodusSetzen(null) }
+            } else {
+                UnitPicker(units, unit) { picked ->
+                    if (picked.key != unit.key) {
+                        requestLeave {
+                            unitKey = picked.key
+                            LastUnitStore.put(context, accountKey, picked.key)
+                        }
                     }
                 }
             }
             val current = ort.section
             // Bereich: Pfeil zurück zur Übersicht und Name des Bereichs in der Kopfleiste (A-01)
-            if (!nested && current != null && current != home) BackHead(current.label) { requestLeave { ort.section = home } }
+            if (kasse == null && !nested && current != null && current != home) BackHead(current.label) { requestLeave { ort.section = home } }
             HorizontalDivider()
             cardError?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.announce(urgent = true).padding(Abstand.rand)) }
             val open = ort.member
@@ -517,7 +545,22 @@ private fun AdminHome(
                         ort.invoiceId = null
                         reload++
                     }, onChanged = onChanged)
-                    ort.newReceipt -> ReceiptScreen(client, unit.name, receiptStore, errors, onBack = { requestLeave { ort.newReceipt = false; reload++ } }, onChanged = onChanged)
+                    ort.newReceipt -> key(naechsteQuittung) {
+                        ReceiptScreen(
+                            client, unit.name, receiptStore, errors,
+                            onBack = {
+                                if (kasse == KassenOrt.QUITTUNG) requestLeave { naechsteQuittung++ }
+                                else requestLeave { ort.newReceipt = false; reload++ }
+                            },
+                            onChanged = onChanged,
+                            kasse = kasse == KassenOrt.QUITTUNG,
+                            onKassenmodus = if (kasse == null) {
+                                { vm.verwaltung.kassenmodusSetzen(KassenOrt.QUITTUNG) }
+                            } else {
+                                null
+                            },
+                        )
+                    }
                     ort.newBooking -> BookingForm(client, unit.name, drafts, errors, onBack = { requestLeave { ort.newBooking = false } }) { text ->
                         ort.newBooking = false
                         reload++
@@ -531,7 +574,16 @@ private fun AdminHome(
                         ort.eventStart = null
                         onChanged(text, changeSet)
                     }
-                    openEvent != null && ort.checkInOpen -> CheckInScreen(client, openEvent, errors, onBack = { ort.checkInOpen = false }) {
+                    openEvent != null && ort.checkInOpen -> CheckInScreen(
+                        client, openEvent, errors,
+                        onBack = { ort.checkInOpen = false },
+                        kasse = kasse == KassenOrt.EINLASS,
+                        onKassenmodus = if (kasse == null) {
+                            { vm.verwaltung.kassenmodusSetzen(KassenOrt.EINLASS) }
+                        } else {
+                            null
+                        },
+                    ) {
                         ort.invoiceId = it
                     }
                     openEvent != null -> EventScreen(client, openEvent, ort.eventStart, errors, onBack = {
