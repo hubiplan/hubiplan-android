@@ -27,18 +27,22 @@ import java.time.OffsetDateTime
 import java.time.ZoneId
 
 /*
- * Design „Frisch“ (wie die Weboberfläche von HUBIplan): ruhige, wenig gerundete Formen,
- * Zustände als Abzeichen in den Zustandsfarben der Weboberfläche und ein Datumskästchen
- * vor Terminen. Die Werte folgen frontend/src/theme/theme.css.
+ * Design „Frisch“: Zustände als Abzeichen in den Zustandsfarben der Weboberfläche und ein
+ * Datumskästchen vor Terminen. Farben folgen frontend/src/theme/theme.css; die Formen sind
+ * seit der Oberfläche „Heute und Verein“ runder als im Browser, wie es Material 3 auf dem
+ * Telefon vorsieht (werte.json: radius).
  */
 
-/** Rundungen in dp wie in der Weboberfläche (--radius 6, --radius-lg 8). */
-const val RADIUS_KLEIN = 4
-const val RADIUS = 6
-const val RADIUS_GROSS = 8
-const val RADIUS_DIALOG = 12
+/** Rundungen in dp (werte.json: radius): Abzeichen, Felder und Kästchen, Karten, Blätter. */
+const val RADIUS_KLEIN = 8
+const val RADIUS = 12
+const val RADIUS_GROSS = 20
+const val RADIUS_DIALOG = 28
 
-/** Formen für Karten, Felder, Chips, Menüs und Dialoge; Knöpfe behalten die Form von Material. */
+/**
+ * Formen für Felder und Chips (8), Menüs (12), Karten (20) sowie Dialoge und Blätter (28);
+ * Knöpfe behalten die volle Rundung von Material.
+ */
 val HubiShapes = Shapes(
     extraSmall = RoundedCornerShape(RADIUS_KLEIN.dp),
     small = RoundedCornerShape(RADIUS.dp),

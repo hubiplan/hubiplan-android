@@ -51,7 +51,7 @@ class DesignWerteTest {
 
     @Test
     fun dateienSindDieselbenWieInDerIosApp() {
-        assertEquals("71a23db6b4ddb235ae484df94d9d7cc57b47b315763390b0f24625023e388381", sha256(werteDatei))
+        assertEquals("a9dd61527beb4ee2778f32845efeeb0059975a18e136075ec39e34b48c27fde0", sha256(werteDatei))
         assertEquals("856e26da5760d165a35744ec1671dbb137f9f74aee396c97f1b803c039299f51", sha256(symbolDatei))
     }
 
@@ -196,5 +196,15 @@ class DesignWerteTest {
         val akzent = requireNotNull(parseHexColor(obj("marke").getValue("akzent").jsonPrimitive.content))
         val dunkleSchrift = requireNotNull(parseHexColor(obj("neutral", "hell").getValue("onSurface").jsonPrimitive.content))
         assertTrue("Akzent mit dunkler Schrift", contrast(akzent, dunkleSchrift) >= 4.5)
+    }
+
+    /** Regel aus docs/gestaltung.md: `outline` ist eine Randfarbe und nie Schrift (M-01). */
+    @Test
+    fun outlineNieAlsSchrift() {
+        val muster = Regex("""color\s*=\s*MaterialTheme\.colorScheme\.outline(?!Variant)""")
+        val funde = File("src/main/java/de/hubiplan/app").walkTopDown().filter { it.extension == "kt" }
+            .flatMap { f -> f.readLines().withIndex().filter { muster.containsMatchIn(it.value) }.map { "${f.name}:${it.index + 1}" } }
+            .toList()
+        assertTrue("outline als Schriftfarbe: $funde", funde.isEmpty())
     }
 }

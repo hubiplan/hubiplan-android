@@ -100,7 +100,7 @@ fun SymbolKopf(symbol: ImageVector, modifier: Modifier = Modifier) {
     Box(
         modifier
             .size(SYMBOLKOPF.dp)
-            .background(getoenteFlaeche(), RoundedCornerShape(RADIUS_GROSS.dp))
+            .background(getoenteFlaeche(), RoundedCornerShape(RADIUS.dp))
             .clearAndSetSemantics { },
         contentAlignment = Alignment.Center,
     ) {
@@ -233,7 +233,7 @@ fun Platzhalter(ansage: String, modifier: Modifier = Modifier, zeilen: Int = 3) 
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(Abstand.mittel),
             ) {
-                Box(Modifier.size(SYMBOLKOPF.dp).background(farbe, RoundedCornerShape(RADIUS_GROSS.dp)))
+                Box(Modifier.size(SYMBOLKOPF.dp).background(farbe, RoundedCornerShape(RADIUS.dp)))
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Abstand.klein)) {
                     Box(Modifier.fillMaxWidth(0.6f).height(14.dp).background(farbe, RoundedCornerShape(RADIUS_KLEIN.dp)))
                     Box(Modifier.fillMaxWidth(0.4f).height(12.dp).background(farbe, RoundedCornerShape(RADIUS_KLEIN.dp)))
