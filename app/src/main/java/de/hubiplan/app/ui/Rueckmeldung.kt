@@ -1,7 +1,6 @@
 package de.hubiplan.app.ui
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -154,12 +153,10 @@ fun PullableArea(center: Boolean = false, content: @Composable ColumnScope.() ->
     }
 }
 
-/** Wie [Message], aber in einer [PullableArea]. */
+/** Leere Liste als [Leerzustand] (Symbol und Satz) in einer [PullableArea]. */
 @Composable
-fun PullableMessage(text: String) {
-    PullableArea(center = true) {
-        Box(Modifier.padding(Abstand.gross)) { Text(text, style = MaterialTheme.typography.bodyLarge) }
-    }
+fun PullableMessage(text: String, symbol: Strich = Strich.INFO) {
+    PullableArea(center = true) { Leerzustand(strichsymbol(symbol), text) }
 }
 
 /**
@@ -237,6 +234,7 @@ fun <T> LoadableList(
     state: Loadable<T>,
     empty: String,
     isEmpty: (T) -> Boolean,
+    emptySymbol: Strich = Strich.INFO,
     header: @Composable ColumnScope.() -> Unit = {},
     content: @Composable (T) -> Unit,
 ) {
@@ -254,7 +252,7 @@ fun <T> LoadableList(
                     } else {
                         state.loadedAt?.let { FreshnessLine(it, state::refresh) }
                     }
-                    if (isEmpty(value)) PullableMessage(empty) else content(value)
+                    if (isEmpty(value)) PullableMessage(empty, emptySymbol) else content(value)
                 }
             }
         }

@@ -34,10 +34,11 @@ class DesignFrischTest {
     }
 
     @Test
-    fun rundungenWieInDerWeboberflaeche() {
-        assertEquals(6, RADIUS)
-        assertEquals(8, RADIUS_GROSS)
-        assertTrue(RADIUS_DIALOG <= 12)
+    fun rundungenStufenSichAb() {
+        // Abzeichen < Felder < Karten < Blätter, damit Verschachteltes nicht runder ist als sein Rahmen
+        assertTrue(RADIUS_KLEIN < RADIUS && RADIUS < RADIUS_GROSS && RADIUS_GROSS < RADIUS_DIALOG)
+        assertEquals(20, RADIUS_GROSS)
+        assertEquals(28, RADIUS_DIALOG)
         val theme = File("src/main/java/de/hubiplan/app/ui/Theme.kt").readText()
         assertTrue("shapes = HubiShapes" in theme)
     }

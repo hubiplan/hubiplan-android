@@ -99,7 +99,7 @@ fun EventsPane(access: PortalAccess, vm: AppViewModel, open: String? = null, onO
         onBack = { selected = null },
         emptyDetail = tr("Termin auswählen"),
         list = {
-            LoadableList(events, empty = tr("Keine anstehenden Termine."), isEmpty = { it.isEmpty() }) { list ->
+            LoadableList(events, empty = tr("Keine anstehenden Termine."), isEmpty = { it.isEmpty() }, emptySymbol = Strich.TERMINE) { list ->
                 val offen = list.count(::wartetAufAntwort)
                 // Der Filter fällt weg, sobald nichts mehr offen ist
                 val gezeigt = if (nurOffene && offen > 0) list.filter(::wartetAufAntwort) else list

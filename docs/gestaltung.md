@@ -29,6 +29,18 @@ Gemessen und im Test festgehalten (`DesignWerteTest.farbpaareHaltenDenKontrast`,
 - Die Akzentfarbe (`marke.akzent`) nur als Fläche mit dunkler Schrift, nie als Schrift oder
   Symbol auf hellem Grund.
 
+## Formen
+
+Rundungen aus `werte.json` (`radius`), seit der Oberfläche „Heute und Verein“ runder als im
+Browser, wie Material 3 es auf dem Telefon vorsieht: Abzeichen und Eingabefelder 8, Symbolköpfe,
+Datumskästchen und Menüs 12, Karten 20, Dialoge und Blätter 28; Knöpfe sind voll gerundet. Was in
+etwas anderem liegt, ist nie runder als sein Rahmen.
+
+## Leere Listen
+
+Eine leere Liste zeigt `Leerzustand`: ein Symbol des Bereichs und einen Satz, wahlweise den
+nächsten Schritt. `LoadableList` nimmt das Symbol als `emptySymbol`.
+
 ## Schrift
 
 Inter (SIL Open Font License 1.1) als variable Schrift in `app/src/main/res/font/inter.ttf`,

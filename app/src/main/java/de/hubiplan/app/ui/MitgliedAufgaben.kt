@@ -111,6 +111,7 @@ private fun MemberTaskList(api: Api, access: Int, selected: Int?, server: String
                 todos,
                 empty = tr("Keine Aufgaben in dieser Ansicht."),
                 isEmpty = { rows -> rows.none { (it.status == "done") == done } },
+                emptySymbol = Strich.AUFGABEN,
                 header = {
                     Text(tr("Aufgaben"), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.asHeading().padding(Abstand.rand))
                     switch?.invoke()

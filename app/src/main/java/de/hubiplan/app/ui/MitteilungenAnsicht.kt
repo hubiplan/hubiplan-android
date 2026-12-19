@@ -78,6 +78,7 @@ fun CircularsPane(access: PortalAccess, vm: AppViewModel, kopf: @Composable () -
                 circulars,
                 empty = tr("Noch keine Mitteilungen."),
                 isEmpty = { it.isEmpty() },
+                emptySymbol = Strich.MITTEILUNG,
                 header = {
                     kopf()
                     if (canSend) {
