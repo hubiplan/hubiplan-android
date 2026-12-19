@@ -34,6 +34,8 @@ Hinweise zum Stil:
   `ueberweisung`), **technische Begriffe englisch** (`view`, `serializer`, `cache`, `retry`).
   Das gilt für neue Namen; bestehende werden nicht eigens umbenannt, nur wenn ohnehin an der
   Stelle gearbeitet wird.
+- Fremde Dateien (Schriften, Bilder, übernommener Code) mit Rechteinhaber und Lizenz in
+  `REUSE.toml` eintragen; `reuse lint` prüft das (REUSE 3.3, Lizenztexte in `LICENSES/`).
 - **Keine proprietären Google-Dienste in `foss`**: Firebase und Play-Dienste nur in `play`
   (`app/src/play/`). Freie Bibliotheken unter Apache-2.0 (z. B. AndroidX) sind in Ordnung.
 - Die App spricht nur mit der HUBIplan-Instanz des Mitglieds (`/api/app/v1/`,
