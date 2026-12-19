@@ -9,7 +9,11 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -19,21 +23,26 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.hubiplan.app.data.ApiException
+import de.hubiplan.app.data.CircularItem
 import de.hubiplan.app.data.Occurrence
 import de.hubiplan.app.data.PortalAccess
 import de.hubiplan.app.data.StartTodo
 import de.hubiplan.app.tr
 import de.hubiplan.app.trn
 import java.time.LocalDate
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import de.hubiplan.app.logik.formatWhen
 import de.hubiplan.app.logik.problem
 
@@ -135,8 +144,11 @@ internal fun StartPane(
     onTab: (Tab) -> Unit,
     onTermin: (String) -> Unit,
     onBereich: (IchBereich) -> Unit,
+    aufgaben: Boolean = false,
+    noten: Boolean = false,
 ) {
     val start = remember(access.id) { Loadable<StartInhalt>() }
+    var anfrage by rememberSaveable(access.id) { mutableStateOf("") }
     BeiRueckkehr(start::reload)
     LaunchedEffect(access.id, start.tick) {
         val api = vm.api() ?: return@LaunchedEffect
@@ -160,6 +172,38 @@ internal fun StartPane(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(Abstand.rand),
             verticalArrangement = Arrangement.spacedBy(Abstand.mittel),
         ) {
+            OutlinedTextField(
+                value = anfrage,
+                onValueChange = { anfrage = it },
+                label = { Text(tr("In der App suchen")) },
+                leadingIcon = { Icon(strichsymbol(Strich.SUCHE), contentDescription = null) },
+                trailingIcon = {
+                    if (anfrage.isNotEmpty()) {
+                        IconButton(onClick = { anfrage = "" }) {
+                            Icon(strichsymbol(Strich.SCHLIESSEN), contentDescription = tr("Suche leeren"))
+                        }
+                    }
+                },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                modifier = Modifier.fillMaxWidth(),
+            )
+            if (sucht(anfrage)) {
+                StartSuche(
+                    access, vm, anfrage,
+                    ziele = remember(access, aufgaben, noten) { suchZiele(ichBereiche(access), aufgaben, noten, access.hasCard) },
+                    onZiel = { ziel ->
+                        when (ziel) {
+                            is SuchZiel.Bereich -> onBereich(ziel.bereich)
+                            SuchZiel.Aufgaben -> onTab(Tab.AUFGABEN)
+                            SuchZiel.Noten -> onTab(Tab.NOTEN)
+                            SuchZiel.Ausweis -> vm.openCard()
+                        }
+                    },
+                    onTermin = onTermin,
+                )
+                return@Column
+            }
             // Einmal je Konto: was sich mit der neuen Oberfläche geändert hat
             if (zeigtEinfuehrung(settings.introSeen)) {
                 Einfuehrung(onClose = { vm.einstellungen.setIntroSeen(EINFUEHRUNG_STAND) })
@@ -213,6 +257,89 @@ internal fun StartPane(
             }
         }
     }
+}
+
+/** So weit voraus lädt die Suche Termine, wenn noch keine auf dem Gerät liegen (wie „Termine“). */
+private const val SUCHE_TAGE = 400L
+
+/**
+ * Treffer der Suche (V6) in den Daten auf dem Gerät: Bereiche, die zuletzt geladenen Termine und
+ * Mitteilungen. Liegen noch keine Termine vor, lädt sie die Suche einmal.
+ */
+@Composable
+private fun StartSuche(
+    access: PortalAccess,
+    vm: AppViewModel,
+    anfrage: String,
+    ziele: List<SuchZiel>,
+    onZiel: (SuchZiel) -> Unit,
+    onTermin: (String) -> Unit,
+) {
+    var termine by remember(access.id) { mutableStateOf<List<Occurrence>?>(null) }
+    var mitteilungen by remember(access.id) { mutableStateOf<List<CircularItem>>(emptyList()) }
+    LaunchedEffect(access.id) {
+        val store = vm.offlineStore()
+        val gespeichert = withContext(Dispatchers.IO) { store?.events(access.id)?.items to store?.circulars(access.id)?.items }
+        mitteilungen = gespeichert.second.orEmpty()
+        termine = gespeichert.first.orEmpty()
+        if (gespeichert.first.isNullOrEmpty()) {
+            val api = vm.api() ?: return@LaunchedEffect
+            val heute = LocalDate.now()
+            still(vm) { api.events(access.id, heute.toString(), heute.plusDays(SUCHE_TAGE).toString()) }?.let {
+                vm.eventsLoaded(access.id, it)
+                termine = it
+            }
+        }
+    }
+    val ergebnis = remember(anfrage, ziele, termine, mitteilungen) { appSuche(anfrage, ziele, termine.orEmpty(), mitteilungen) }
+    if (ergebnis.leer) {
+        Karte { Leerzustand(strichsymbol(Strich.SUCHE), tr("Nichts gefunden.")) }
+        return
+    }
+    if (ergebnis.ziele.isNotEmpty()) {
+        Abschnittstitel(tr("Bereiche"))
+        Karte {
+            ergebnis.ziele.forEachIndexed { i, ziel ->
+                if (i > 0) ZeilenTrenner()
+                Zeile(zielTitel(ziel), symbol = strichsymbol(zielSymbol(ziel)), onClick = { onZiel(ziel) })
+            }
+        }
+    }
+    if (ergebnis.termine.isNotEmpty()) {
+        Abschnittstitel(tr("Termine"))
+        Karte {
+            ergebnis.termine.forEachIndexed { i, termin ->
+                if (i > 0) ZeilenTrenner()
+                Zeile(
+                    termin.title,
+                    detail = formatWhen(termin.startsAt, termin.endsAt, termin.allDay),
+                    symbol = strichsymbol(Strich.TERMINE),
+                    onClick = { onTermin(termin.key) },
+                )
+            }
+        }
+    }
+    if (ergebnis.mitteilungen.isNotEmpty()) {
+        Abschnittstitel(tr("Mitteilungen"))
+        Karte {
+            ergebnis.mitteilungen.forEachIndexed { i, mitteilung ->
+                if (i > 0) ZeilenTrenner()
+                Zeile(
+                    mitteilung.subject,
+                    detail = mitteilung.sender.ifBlank { null },
+                    symbol = strichsymbol(Strich.MITTEILUNG),
+                    onClick = { vm.openCircular(vm.activeSlot.value, access.id, mitteilung.id) },
+                )
+            }
+        }
+    }
+}
+
+private fun zielSymbol(ziel: SuchZiel): Strich = when (ziel) {
+    is SuchZiel.Bereich -> ichSymbol(ziel.bereich)
+    SuchZiel.Aufgaben -> Strich.AUFGABEN
+    SuchZiel.Noten -> Strich.NOTEN
+    SuchZiel.Ausweis -> Strich.AUSWEIS
 }
 
 private suspend fun <T> still(vm: AppViewModel, block: suspend () -> T): T? = try {

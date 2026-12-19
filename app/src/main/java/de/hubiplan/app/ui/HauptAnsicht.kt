@@ -519,6 +519,8 @@ private fun MainScreenContent(main: Screen.Main, vm: AppViewModel, leave: FormLe
                                 }
                             }
                         },
+                        aufgaben = tasksVisible,
+                        noten = notesVisible,
                     )
                     access != null && tab == Tab.TERMINE -> EventsPane(access, vm, open = terminRequest, onOpened = { terminRequest = null })
                     access != null && tab == Tab.MITTEILUNGEN -> NeuesPane(access, vm, request = neuesRequest, onRequestHandled = { neuesRequest = null })

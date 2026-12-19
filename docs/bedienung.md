@@ -39,6 +39,10 @@ ebenfalls eine Ebene zurück, aus Noten und Aufgaben zu „Verein“ und aus jed
 quer) stehen Liste und Detail nebeneinander. Aufbau und Gestaltung im Einzelnen:
 [gestaltung.md](gestaltung.md).
 
+Oben auf „Start“ sucht **In der App suchen** ab zwei Zeichen in den Bereichen der App (auch über
+Stichworte, etwa „Protokoll“ für Versammlungen), in den zuletzt geladenen Terminen und in den
+Mitteilungen auf dem Gerät; je Gruppe höchstens fünf Treffer. Regeln in `ui/AppSuche.kt`.
+
 **English:** The bar at the bottom (at the side on tablets) has the same five tabs for everyone,
 with short single-line labels: **Start**, **Events**, **News** (messages, pinboard, surveys),
 **Club** (taking part, sheet music, tasks, meetings, documents) and **Me** (ID card, money, my
@@ -47,6 +51,10 @@ do**, the areas of your rights and **Member** to switch back. Every detail view 
 title in the top bar; system back goes up one level, from sheet music and tasks to “Club” and from
 any other tab to “Start”. From
 840 dp (tablet landscape) list and detail sit side by side.
+
+At the top of “Start”, **Search the app** searches from two characters on in the app's areas
+(also by keywords such as “minutes” for meetings), the most recently loaded events and the
+messages on the device; at most five hits per group.
 
 ## Konten ohne Mitgliederbereich
 
