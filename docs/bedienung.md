@@ -28,7 +28,9 @@ in” likewise shows a hint next to empty fields. Both buttons are only disabled
 Die Leiste unten (auf dem Tablet seitlich) hat für alle dieselben fünf Reiter mit kurzen,
 einzeiligen Beschriftungen: **Start**, **Termine**, **Neues** (Mitteilungen, Pinnwand, Umfragen),
 **Verein** (Mitmachen, Noten, Aufgaben, Versammlungen, Dokumente) und **Ich** (Ausweis, Geld,
-Meine Daten). Die **Verwaltung** öffnet das Symbol im Kopf. Bei großer Schrift werden die
+Meine Daten). Das Symbol **Verwaltung** im Kopf wechselt in den Arbeitsbereich Verwaltung: Die
+Leiste zeigt dann **Zu tun**, die Bereiche der Rechte wie bei Konten ohne Mitgliederbereich und
+**Mitglied**, das zurückführt; Zurück führt aus „Zu tun“ ebenfalls zurück. Bei großer Schrift werden die
 Beschriftungen bei Bedarf etwas kleiner statt umzubrechen. Der aktive Reiter ist farbig
 hinterlegt; in Noten und Aufgaben ist es „Verein“. In jeder Detailansicht stehen der Pfeil zurück
 und der Titel oben in der Kopfleiste; System-Zurück führt
@@ -40,7 +42,8 @@ quer) stehen Liste und Detail nebeneinander. Aufbau und Gestaltung im Einzelnen:
 **English:** The bar at the bottom (at the side on tablets) has the same five tabs for everyone,
 with short single-line labels: **Start**, **Events**, **News** (messages, pinboard, surveys),
 **Club** (taking part, sheet music, tasks, meetings, documents) and **Me** (ID card, money, my
-data). **Admin** opens from the icon in the top bar. Every detail view shows the back arrow and
+data). The **Admin** icon in the top bar switches to the admin workspace with its own bar: **To
+do**, the areas of your rights and **Member** to switch back. Every detail view shows the back arrow and
 title in the top bar; system back goes up one level, from sheet music and tasks to “Club” and from
 any other tab to “Start”. From
 840 dp (tablet landscape) list and detail sit side by side.
@@ -49,12 +52,12 @@ any other tab to “Start”. From
 
 Ein Konto mit Rolle, aber ohne Zugang zum Mitgliederbereich (zum Beispiel ein Kassierer, der
 selbst kein Mitglied ist, oder eine Einheit, die nur das Kassenbuch nutzt), sieht in der Leiste
-statt Start, Termine und Neues die Verwaltung: **Start** (Zu erledigen, Neu, Kacheln), in der
+statt Start, Termine und Neues die Verwaltung: **Zu tun** (Zu erledigen, Neu, Kacheln), in der
 Mitte bis zu drei Reiter und **Ich** (Mein Konto). Bei höchstens drei Bereichen bekommt jeder
 Bereich einen Reiter (etwa Kassenbuch, Rechnungen, Partner); bei mehr werden die Gruppen der
 Startliste zu Reitern, ab vier Gruppen stehen die letzten unter „Mehr“. Die Reiter richten sich
 nach der gewählten Einheit. Solange die Verwaltung gesperrt ist, zeigt jeder Reiter außer „Ich“
-das Freischalten. Zurück führt aus jedem Reiter zuerst zu „Start“. Dafür braucht die Instanz
+das Freischalten. Zurück führt aus jedem Reiter zuerst zu „Zu tun“. Dafür braucht die Instanz
 die Funktion `app-nur-verwaltung`; ältere Instanzen verbinden solche Konten nicht.
 
 Unter „Mein Konto › Einstellungen › Mitteilungen“ steht für Konten mit Verwaltungsrechten der

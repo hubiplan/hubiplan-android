@@ -68,8 +68,10 @@ Beide Apps haben für alle dieselben fünf Reiter: **Start · Termine · Neues �
 Rolle mehr: Noten und Aufgaben stehen unter „Verein“ (`vereinGruppen`), in ihnen ist „Verein“
 markiert (`leistenReiter`) und Zurück führt dorthin (`backTarget`). „Ich“ ist kurz: Ausweis,
 Geld, Meine Daten (`ichReiterGruppen`). Welcher Bereich wohin gehört, sagt `bereichsReiter`;
-dieselben Fälle prüfen `VereinsreiterTest` und in iOS `VereinsreiterTests`. Die Verwaltung
-öffnet das Symbol im Kopf, auch auf Tablets.
+dieselben Fälle prüfen `VereinsreiterTest` und in iOS `VereinsreiterTests`. Das Symbol
+„Verwaltung“ im Kopf wechselt in den Arbeitsbereich Verwaltung (`verwaltungsModus`): dieselbe
+Leiste wie bei Konten ohne Mitgliederbereich (`verwaltungReiter`, erster Reiter „Zu tun“), statt
+„Ich“ steht dort „Mitglied“, das zurückführt.
 
 Liste und Detail (Termine, Neues, Aufgaben, Noten) stehen erst ab 840 dp Breite nebeneinander,
 also auf 7- und 10-Zoll-Tablets quer; die Liste ist dann 340 bis 420 dp breit. Ein 10-Zoll-Tablet

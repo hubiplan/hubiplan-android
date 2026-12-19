@@ -83,7 +83,7 @@ class VerwaltungReiterTest {
         assertTrue(nurKasse[1].einzeln)
         val mitRechnungen = verwaltungReiter(listOf(Section.TASKS, Section.FINANCE, Section.BILLING, Section.PARTNERS), emptyList())
         assertEquals(listOf(REITER_START, "s:FINANCE", "s:BILLING", "s:PARTNERS"), mitRechnungen.map { it.key })
-        assertEquals(listOf("Start", "Kassenbuch", "Rechnungen", "Partner"), mitRechnungen.map { it.label })
+        assertEquals(listOf("Zu tun", "Kassenbuch", "Rechnungen", "Partner"), mitRechnungen.map { it.label })
         assertTrue(mitRechnungen.drop(1).all { it.einzeln })
     }
 
@@ -120,7 +120,7 @@ class VerwaltungReiterTest {
             menue,
         )
         assertEquals(listOf(REITER_START, "g:m:geld", "g:m:leute"), reiter.map { it.key })
-        assertEquals(listOf("Start", "Geld", "Leute"), reiter.map { it.label })
+        assertEquals(listOf("Zu tun", "Geld", "Leute"), reiter.map { it.label })
     }
 
     @Test

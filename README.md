@@ -34,8 +34,8 @@ derselben Gestaltung („Frisch mobil“).
 
 Unten (auf dem Tablet seitlich) stehen für alle dieselben Reiter **Start**, **Termine**,
 **Neues**, **Verein** (Mitmachen, Noten, Aufgaben, Versammlungen, Dokumente) und **Ich** (Ausweis,
-Geld, Meine Daten). Die Verwaltung öffnet das Symbol im Kopf, „Mein Konto“ das Symbol oben
-rechts. Die Zurück-Taste führt aus jedem Reiter zuerst zu „Start“, erst dort schließt sie die App. Auf Tablets quer (ab 840 dp) stehen Liste und Detail
+Geld, Meine Daten). Das Symbol „Verwaltung“ im Kopf wechselt in den Arbeitsbereich Verwaltung mit eigener Leiste
+(„Zu tun“, Bereiche der Rechte, „Mitglied“ zurück); „Mein Konto“ öffnet das Symbol oben rechts. Die Zurück-Taste führt aus jedem Reiter zuerst zu „Start“, erst dort schließt sie die App. Auf Tablets quer (ab 840 dp) stehen Liste und Detail
 nebeneinander, Inhalte bleiben in einer angenehmen Lesebreite. Gestaltung „Frisch mobil“ mit
 Schrift Inter und eigenem Symbolsatz, gemeinsam mit der iOS-App
 ([docs/gestaltung.md](docs/gestaltung.md)); Darstellung wie das Gerät, hell oder dunkel.
