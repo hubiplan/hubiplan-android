@@ -1,4 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">HUBIplan</string>
+    <string name="app_name" translatable="false">HUBIplan</string>
+    <!-- Namen und Beschreibungen in der Widget-Auswahl des Startbildschirms -->
+    <string name="widget_termin_name">Nächster Termin</string>
+    <string name="widget_termin_beschreibung">Dein nächster Termin mit Zusagen und Absagen</string>
+    <string name="widget_ausweis_name">Ausweis</string>
+    <string name="widget_ausweis_beschreibung">Öffnet deinen Mitgliedsausweis</string>
 </resources>

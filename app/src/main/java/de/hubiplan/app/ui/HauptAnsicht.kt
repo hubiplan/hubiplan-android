@@ -168,6 +168,13 @@ private fun MainScreenContent(main: Screen.Main, vm: AppViewModel, leave: FormLe
     var vereinRequest by rememberSaveable { mutableStateOf<String?>(null) }
     // Teil des Reiters „Neues“ (Pinnwand, Umfragen), den „Start“ öffnen will
     var neuesRequest by rememberSaveable { mutableStateOf<String?>(null) }
+    // Tipp auf das Widget „Nächster Termin“: diesen Termin öffnen, nur im Konto des Widgets
+    val widgetTermin by vm.widgetTermin.collectAsStateWithLifecycle()
+    LaunchedEffect(widgetTermin) {
+        val (konto, key) = widgetTermin ?: return@LaunchedEffect
+        vm.widgetTerminHandled()
+        if (de.hubiplan.app.sync.RsvpActionReceiver.accountId(main.account) == konto) leave.request { terminRequest = key; tab = Tab.TERMINE }
+    }
     val openRequest by vm.openRequest.collectAsStateWithLifecycle()
     LaunchedEffect(openRequest, leave.busy) { if (openRequest != null && tab != Tab.MITTEILUNGEN) leave.request(action = { tab = Tab.MITTEILUNGEN }, onStay = vm::openHandled) }
     // App-Verknüpfung „Ausweis zeigen“: Reiter „Ich“; den großen Ausweis öffnet der Reiter selbst

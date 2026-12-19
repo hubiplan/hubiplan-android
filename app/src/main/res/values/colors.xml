@@ -2,4 +2,9 @@
 <resources>
     <!-- Grund im Dunkelmodus wie darkColorScheme().background (Fenster beim Start, AND-20) -->
     <color name="hubiplan_dunkel_grund">#FF141218</color>
+    <!-- Widgets auf dem Startbildschirm (Werte wie neutral.hell in design/werte.json) -->
+    <color name="widget_grund">#FFFBFCFB</color>
+    <color name="widget_schrift">#FF121614</color>
+    <color name="widget_gedaempft">#FF545E5A</color>
+    <color name="widget_marke">#FF0E7C66</color>
 </resources>

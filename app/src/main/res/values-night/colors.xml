@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Widgets im Dunkelmodus (Werte wie neutral.dunkel in design/werte.json) -->
+    <color name="widget_grund">#FF1A201D</color>
+    <color name="widget_schrift">#FFDFE5E2</color>
+    <color name="widget_gedaempft">#FFA3ADA8</color>
+    <color name="widget_marke">#FF8FD6B0</color>
+</resources>

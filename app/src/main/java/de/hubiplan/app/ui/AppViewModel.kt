@@ -200,6 +200,18 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     suspend fun eventsLoaded(accessId: Int, items: List<de.hubiplan.app.data.Occurrence>) {
         val store = offlineStore() ?: return
         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { store.saveEvents(accessId, items) }
+        // Widgets zeigen den gewählten Zugang des Kontos, das gerade offen ist
+        val main = screen.value as? Screen.Main ?: return
+        if (main.access?.id != accessId) return
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            de.hubiplan.app.widget.WidgetSpeicher.schreiben(
+                context,
+                de.hubiplan.app.widget.WidgetRegeln.stand(
+                    activeSlot.value, de.hubiplan.app.sync.RsvpActionReceiver.accountId(main.account), accessId,
+                    main.access.title, items, java.time.OffsetDateTime.now(),
+                ),
+            )
+        }
     }
 
     private val _shortcutOffer = MutableStateFlow(false)
@@ -324,6 +336,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     /** Darf dieses Konto Kurzmitteilungen senden (Vorstand, Zugführung)? */
     private val _canSend = MutableStateFlow(false)
     val canSend: StateFlow<Boolean> = _canSend
+
+    /** Termin aus dem Widget „Nächster Termin“ (Konto-Kennung, Schlüssel des Termins). */
+    private val _widgetTermin = MutableStateFlow<Pair<String, String>?>(null)
+    val widgetTermin: StateFlow<Pair<String, String>?> = _widgetTermin
+    fun openWidgetTermin(konto: String, key: String) { _widgetTermin.value = konto to key }
+    fun widgetTerminHandled() { _widgetTermin.value = null }
 
     /** Mitteilung, die aus einer Benachrichtigung geöffnet werden soll (Zugang, Nummer). */
     private val _openRequest = MutableStateFlow<Pair<Int, Int>?>(null)

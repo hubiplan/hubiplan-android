@@ -172,6 +172,15 @@ class MainActivity : FragmentActivity() {
             }
             return
         }
+        // Widget „Nächster Termin“: Termin öffnen, nur mit dem Startschlüssel der App
+        if (intent?.action == de.hubiplan.app.widget.TerminWidget.ACTION_TERMIN) {
+            val key = intent.getStringExtra(de.hubiplan.app.widget.TerminWidget.EXTRA_KEY)
+            val konto = intent.getStringExtra(de.hubiplan.app.widget.TerminWidget.EXTRA_KONTO)
+            val own = Notifications.fromOwnNotification(intent.getStringExtra(Notifications.EXTRA_KEY), Notifications.launchKey(this))
+            if (own && key != null && konto != null) vm.openWidgetTermin(konto, key)
+            intent.action = null
+            return
+        }
         // App-Verknüpfung „Ausweis zeigen“ (lange auf das App-Symbol drücken)
         if (intent?.action == de.hubiplan.app.shortcut.CardShortcut.ACTION) {
             vm.openCard()

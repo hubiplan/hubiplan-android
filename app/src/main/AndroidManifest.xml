@@ -75,6 +75,30 @@
             android:name=".sync.RsvpActionReceiver"
             android:exported="false" />
 
+        <!-- Widgets auf dem Startbildschirm (V7); Antworten prüfen den Startschlüssel der App -->
+        <receiver
+            android:name=".widget.TerminWidget"
+            android:exported="true"
+            android:label="@string/widget_termin_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_termin_info" />
+        </receiver>
+        <receiver
+            android:name=".widget.AusweisWidget"
+            android:exported="true"
+            android:label="@string/widget_ausweis_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_ausweis_info" />
+        </receiver>
+
         <!-- UnifiedPush: Endpunkt und Nachrichten der Verteiler-App (Inhalt verschlüsselt) -->
         <receiver
             android:name=".push.PushReceiver"
