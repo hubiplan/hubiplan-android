@@ -87,11 +87,6 @@ class Einstellungen(
         scope.launch { store.setRsvpHints(on) }
     }
 
-    /** Fünfter Reiter der Leiste: Name des Reiters, leer für die Vorgabe je Rolle. */
-    fun setFifthTab(name: String) {
-        scope.launch { store.setFifthTab(name) }
-    }
-
     fun setAppearance(wahl: String) {
         scope.launch { store.setAppearance(wahl) }
     }
