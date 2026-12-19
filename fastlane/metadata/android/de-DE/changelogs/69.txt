@@ -1,0 +1,5 @@
+• Neue Leiste für alle: Start, Termine, Neues, Verein, Ich. Die Verwaltung ist ein eigener Arbeitsbereich mit „Zu tun“.
+• Suche auf „Start“ nach Bereichen, Terminen und Mitteilungen.
+• Widgets „Nächster Termin“ (mit Zu- und Absage) und „Ausweis“.
+• Einstellung „Große Ansicht“ mit größerer Schrift und größeren Tippflächen.
+• Rundere Formen; Termine und Mitteilungen öffnen als Blatt.
