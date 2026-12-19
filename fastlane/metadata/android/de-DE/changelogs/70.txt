@@ -1,0 +1,4 @@
+• Moderner Look: Flächen in der Vereinsfarbe, große Begrüßung und „Als Nächstes“ auf „Start“, Listen in Abschnitten.
+• Kassenmodus für Quittung und Einlass am Fest: Vollbild ohne Leisten, der Bildschirm bleibt an.
+• Verwaltung: „Zu tun“ zeigt oben, was heute ansteht (Termin öffnen, Versammlung leiten, Einlass, Kasse).
+• Die Verwaltung öffnet im zuletzt genutzten Bereich.
