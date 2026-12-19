@@ -75,7 +75,7 @@ class UxAudit1116cTest {
         assertTrue("Beleg {n} entfernen" in quelle("AuslagenAnsicht.kt"))
         assertTrue("Meiste Zusagen" in quelle("UmfragenAnsicht.kt"))
         assertTrue("MenuCheck(a.id == current?.id)" in quelle("HauptAnsicht.kt"))
-        assertTrue("BarLabel(t.short, barScale)" in quelle("HauptAnsicht.kt"))
+        assertTrue("BarLabel(eintrag.label, barScale)" in quelle("HauptAnsicht.kt"))
         assertFalse("0x99888888" in quelle("NotenPult.kt"))
         assertEquals(1, Regex("Bitte Betreff und Text eingeben").findAll(quelle("SendenAnsicht.kt")).count())
     }
