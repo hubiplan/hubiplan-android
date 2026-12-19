@@ -534,6 +534,10 @@ class Api(
     suspend fun adminTasks(unitId: Int): AdminTasks =
         decodeApi(expect("GET", "/api/app/v1/admin/u/$unitId/tasks/"))
 
+    /** Anlasskarten oben in „Zu tun“: was heute ansteht (Vorstandsschlüssel). */
+    suspend fun adminToday(unitId: Int): AnlassListe =
+        decodeApi(expect("GET", "/api/app/v1/admin/u/$unitId/today/"))
+
     /** Kacheln der Übersicht in der Verwaltung (Vorstandsschlüssel, wie die Startseite im Browser). */
     suspend fun adminTiles(unitId: Int): HomeTiles =
         decodeApi(expect("GET", "/api/app/v1/admin/u/$unitId/home-tiles/"))

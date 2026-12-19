@@ -62,6 +62,7 @@ import com.journeyapps.barcodescanner.ScanContract
 import com.journeyapps.barcodescanner.ScanOptions
 import de.hubiplan.app.data.AdminClient
 import de.hubiplan.app.data.AdminTask
+import de.hubiplan.app.data.AnlassItem
 import de.hubiplan.app.data.AdminUnit
 import de.hubiplan.app.data.LastUnitStore
 import de.hubiplan.app.data.MenuGroup
@@ -73,6 +74,8 @@ import de.hubiplan.app.data.ReceiptStore
 import de.hubiplan.app.data.serverLink
 import kotlinx.coroutines.launch
 import de.hubiplan.app.tr
+import de.hubiplan.app.logik.Anlass
+import de.hubiplan.app.logik.AnlassSchritt
 import de.hubiplan.app.logik.BILLING_EDIT
 import de.hubiplan.app.logik.KassenOrt
 import de.hubiplan.app.logik.KassenZurueck
@@ -538,6 +541,29 @@ private fun AdminHome(
                                 }
                             }
                         },
+                        onAnlass = if (istStart) {
+                            { a, schritt ->
+                                when (schritt) {
+                                    AnlassSchritt.VERSAMMLUNG -> ort.meetingId = a.meetingId
+                                    AnlassSchritt.TERMIN -> {
+                                        ort.eventId = a.eventId
+                                        ort.eventStart = a.originalStart
+                                    }
+                                    AnlassSchritt.EINLASS -> {
+                                        ort.eventId = a.eventId
+                                        ort.eventStart = a.originalStart
+                                        ort.checkInOpen = true
+                                    }
+                                    // Kasse am Fest: Quittung gleich im Kassenmodus (V9)
+                                    AnlassSchritt.KASSE -> {
+                                        ort.newReceipt = true
+                                        vm.verwaltung.kassenmodusSetzen(KassenOrt.QUITTUNG)
+                                    }
+                                }
+                            }
+                        } else {
+                            null
+                        },
                         onOpen = { ort.section = it },
                     )
                     ort.section == Section.TODOS && showsTodos(unit) -> TodoListScreen(client, errors, reload, onNew = { ort.creatingTodo = true }, onLock = vm.verwaltung::lock, onOpen = { ort.todoId = it })
@@ -797,10 +823,19 @@ private fun AdminStart(
     onScan: (() -> Unit)?,
     neu: List<NeuAktion>,
     onNeu: (NeuAktion) -> Unit,
+    /** Anlasskarte: Termin, Versammlung, Einlass oder Kasse öffnen (nur auf „Zu tun“) */
+    onAnlass: ((AnlassItem, AnlassSchritt) -> Unit)? = null,
     onOpen: (Section) -> Unit,
 ) {
     var reload by remember { mutableIntStateOf(0) }
     var openCount by remember(client) { mutableStateOf<Int?>(null) }
+    var anlaesse by remember(client) { mutableStateOf<List<AnlassItem>>(emptyList()) }
+    LaunchedEffect(client, reload, reloadKey, onAnlass != null) {
+        if (onAnlass == null || client.scope == "d") return@LaunchedEffect
+        val api = vm.verwaltung.api() ?: return@LaunchedEffect
+        // Ältere Server kennen den Abruf nicht: dann ohne Karten
+        anlaesse = try { api.adminToday(client.unitId).items } catch (_: ApiException) { emptyList() }
+    }
     var suche by rememberSaveable(client.unitId) { mutableStateOf("") }
     var neuOffen by remember { mutableStateOf(false) }
     LaunchedEffect(client, reload, reloadKey) {
@@ -857,6 +892,13 @@ private fun AdminStart(
                         }
                     }
                 }
+            }
+        }
+        // Anlasskarten: was heute ansteht, mit dem Schritt dazu (Teile aus Konzept C)
+        if (onAnlass != null && anlaesse.isNotEmpty()) {
+            item { Abschnittstitel(tr("Was heute ansteht")) }
+            items(anlaesse, key = { "anlass-${it.eventId}-${it.originalStart ?: it.startsAt}" }) { a ->
+                AnlassKarte(a) { onAnlass(a, it) }
             }
         }
         if (Section.TASKS in sections) {
@@ -925,6 +967,39 @@ private fun AdminStart(
             }
         }
         item { Footer(until, vm) { reload++ } }
+    }
+}
+
+/**
+ * Anlasskarte: wann, Titel, darunter Einlass und Kasse als Knöpfe. Ein Tipp auf die Karte öffnet
+ * den Termin oder die Versammlung ([Anlass.ziel]).
+ */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+private fun AnlassKarte(item: AnlassItem, onSchritt: (AnlassSchritt) -> Unit) {
+    val ziel = Anlass.ziel(item)
+    Flaechenkarte(
+        Modifier.fillMaxWidth(),
+        onClick = { onSchritt(ziel) },
+    ) {
+        Column(Modifier.padding(Abstand.rand), verticalArrangement = Arrangement.spacedBy(Abstand.eng)) {
+            Text(Anlass.wann(item), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+            Text(item.title, style = MaterialTheme.typography.titleMedium, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+            val knoepfe = Anlass.knoepfe(item)
+            if (knoepfe.isNotEmpty()) {
+                androidx.compose.foundation.layout.FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(Abstand.eng),
+                    verticalArrangement = Arrangement.spacedBy(Abstand.eng),
+                ) {
+                    knoepfe.forEach { k ->
+                        androidx.compose.material3.FilledTonalButton(onClick = { onSchritt(k) }, modifier = Modifier.heightIn(min = 48.dp)) {
+                            Icon(strichsymbol(if (k == AnlassSchritt.KASSE) Strich.KASSENBUCH else Strich.EINLASS), contentDescription = null, modifier = Modifier.padding(end = Abstand.klein))
+                            Text(Anlass.label(k))
+                        }
+                    }
+                }
+            }
+        }
     }
 }
 

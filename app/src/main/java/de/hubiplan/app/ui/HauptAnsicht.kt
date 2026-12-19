@@ -257,7 +257,15 @@ private fun MainScreenContent(main: Screen.Main, vm: AppViewModel, leave: FormLe
     // Konten nur mit Verwaltung immer, sonst nach „Verwaltung“ oben (Richtung „Heute und Verein“)
     val verwaltungModus = verwaltungsModus(verwaltungAllein, tab, adminVisible)
     val vReiter = if (verwaltungModus && adminUnit != null) verwaltungReiter(sectionsFor(adminUnit), adminUnit.menuGroups) else emptyList()
-    var vTab by rememberSaveable(accountKey(main.account)) { mutableStateOf(REITER_START) }
+    // Bereich merken: die Verwaltung öffnet im zuletzt genutzten Reiter dieser Einheit
+    val reiterKonto = "${main.account.server}-${main.account.deviceId}"
+    var vTab by rememberSaveable(accountKey(main.account), adminUnit?.key) {
+        mutableStateOf(startReiter(adminUnit?.let { de.hubiplan.app.data.LastUnitStore.reiter(context, reiterKonto, it.key) }))
+    }
+    // Gemerkt wird nur ein Tipp in der Leiste; „Zurück“ zu „Zu tun“ ändert den gemerkten Reiter nicht
+    val reiterMerken: (String) -> Unit = { key ->
+        adminUnit?.let { u -> if (merkbarerReiter(key)) de.hubiplan.app.data.LastUnitStore.putReiter(context, reiterKonto, u.key, key) }
+    }
     val vAktiv = if (vTab == REITER_ICH) null else gewaehlterReiter(vReiter, vTab)
     // Reiter, die es nicht (mehr) gibt, und „Nur Verwaltung“: Kopfleiste und Zurück richten sich
     // nach [tab] (Verwaltung oder „Mein Konto“)
@@ -368,7 +376,7 @@ private fun MainScreenContent(main: Screen.Main, vm: AppViewModel, leave: FormLe
     val leiste: List<LeistenEintrag> = if (verwaltungModus) {
         vReiter.map { r ->
             LeistenEintrag(r.label, strichsymbol(r.symbol), selected = vAktiv?.key == r.key) {
-                if (vAktiv?.key != r.key) leave.request { vTab = r.key }
+                if (vAktiv?.key != r.key) leave.request { vTab = r.key; reiterMerken(r.key) }
             }
         } + if (verwaltungAllein) {
             LeistenEintrag(tr("Ich"), strichsymbol(Strich.ICH), selected = vTab == REITER_ICH) {
@@ -377,7 +385,8 @@ private fun MainScreenContent(main: Screen.Main, vm: AppViewModel, leave: FormLe
         } else {
             // Umschalter zurück in den Mitgliederbereich
             LeistenEintrag(tr("Mitglied"), strichsymbol(Strich.START), selected = false) {
-                leave.request { vTab = REITER_START; tab = Tab.START }
+                // Der Reiter bleibt gemerkt: beim nächsten Wechsel geht es dort weiter
+                leave.request { tab = Tab.START }
             }
         }
     } else tabs.map { t ->

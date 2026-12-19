@@ -1860,5 +1860,12 @@
  "Kassenmodus beenden": "End till mode",
  "Bildschirm bleibt an": "Screen stays on",
  "Hallo": "Hello",
- "Hallo {name}": "Hello {name}"
+ "Hallo {name}": "Hello {name}",
+ "Heute": "Today",
+ "Heute ganztägig": "Today, all day",
+ "Heute {zeit} Uhr": "Today {zeit}",
+ "Kasse öffnen": "Open till",
+ "Läuft gerade": "Happening now",
+ "Termin öffnen": "Open event",
+ "Was heute ansteht": "Happening today"
 }

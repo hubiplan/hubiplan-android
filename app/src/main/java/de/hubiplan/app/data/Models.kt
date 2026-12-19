@@ -111,6 +111,30 @@ data class AdminTask(
 @Serializable
 data class AdminTasks(val items: List<AdminTask> = emptyList())
 
+/**
+ * Anlasskarte oben in „Zu tun“ (`admin/u/<Einheit>/today/`): ein Termin der Einheit, der heute
+ * noch läuft oder beginnt, mit den Schritten, die die Rechte erlauben. Ältere Server kennen die
+ * Adresse nicht; dann gibt es keine Karten.
+ */
+@Serializable
+data class AnlassItem(
+    val kind: String = "event",
+    val title: String = "",
+    @SerialName("event_id") val eventId: Int = 0,
+    @SerialName("starts_at") val startsAt: String = "",
+    @SerialName("ends_at") val endsAt: String = "",
+    /** Serien: Beginn laut Regel, sonst leer */
+    @SerialName("original_start") val originalStart: String? = null,
+    @SerialName("all_day") val allDay: Boolean = false,
+    val running: Boolean = false,
+    @SerialName("meeting_id") val meetingId: Int? = null,
+    val checkin: Boolean = false,
+    val till: Boolean = false,
+)
+
+@Serializable
+data class AnlassListe(val items: List<AnlassItem> = emptyList())
+
 /** Push-Weg der Instanz (UnifiedPush mit VAPID-Schlüssel, später Gateway für Play). */
 @Serializable
 data class PushWay(
