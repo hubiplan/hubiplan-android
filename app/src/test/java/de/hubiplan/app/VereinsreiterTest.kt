@@ -11,6 +11,8 @@ import de.hubiplan.app.ui.ichReiterGruppen
 import de.hubiplan.app.ui.leistenReiter
 import de.hubiplan.app.ui.vereinGruppen
 import de.hubiplan.app.ui.vereinGruppenTitel
+import de.hubiplan.app.ui.verwaltungsModus
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -83,5 +85,16 @@ class VereinsreiterTest {
         assertEquals(Tab.ICH, leistenReiter(Tab.ICH))
         assertEquals(Tab.VEREIN, backTarget(Tab.NOTEN, Tab.START))
         assertEquals(Tab.START, backTarget(Tab.VEREIN, Tab.START))
+    }
+
+    /** N3: Verwaltung als eigener Arbeitsbereich mit eigener Leiste. */
+    @Test
+    fun verwaltungAlsArbeitsbereich() {
+        // Nur Verwaltung: immer
+        assertTrue(verwaltungsModus(verwaltungAllein = true, tab = Tab.START, adminVisible = true))
+        // Sonst nur mit gewähltem Reiter „Verwaltung“ und Rechten
+        assertTrue(verwaltungsModus(verwaltungAllein = false, tab = Tab.VERWALTUNG, adminVisible = true))
+        assertFalse(verwaltungsModus(verwaltungAllein = false, tab = Tab.VERWALTUNG, adminVisible = false))
+        assertFalse(verwaltungsModus(verwaltungAllein = false, tab = Tab.VEREIN, adminVisible = true))
     }
 }

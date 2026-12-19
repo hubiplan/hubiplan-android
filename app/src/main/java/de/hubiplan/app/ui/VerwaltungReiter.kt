@@ -5,10 +5,11 @@ import de.hubiplan.app.data.MenuGroup
 import de.hubiplan.app.tr
 
 /**
- * Reiter der Verwaltung für Konten ohne Mitgliederbereich (z. B. Kassierer ohne eigene
- * Mitgliedschaft oder eine Einheit, die nur das Kassenbuch nutzt). Statt Start, Termine, Neues
- * stehen dann Bereiche der Verwaltung in der Leiste: „Start“ (Zu erledigen, Neu), bis zu
- * [MITTLERE_REITER] Reiter aus den Rechten und „Ich“. Gleiche Regel in beiden Apps.
+ * Reiter des Arbeitsbereichs Verwaltung: für Konten ohne Mitgliederbereich (z. B. Kassierer ohne
+ * eigene Mitgliedschaft oder eine Einheit, die nur das Kassenbuch nutzt) immer, für alle anderen
+ * nach „Verwaltung“ oben ([verwaltungsModus]). In der Leiste stehen dann „Zu tun“ (Zu erledigen,
+ * Neu), bis zu [MITTLERE_REITER] Reiter aus den Rechten und „Ich“ bzw. „Mitglied“ zurück in den
+ * Mitgliederbereich. Gleiche Regel in beiden Apps.
  */
 internal data class VerwaltungReiter(
     val key: String,
@@ -53,7 +54,7 @@ private fun reiterAus(g: BereichsGruppe): VerwaltungReiter =
  * ([sectionGroupsFor]), bei mehr als [MITTLERE_REITER] Gruppen die letzten unter „Mehr“.
  */
 internal fun verwaltungReiter(sections: List<Section>, menuGroups: List<MenuGroup>): List<VerwaltungReiter> {
-    val start = VerwaltungReiter(REITER_START, tr("Start"), Strich.START, sections.filter { it == Section.TASKS })
+    val start = VerwaltungReiter(REITER_START, tr("Zu tun"), Strich.ZU_ERLEDIGEN, sections.filter { it == Section.TASKS })
     val bereiche = sections.filter { it != Section.TASKS }
     val mitte = if (bereiche.size <= MITTLERE_REITER) {
         bereiche.map { VerwaltungReiter("s:${it.name}", sectionShort(it), sectionSymbol(it), listOf(it), einzeln = true) }
@@ -68,6 +69,14 @@ internal fun verwaltungReiter(sections: List<Section>, menuGroups: List<MenuGrou
     }
     return listOf(start) + mitte
 }
+
+/**
+ * Leiste der Verwaltung statt der fünf Reiter: bei Konten nur mit Verwaltung immer, sonst solange
+ * der Reiter „Verwaltung“ gewählt ist (Symbol oben, Aufgabe aus einer Benachrichtigung, geteilte
+ * Kalenderdatei) und das Konto verwalten darf.
+ */
+internal fun verwaltungsModus(verwaltungAllein: Boolean, tab: Tab, adminVisible: Boolean): Boolean =
+    verwaltungAllein || (tab == Tab.VERWALTUNG && adminVisible)
 
 /** Nur die Verwaltung: Konto ohne Zugang zum Mitgliederbereich, aber mit etwas zu verwalten. */
 internal fun nurVerwaltung(meGeladen: Boolean, zugaenge: Int, adminVisible: Boolean): Boolean =
