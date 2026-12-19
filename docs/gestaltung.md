@@ -63,12 +63,13 @@ nur als Akzent (Hauptknopf, Symbolkopf, Zähler, gewählter Reiter).
 
 ## Reiter
 
-Beide Apps haben dieselben Reiter: **Start · Termine · Neues · Ich** und einen fünften je
-Rolle. Vorgabe für den fünften ist Verwaltung, sonst Noten, sonst Aufgaben
-(`fuenfteReiter`, `fuenfterReiter` in `HauptAnsicht.kt`); wer mehrere dieser Bereiche hat, wählt
-ihn unter „Mein Konto › Einstellungen › Fünfter Reiter“. Was nicht in der Leiste steht, ist auf
-„Start“ unter „Schnell erreichbar“ zu finden, die Verwaltung zusätzlich als Symbol im Kopf.
-Tablets zeigen in der seitlichen Leiste alle Bereiche.
+Beide Apps haben für alle dieselben fünf Reiter: **Start · Termine · Neues · Verein · Ich**
+(Richtung „Heute und Verein“, `FESTE_REITER` in `Vereinsreiter.kt`). Es gibt keinen Reiter je
+Rolle mehr: Noten und Aufgaben stehen unter „Verein“ (`vereinGruppen`), in ihnen ist „Verein“
+markiert (`leistenReiter`) und Zurück führt dorthin (`backTarget`). „Ich“ ist kurz: Ausweis,
+Geld, Meine Daten (`ichReiterGruppen`). Welcher Bereich wohin gehört, sagt `bereichsReiter`;
+dieselben Fälle prüfen `VereinsreiterTest` und in iOS `VereinsreiterTests`. Die Verwaltung
+öffnet das Symbol im Kopf, auch auf Tablets.
 
 Liste und Detail (Termine, Neues, Aufgaben, Noten) stehen erst ab 840 dp Breite nebeneinander,
 also auf 7- und 10-Zoll-Tablets quer; die Liste ist dann 340 bis 420 dp breit. Ein 10-Zoll-Tablet
@@ -77,9 +78,9 @@ mittig in höchstens 720 dp (`Lesebreite`, wie `lesebreite()` in iOS), damit Kar
 nicht über die ganze Breite laufen.
 
 „Start“ (`StartAnsicht.kt`) zeigt den nächsten Termin mit Zusage und Absage, was auf eine Antwort
-wartet, die Kacheln der Startseite und die kurzen Wege. Der Kopf steht nur auf „Start“ in der
+wartet, die Kacheln der Startseite und den Ausweis. Der Kopf steht nur auf „Start“ in der
 Vereinsfarbe (`kopfInVereinsfarbe`); alle anderen Seiten haben einen ruhigen Kopf. Zurück führt
-von jedem Reiter zu „Start“ und beendet erst dort die App.
+zu „Start“ (aus Noten und Aufgaben erst zu „Verein“) und beendet erst dort die App.
 
 Im Kopf steht der Kurzname der Einheit (`club_display_name`, in HUBIplan unter dem Verein
 pflegbar), sonst der volle Name. Passt er nicht in eine Zeile, steht er etwas kleiner auf zwei

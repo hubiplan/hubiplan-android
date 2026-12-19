@@ -14,9 +14,8 @@ import de.hubiplan.app.data.Zuschnitt
 import de.hubiplan.app.data.json
 import de.hubiplan.app.data.liveTarget
 import de.hubiplan.app.ui.Tab
-import de.hubiplan.app.ui.adminInHeader
-import de.hubiplan.app.ui.barTabs
 import de.hubiplan.app.ui.nummerSchluessel
+import de.hubiplan.app.ui.leistenReiter
 import de.hubiplan.app.ui.wideNavigation
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -163,25 +162,10 @@ class NotenTest {
 
     @Test
     fun navigationMitNoten() {
-        // Ohne Noten unverändert
-        assertEquals(listOf(Tab.START, Tab.TERMINE, Tab.MITTEILUNGEN, Tab.ICH), barTabs(adminVisible = false, tasksVisible = false))
-        // Musiker ohne Verwaltung: Noten als fünfter Reiter, vor Aufgaben
-        assertEquals(
-            listOf(Tab.START, Tab.TERMINE, Tab.MITTEILUNGEN, Tab.ICH, Tab.NOTEN),
-            barTabs(adminVisible = false, tasksVisible = true, notesVisible = true),
-        )
-        // Telefon: Verwaltung geht vor; wer Noten wählt, hat die Verwaltung als Symbol im Kopf
-        val phone = barTabs(adminVisible = true, tasksVisible = true, notesVisible = true, wide = false)
-        assertEquals(Tab.VERWALTUNG, phone.last())
-        assertFalse(adminInHeader(true, phone))
-        val gewaehlt = barTabs(adminVisible = true, tasksVisible = true, notesVisible = true, wahl = "NOTEN")
-        assertEquals(Tab.NOTEN, gewaehlt.last())
-        assertTrue(adminInHeader(true, gewaehlt))
-        // Tablet: alle
-        val tablet = barTabs(adminVisible = true, tasksVisible = true, notesVisible = true, wide = true)
-        assertEquals(7, tablet.size)
-        assertFalse(adminInHeader(true, tablet))
-        assertEquals(Tab.VERWALTUNG, barTabs(adminVisible = true, tasksVisible = false, notesVisible = true).last())
+        // Noten stehen unter „Verein“, die Leiste bleibt für alle gleich
+        assertEquals(Tab.VEREIN, leistenReiter(Tab.NOTEN))
+        assertEquals(Tab.VEREIN, leistenReiter(Tab.AUFGABEN))
+        assertEquals(Tab.TERMINE, leistenReiter(Tab.TERMINE))
         assertTrue(wideNavigation(800, 1280))
         assertFalse(wideNavigation(411, 891))
         assertFalse(wideNavigation(891, 411))

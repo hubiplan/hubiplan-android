@@ -16,48 +16,23 @@ import java.time.ZoneId
 import kotlinx.serialization.json.Json
 import de.hubiplan.app.ui.FESTE_REITER
 import de.hubiplan.app.ui.Tab
-import de.hubiplan.app.ui.barTabs
-import de.hubiplan.app.ui.fuenfteReiter
-import de.hubiplan.app.ui.fuenfterBekannt
-import de.hubiplan.app.ui.fuenfterReiter
 import de.hubiplan.app.ui.kopfInVereinsfarbe
 import de.hubiplan.app.ui.naechsterTermin
 import de.hubiplan.app.ui.offeneRueckmeldungen
 import de.hubiplan.app.ui.wartetAufAntwort
-import de.hubiplan.app.ui.weitereReiter
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Gestaltung „Frisch mobil“, Etappe U2: Reiter wie in der iOS-App, fünfter Reiter je Rolle, „Start“. */
+/** Gestaltung „Frisch mobil“, Etappe U2, und „Heute und Verein“: Reiter wie in der iOS-App, „Start“. */
 class ReiterTest {
     @Test
-    fun vierFesteReiterUndEinFuenfterJeRolle() {
-        assertEquals(listOf(Tab.START, Tab.TERMINE, Tab.MITTEILUNGEN, Tab.ICH), FESTE_REITER)
-        // Vorgabe: Verwaltung vor Noten vor Aufgaben
-        assertEquals(listOf(Tab.VERWALTUNG, Tab.NOTEN, Tab.AUFGABEN), fuenfteReiter(adminVisible = true, tasksVisible = true, notesVisible = true))
-        assertEquals(Tab.VERWALTUNG, fuenfterReiter(listOf(Tab.VERWALTUNG, Tab.NOTEN, Tab.AUFGABEN), ""))
-        assertEquals(Tab.NOTEN, fuenfterReiter(listOf(Tab.NOTEN, Tab.AUFGABEN), ""))
-        assertEquals(Tab.AUFGABEN, fuenfterReiter(listOf(Tab.AUFGABEN), ""))
-        assertNull(fuenfterReiter(emptyList(), "NOTEN"))
-        // Eigene Wahl gilt, solange es den Bereich gibt
-        assertEquals(Tab.AUFGABEN, fuenfterReiter(listOf(Tab.VERWALTUNG, Tab.AUFGABEN), "AUFGABEN"))
-        assertEquals(Tab.VERWALTUNG, fuenfterReiter(listOf(Tab.VERWALTUNG, Tab.AUFGABEN), "NOTEN"))
-        for (admin in listOf(false, true)) for (tasks in listOf(false, true)) for (notes in listOf(false, true)) {
-            val tabs = barTabs(admin, tasks, notes)
-            assertTrue("höchstens fünf", tabs.size <= 5)
-            assertEquals(FESTE_REITER, tabs.take(4))
-            assertFalse(Tab.KONTO in tabs)
-            // Nichts geht verloren: Leiste und „Start“ zusammen zeigen alle Bereiche
-            assertEquals(
-                fuenfteReiter(admin, tasks, notes).toSet(),
-                (tabs.drop(4) + weitereReiter(admin, tasks, notes, tabs)).toSet(),
-            )
-        }
-        assertEquals(listOf(Tab.NOTEN, Tab.AUFGABEN), weitereReiter(true, true, true, barTabs(true, true, true)))
-        assertEquals(emptyList<Tab>(), weitereReiter(true, true, true, barTabs(true, true, true, wide = true)))
+    fun fuenfFesteReiterFuerAlle() {
+        assertEquals(listOf(Tab.START, Tab.TERMINE, Tab.MITTEILUNGEN, Tab.VEREIN, Tab.ICH), FESTE_REITER)
+        assertFalse(Tab.KONTO in FESTE_REITER)
+        assertFalse(Tab.VERWALTUNG in FESTE_REITER)
     }
 
     @Test
@@ -155,12 +130,4 @@ class ReiterTest {
         assertEquals(3, einfuehrungZeilen().size)
     }
 
-    /** Prüfung 09.12.2026: kein „Noten“, das kurz darauf „Verwaltung“ weicht */
-    @Test
-    fun fuenfterReiterErstMitBekanntenRechten() {
-        assertFalse(fuenfterBekannt(verwaltungGelesen = false, ohneNetz = false))
-        assertTrue(fuenfterBekannt(verwaltungGelesen = true, ohneNetz = false))
-        // Ohne Netz bleibt das Notenpult erreichbar
-        assertTrue(fuenfterBekannt(verwaltungGelesen = false, ohneNetz = true))
-    }
 }

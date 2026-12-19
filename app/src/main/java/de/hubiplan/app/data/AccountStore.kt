@@ -66,7 +66,6 @@ private object Keys {
     val calendarOn = booleanPreferencesKey("kalender_an")
     val reminderMinutes = intPreferencesKey("erinnerung_minuten")
     val rsvpHints = booleanPreferencesKey("hinweis_rueckmeldung")
-    val fifthTab = stringPreferencesKey("fuenfter_reiter")
     val appearance = stringPreferencesKey("darstellung")
     val introSeen = intPreferencesKey("einfuehrung_gesehen")
     val notified = stringSetPreferencesKey("hinweise_gezeigt")
@@ -101,8 +100,6 @@ data class AppSettings(
     // Persönliche Erinnerung im Gerätekalender; null = keine (Standard 1 Tag vorher)
     val reminderMinutes: Int? = DEFAULT_REMINDER_MINUTES,
     val rsvpHints: Boolean = true,
-    /** Eigene Wahl für den fünften Reiter der Leiste (Name des Reiters); leer = Vorgabe je Rolle */
-    val fifthTab: String = "",
     /** Darstellung: leer = wie das Gerät, "hell" oder "dunkel" */
     val appearance: String = "",
     /** Stand der Einführung „So findest du dich zurecht“, den dieses Konto geschlossen hat; null = noch nicht geladen */
@@ -142,7 +139,6 @@ class AccountStore(private val context: Context, val slot: Int = 0) : AccountMut
             calendarOn = p[Keys.calendarOn] ?: false,
             reminderMinutes = (p[Keys.reminderMinutes] ?: DEFAULT_REMINDER_MINUTES).takeIf { it >= 0 },
             rsvpHints = p[Keys.rsvpHints] ?: true,
-            fifthTab = p[Keys.fifthTab].orEmpty(),
             appearance = p[Keys.appearance].orEmpty(),
             introSeen = p[Keys.introSeen] ?: 0,
             lastSync = p[Keys.lastSync],
@@ -215,7 +211,6 @@ class AccountStore(private val context: Context, val slot: Int = 0) : AccountMut
 
     suspend fun setRsvpHints(on: Boolean) = dataStore.edit { it[Keys.rsvpHints] = on }
 
-    suspend fun setFifthTab(name: String) = dataStore.edit { it[Keys.fifthTab] = name }
 
     suspend fun setAppearance(wahl: String) = dataStore.edit { it[Keys.appearance] = wahl }
 

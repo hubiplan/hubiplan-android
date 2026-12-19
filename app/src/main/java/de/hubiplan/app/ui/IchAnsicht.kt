@@ -212,15 +212,14 @@ internal fun formatShortDate(iso: String?): String = formatPlainDate(
 ).let { full -> if (full.length == 10) full.substring(0, if (de.hubiplan.app.Texte.sprache == "en") 5 else 6) else full }
 
 /**
- * Reiter „Ich“: Ausweis oben, darunter alles Persönliche wie „Mein Bereich“ im Browser.
- * [onHelpers] öffnet die Helferdienste im Reiter „Aufgaben“.
+ * Reiter „Ich“: Ausweis oben, darunter Geld und Meine Daten wie unter „Mein Bereich“ im Browser.
+ * Mitmachen, Versammlungen und Dokumente stehen im Reiter „Verein“ ([VereinPane]).
  */
 @Composable
 fun IchPane(
     access: PortalAccess,
     main: Screen.Main,
     vm: AppViewModel,
-    onHelpers: () -> Unit,
     request: String? = null,
     onRequestHandled: () -> Unit = {},
 ) {
@@ -244,42 +243,170 @@ fun IchPane(
         }
     }
     if (open != null) {
-        val leave = LocalFormLeaveGuard.current
-        val back: () -> Unit = {
-            if (leave == null) {
-                section = null
-            } else {
-                leave.request { section = null }
-            }
-        }
-        androidx.activity.compose.BackHandler { back() }
-        Box(Modifier.fillMaxSize()) {
-            BackHead(open.label, onBack = back)
-            when (open) {
-                IchBereich.PINNWAND -> PinnwandSection(access, vm)
-                IchBereich.BESTELLUNGEN -> BestellungenSection(access, vm)
-                IchBereich.VERZEHRKONTO -> VerzehrkontoSection(access, vm)
-                IchBereich.MANNSCHAFTEN -> MannschaftenSection(access, vm)
-                IchBereich.DATEN -> ProfilePane(access, main, vm)
-                IchBereich.RECHNUNGEN -> InvoicesSection(access, vm)
-                IchBereich.NACHWEISE -> FeeProofsSection(access, vm)
-                IchBereich.VERSAMMLUNGEN -> MeetingsSection(access, vm)
-                IchBereich.TRAINING -> TrainingSection(access, vm)
-                IchBereich.UMFRAGEN -> SurveysSection(access, vm)
-                IchBereich.AUSLAGEN -> ExpensesSection(access, vm)
-                IchBereich.ERGEBNISSE -> ResultsSection(access, vm)
-                IchBereich.ABWESENHEITEN -> AbsencesSection(access, vm)
-                IchBereich.BELEGUNG -> BookingsSection(access, vm)
-                IchBereich.DOKUMENTE -> DocumentsSection(access, vm)
-                IchBereich.MITARBEITER -> CompanySection(access, vm)
-                IchBereich.HELFERDIENSTE -> Unit
-            }
-        }
+        BereichOffen(open, access, main, vm, onBack = { section = null })
         return
     }
-    IchOverview(access, main, vm, bigRequest, onOpen = { b ->
-        if (b == IchBereich.HELFERDIENSTE) onHelpers() else section = b.name
-    })
+    IchOverview(access, main, vm, bigRequest, onOpen = { b -> section = b.name })
+}
+
+/**
+ * Reiter „Verein“: was man im Verein mitmacht (Aufgaben, Training, Mannschaften, Wettbewerbe,
+ * Belegung, Noten) und Versammlungen und Dokumente. [access] fehlt nur ohne Mitgliederbereich
+ * (z. B. nur Notenpult ohne Netz); dann stehen hier nur Aufgaben und Noten.
+ */
+@Composable
+internal fun VereinPane(
+    access: PortalAccess?,
+    main: Screen.Main,
+    vm: AppViewModel,
+    aufgaben: Boolean,
+    noten: Boolean,
+    onTab: (Tab) -> Unit,
+    onHelpers: () -> Unit,
+    request: String? = null,
+    onRequestHandled: () -> Unit = {},
+) {
+    val bereiche = access?.let(::ichBereiche).orEmpty()
+    var section by rememberSaveable(access?.id) { mutableStateOf<String?>(null) }
+    LaunchedEffect(request) {
+        if (request != null) {
+            if (bereiche.any { it.name == request }) section = request
+            onRequestHandled()
+        }
+    }
+    val open = section?.let { name -> IchBereich.entries.firstOrNull { it.name == name } }
+    if (open != null && access != null) {
+        BereichOffen(open, access, main, vm, onBack = { section = null })
+        return
+    }
+    val gruppen = vereinGruppen(bereiche, aufgaben, noten)
+    if (gruppen.isEmpty()) {
+        PullableMessage(tr("Für dich gibt es hier gerade nichts."), symbol = Strich.MITGLIEDER)
+        return
+    }
+    var meetings by remember(access?.id) { mutableStateOf<MyMeetings?>(null) }
+    var documents by remember(access?.id) { mutableStateOf<MyDocuments?>(null) }
+    // Kurzstand nur nebenbei: Fehler zeigen erst die Unterseiten
+    LaunchedEffect(access?.id) {
+        val id = access?.id ?: return@LaunchedEffect
+        val api = vm.api() ?: return@LaunchedEffect
+        if (IchBereich.VERSAMMLUNGEN in bereiche) meetings = quietly(vm) { api.myMeetings(id) }
+        if (IchBereich.DOKUMENTE in bereiche) documents = quietly(vm) { api.myDocuments(id) }
+    }
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(Abstand.rand),
+        verticalArrangement = Arrangement.spacedBy(Abstand.mittel),
+    ) {
+        gruppen.forEach { (gruppe, zeilen) ->
+            Abschnittstitel(vereinGruppenTitel(gruppe))
+            Karte {
+                zeilen.forEachIndexed { i, zeile ->
+                    if (i > 0) ZeilenTrenner()
+                    when (zeile) {
+                        VereinZeile.Aufgaben -> Zeile(
+                            Tab.AUFGABEN.label,
+                            detail = if (access?.hasHelpers == true) tr("Aufgaben und Helferdienste") else null,
+                            symbol = strichsymbol(Strich.AUFGABEN),
+                            onClick = { onTab(Tab.AUFGABEN) },
+                        )
+                        VereinZeile.Noten -> Zeile(
+                            Tab.NOTEN.label,
+                            detail = tr("Notenmappen, auch ohne Netz"),
+                            symbol = strichsymbol(Strich.NOTEN),
+                            onClick = { onTab(Tab.NOTEN) },
+                        )
+                        is VereinZeile.Bereich -> {
+                            val b = zeile.bereich
+                            val a = access ?: return@forEachIndexed
+                            val (summary, count) = bereichKurzstand(b, a, meetings = meetings, documents = documents)
+                            BereichZeile(b, summary, count, onClick = { if (b == IchBereich.HELFERDIENSTE) onHelpers() else section = b.name })
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** Ein geöffneter Bereich mit Kopf und Zurück; Zurück fragt bei offener Eingabe nach. */
+@Composable
+private fun BereichOffen(open: IchBereich, access: PortalAccess, main: Screen.Main, vm: AppViewModel, onBack: () -> Unit) {
+    val leave = LocalFormLeaveGuard.current
+    val back: () -> Unit = {
+        if (leave == null) {
+            onBack()
+        } else {
+            leave.request { onBack() }
+        }
+    }
+    androidx.activity.compose.BackHandler { back() }
+    Box(Modifier.fillMaxSize()) {
+        BackHead(open.label, onBack = back)
+        when (open) {
+            IchBereich.PINNWAND -> PinnwandSection(access, vm)
+            IchBereich.BESTELLUNGEN -> BestellungenSection(access, vm)
+            IchBereich.VERZEHRKONTO -> VerzehrkontoSection(access, vm)
+            IchBereich.MANNSCHAFTEN -> MannschaftenSection(access, vm)
+            IchBereich.DATEN -> ProfilePane(access, main, vm)
+            IchBereich.RECHNUNGEN -> InvoicesSection(access, vm)
+            IchBereich.NACHWEISE -> FeeProofsSection(access, vm)
+            IchBereich.VERSAMMLUNGEN -> MeetingsSection(access, vm)
+            IchBereich.TRAINING -> TrainingSection(access, vm)
+            IchBereich.UMFRAGEN -> SurveysSection(access, vm)
+            IchBereich.AUSLAGEN -> ExpensesSection(access, vm)
+            IchBereich.ERGEBNISSE -> ResultsSection(access, vm)
+            IchBereich.ABWESENHEITEN -> AbsencesSection(access, vm)
+            IchBereich.BELEGUNG -> BookingsSection(access, vm)
+            IchBereich.DOKUMENTE -> DocumentsSection(access, vm)
+            IchBereich.MITARBEITER -> CompanySection(access, vm)
+            IchBereich.HELFERDIENSTE -> Unit
+        }
+    }
+}
+
+/** Zeile eines Bereichs mit Kurzstand und Zähler offener Dinge. */
+@Composable
+private fun BereichZeile(b: IchBereich, summary: String, count: Int, onClick: () -> Unit) {
+    val spoken = trn("1 offen", "{n} offen", count)
+    Zeile(
+        b.label,
+        detail = summary,
+        symbol = strichsymbol(ichSymbol(b)),
+        onClick = onClick,
+        ende = { Zaehler(count, Modifier.semantics { contentDescription = spoken }) },
+    )
+}
+
+/** Kurzstand und Zahl offener Dinge rechts neben einem Bereich; geladene Listen sind optional. */
+private fun bereichKurzstand(
+    b: IchBereich,
+    access: PortalAccess,
+    invoices: MyInvoices? = null,
+    meetings: MyMeetings? = null,
+    documents: MyDocuments? = null,
+    orders: de.hubiplan.app.data.OrderCampaignList? = null,
+    expenses: de.hubiplan.app.data.ExpenseOverview? = null,
+): Pair<String, Int> = when (b) {
+    IchBereich.PINNWAND, IchBereich.UMFRAGEN -> "" to 0
+    IchBereich.DATEN -> (if (access.isContact) tr("Anschrift, Kontakt, Logo") else tr("Anschrift, Telefon, Foto")) to 0
+    IchBereich.RECHNUNGEN -> (invoices?.let(::invoiceSummary) ?: "") to (invoices?.openCount ?: 0)
+    IchBereich.NACHWEISE -> feeProofSummary(access.feeProofsDue) to access.feeProofsDue
+    IchBereich.VERSAMMLUNGEN -> (meetings?.let(::meetingSummary) ?: "") to (meetings?.upcoming?.size ?: 0)
+    IchBereich.TRAINING -> (
+        if (access.trainingCheckin > 0) tr("Einchecken ist offen")
+        else if (access.hasShootingLog) tr("Anwesenheit und Schießbuch")
+        else tr("Deine Anwesenheit bei Übungsabenden")
+        ) to access.trainingCheckin
+    IchBereich.MANNSCHAFTEN -> teamsSummary(access.teamsOpen) to access.teamsOpen
+    IchBereich.BESTELLUNGEN -> (orders?.let(::ordersSummary) ?: "") to (orders?.openCount ?: access.ordersOpen)
+    IchBereich.VERZEHRKONTO -> tabSummary(access.tabsBalance) to 0
+    IchBereich.AUSLAGEN -> (expenses?.let(::expenseSummary) ?: tr("Ausgaben für den Verein erstattet bekommen")) to (expenses?.claims?.count { it.asksMe } ?: access.expensesQuestions)
+    IchBereich.ERGEBNISSE -> (if (access.hasEntries) tr("Meldungen, Plätze, Werte und Titel") else tr("Plätze, Werte und Titel")) to 0
+    IchBereich.ABWESENHEITEN -> tr("Wann du nicht mitspielen kannst") to 0
+    IchBereich.BELEGUNG -> tr("Vereinsheim, Räume oder Material anfragen") to 0
+    IchBereich.HELFERDIENSTE -> tr("unter „Aufgaben“") to 0
+    IchBereich.DOKUMENTE -> (documents?.let { trn("1 Dokument", "{n} Dokumente", it.count) } ?: "") to 0
+    IchBereich.MITARBEITER -> tr("Für wen die Firma zahlt") to 0
 }
 
 @Composable
@@ -290,16 +417,12 @@ private fun IchOverview(access: PortalAccess, main: Screen.Main, vm: AppViewMode
     }
     val bereiche = ichBereiche(access)
     var invoices by remember(access.id) { mutableStateOf<MyInvoices?>(null) }
-    var meetings by remember(access.id) { mutableStateOf<MyMeetings?>(null) }
-    var documents by remember(access.id) { mutableStateOf<MyDocuments?>(null) }
     var orders by remember(access.id) { mutableStateOf<de.hubiplan.app.data.OrderCampaignList?>(null) }
     var expenses by remember(access.id) { mutableStateOf<de.hubiplan.app.data.ExpenseOverview?>(null) }
     // Kurzstand nur nebenbei: Fehler zeigen erst die Unterseiten
     LaunchedEffect(access.id) {
         val api = vm.api() ?: return@LaunchedEffect
         if (IchBereich.RECHNUNGEN in bereiche) invoices = quietly(vm) { api.myInvoices(access.id) }
-        if (IchBereich.VERSAMMLUNGEN in bereiche) meetings = quietly(vm) { api.myMeetings(access.id) }
-        if (IchBereich.DOKUMENTE in bereiche) documents = quietly(vm) { api.myDocuments(access.id) }
         if (IchBereich.AUSLAGEN in bereiche) expenses = quietly(vm) { api.memberExpenses(access.id) }
         if (IchBereich.BESTELLUNGEN in bereiche) orders = quietly(vm) { api.memberOrders(access.id) }
     }
@@ -310,43 +433,15 @@ private fun IchOverview(access: PortalAccess, main: Screen.Main, vm: AppViewMode
         if (access.hasCard) {
             MemberCardSection(cardStore, access.id, vm, bigRequest = bigRequest)
         }
-        // Die Kacheln der Startseite stehen im Reiter „Start“
-        // In vier Gruppen; Pinnwand und Umfragen stehen im Reiter „Neues“
-        ichGruppen(bereiche).forEach { (gruppe, liste) ->
+        // Die Kacheln der Startseite stehen im Reiter „Start“, Mitmachen und Versammlungen im
+        // Reiter „Verein“, Pinnwand und Umfragen im Reiter „Neues“
+        ichReiterGruppen(bereiche).forEach { (gruppe, liste) ->
             Abschnittstitel(gruppe.label)
             Karte {
                 liste.forEachIndexed { i, b ->
                     if (i > 0) ZeilenTrenner()
-                    val (summary, count) = when (b) {
-                        IchBereich.PINNWAND, IchBereich.UMFRAGEN -> "" to 0
-                        IchBereich.DATEN -> (if (access.isContact) tr("Anschrift, Kontakt, Logo") else tr("Anschrift, Telefon, Foto")) to 0
-                        IchBereich.RECHNUNGEN -> (invoices?.let(::invoiceSummary) ?: "") to (invoices?.openCount ?: 0)
-                        IchBereich.NACHWEISE -> feeProofSummary(access.feeProofsDue) to access.feeProofsDue
-                        IchBereich.VERSAMMLUNGEN -> (meetings?.let(::meetingSummary) ?: "") to (meetings?.upcoming?.size ?: 0)
-                        IchBereich.TRAINING -> (
-                            if (access.trainingCheckin > 0) tr("Einchecken ist offen")
-                            else if (access.hasShootingLog) tr("Anwesenheit und Schießbuch")
-                            else tr("Deine Anwesenheit bei Übungsabenden")
-                            ) to access.trainingCheckin
-                        IchBereich.MANNSCHAFTEN -> teamsSummary(access.teamsOpen) to access.teamsOpen
-                        IchBereich.BESTELLUNGEN -> (orders?.let(::ordersSummary) ?: "") to (orders?.openCount ?: access.ordersOpen)
-                        IchBereich.VERZEHRKONTO -> tabSummary(access.tabsBalance) to 0
-                        IchBereich.AUSLAGEN -> (expenses?.let(::expenseSummary) ?: tr("Ausgaben für den Verein erstattet bekommen")) to (expenses?.claims?.count { it.asksMe } ?: access.expensesQuestions)
-                        IchBereich.ERGEBNISSE -> (if (access.hasEntries) tr("Meldungen, Plätze, Werte und Titel") else tr("Plätze, Werte und Titel")) to 0
-                        IchBereich.ABWESENHEITEN -> tr("Wann du nicht mitspielen kannst") to 0
-                        IchBereich.BELEGUNG -> tr("Vereinsheim, Räume oder Material anfragen") to 0
-                        IchBereich.HELFERDIENSTE -> tr("unter „Aufgaben“") to 0
-                        IchBereich.DOKUMENTE -> (documents?.let { trn("1 Dokument", "{n} Dokumente", it.count) } ?: "") to 0
-                        IchBereich.MITARBEITER -> tr("Für wen die Firma zahlt") to 0
-                    }
-                    val spoken = trn("1 offen", "{n} offen", count)
-                    Zeile(
-                        b.label,
-                        detail = summary,
-                        symbol = strichsymbol(ichSymbol(b)),
-                        onClick = { onOpen(b) },
-                        ende = { Zaehler(count, Modifier.semantics { contentDescription = spoken }) },
-                    )
+                    val (summary, count) = bereichKurzstand(b, access, invoices, orders = orders, expenses = expenses)
+                    BereichZeile(b, summary, count, onClick = { onOpen(b) })
                 }
             }
         }

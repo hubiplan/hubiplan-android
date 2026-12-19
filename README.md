@@ -32,17 +32,16 @@ derselben Gestaltung („Frisch mobil“).
 
 ## Für Mitglieder
 
-Unten (auf dem Tablet seitlich) stehen die Reiter **Start**, **Termine**, **Neues**, **Ich** und
-ein fünfter je Rolle: Verwaltung, sonst Noten, sonst Aufgaben (wählbar unter Mein Konto ›
-Einstellungen). Was nicht in der Leiste steht, ist auf „Start“ unter „Schnell erreichbar“.
-„Mein Konto“ öffnet das Symbol oben rechts. Die Zurück-Taste führt aus jedem Reiter zuerst zu
-„Start“, erst dort schließt sie die App. Auf Tablets quer (ab 840 dp) stehen Liste und Detail
+Unten (auf dem Tablet seitlich) stehen für alle dieselben Reiter **Start**, **Termine**,
+**Neues**, **Verein** (Mitmachen, Noten, Aufgaben, Versammlungen, Dokumente) und **Ich** (Ausweis,
+Geld, Meine Daten). Die Verwaltung öffnet das Symbol im Kopf, „Mein Konto“ das Symbol oben
+rechts. Die Zurück-Taste führt aus jedem Reiter zuerst zu „Start“, erst dort schließt sie die App. Auf Tablets quer (ab 840 dp) stehen Liste und Detail
 nebeneinander, Inhalte bleiben in einer angenehmen Lesebreite. Gestaltung „Frisch mobil“ mit
 Schrift Inter und eigenem Symbolsatz, gemeinsam mit der iOS-App
 ([docs/gestaltung.md](docs/gestaltung.md)); Darstellung wie das Gerät, hell oder dunkel.
 
 - Reiter „Start“: nächster Termin mit Zu- und Absage, was auf eine Antwort wartet, die Kacheln
-  der Startseite (bei Anlass, etwa eine laufende Umfrage) und kurze Wege; beim ersten Start
+  der Startseite (bei Anlass, etwa eine laufende Umfrage) und der Ausweis; beim ersten Start
   einmal „So findest du dich zurecht“
 
 - Termine der eigenen Einheiten (Verein, Untereinheit, weitergegebene Termine des

@@ -70,7 +70,8 @@ import de.hubiplan.app.logik.problem
  */
 // Texte erst beim Anzeigen übersetzen, damit ein Sprachwechsel sofort wirkt (UX-Audit 16.11. AND-11)
 internal enum class Tab(private val labelText: () -> String, private val shortText: () -> String = labelText) {
-    START({ tr("Start") }), TERMINE({ tr("Termine") }), MITTEILUNGEN({ tr("Mitteilungen") }, { tr("Neues") }), ICH({ tr("Ich") }),
+    START({ tr("Start") }), TERMINE({ tr("Termine") }), MITTEILUNGEN({ tr("Mitteilungen") }, { tr("Neues") }), VEREIN({ tr("Verein") }),
+    ICH({ tr("Ich") }),
     VERWALTUNG({ tr("Verwaltung") }, { tr("Verwalten") }), NOTEN({ tr("Noten") }), AUFGABEN({ tr("Aufgaben") }), KONTO({ tr("Mein Konto") });
 
     val label: String get() = labelText()
@@ -82,6 +83,7 @@ internal enum class Tab(private val labelText: () -> String, private val shortTe
             START -> Strich.START
             TERMINE -> Strich.TERMINE
             MITTEILUNGEN -> Strich.NEUES
+            VEREIN -> Strich.MITGLIEDER
             ICH -> Strich.ICH
             VERWALTUNG -> Strich.VERWALTUNG
             NOTEN -> Strich.NOTEN
@@ -90,12 +92,6 @@ internal enum class Tab(private val labelText: () -> String, private val shortTe
         }
 }
 
-/** Die vier festen Reiter, in beiden Apps gleich (Gestaltung „Frisch mobil“). */
-internal val FESTE_REITER = listOf(Tab.START, Tab.TERMINE, Tab.MITTEILUNGEN, Tab.ICH)
-
-/** Reiter eines Kontos, für das es in der App nichts gibt: der Hinweis und das Konto selbst. */
-internal val LEERE_REITER = listOf(Tab.START, Tab.KONTO)
-
 /**
  * Für dieses Konto gibt es in der App nichts: kein Zugang zum Mitgliederbereich und nichts zu
  * verwalten. Erst sicher, wenn die Übersicht der Verwaltung für dieses Konto abgefragt ist
@@ -103,47 +99,6 @@ internal val LEERE_REITER = listOf(Tab.START, Tab.KONTO)
  */
 internal fun ohneInhalt(meGeladen: Boolean, zugaenge: Int, adminGeladen: Boolean, adminVisible: Boolean): Boolean =
     meGeladen && zugaenge == 0 && adminGeladen && !adminVisible
-
-/**
- * Wer den fünften Platz der Leiste bekommen kann, in der Reihenfolge der Vorgabe: Verwaltung
- * vor Noten vor Aufgaben. Nur was dieses Konto überhaupt hat.
- */
-internal fun fuenfteReiter(adminVisible: Boolean, tasksVisible: Boolean, notesVisible: Boolean): List<Tab> = buildList {
-    if (adminVisible) add(Tab.VERWALTUNG)
-    if (notesVisible) add(Tab.NOTEN)
-    if (tasksVisible) add(Tab.AUFGABEN)
-}
-
-/**
- * Ob der fünfte Reiter feststeht: Die Verwaltung hat Vorrang, also erst, wenn ihre Übersicht für
- * dieses Konto gelesen ist; ohne Netz gilt der gemerkte Stand (das Notenpult muss offline gehen).
- * Sonst stünde dort kurz „Noten“, bevor „Verwaltung“ es verdrängt (wie iOS, Prüfung 09.12.2026).
- */
-internal fun fuenfterBekannt(verwaltungGelesen: Boolean, ohneNetz: Boolean): Boolean = verwaltungGelesen || ohneNetz
-
-/** Der fünfte Reiter: die eigene Wahl aus „Mein Konto“, wenn es sie (noch) gibt, sonst die Vorgabe. */
-internal fun fuenfterReiter(moeglich: List<Tab>, wahl: String): Tab? = moeglich.firstOrNull { it.name == wahl } ?: moeglich.firstOrNull()
-
-/**
- * Ziele der Navigationsleiste: Start, Termine, Neues, Ich und ein fünfter Reiter je Rolle
- * ([fuenfterReiter], [wahl] aus „Mein Konto“). Auf dem Telefon nie mehr als fünf, „Mein Konto“
- * nie (A-01). Was nicht in der Leiste steht, ist von „Start“ aus erreichbar; „Verwaltung“
- * zusätzlich als Symbol im Kopf. Die seitliche Leiste ([wide]) zeigt alle.
- */
-internal fun barTabs(
-    adminVisible: Boolean,
-    tasksVisible: Boolean,
-    notesVisible: Boolean = false,
-    wide: Boolean = false,
-    wahl: String = "",
-): List<Tab> {
-    val moeglich = fuenfteReiter(adminVisible, tasksVisible, notesVisible)
-    return FESTE_REITER + if (wide) moeglich else listOfNotNull(fuenfterReiter(moeglich, wahl))
-}
-
-/** Reiter dieses Kontos, die nicht in der Leiste stehen: „Start“ führt dorthin. */
-internal fun weitereReiter(adminVisible: Boolean, tasksVisible: Boolean, notesVisible: Boolean, tabs: List<Tab>): List<Tab> =
-    fuenfteReiter(adminVisible, tasksVisible, notesVisible).filter { it !in tabs }
 
 /** Zugang für den Bereich „Noten“: online aus den Modulen, ohne Netz aus dem Speicher. */
 @Composable
@@ -162,21 +117,8 @@ private fun notesAccessId(main: Screen.Main, context: android.content.Context): 
 /** Kopf in Vereinsfarbe nur auf „Start“ und nicht über einer Detailansicht. */
 internal fun kopfInVereinsfarbe(tab: Tab, detail: Boolean): Boolean = tab == Tab.START && !detail
 
-/** Steht „Verwaltung“ als Symbol in der Kopfleiste statt unten? */
-internal fun adminInHeader(adminVisible: Boolean, tabs: List<Tab>): Boolean = adminVisible && Tab.VERWALTUNG !in tabs
-
 /** Seitliche Leiste statt unterer: breiter Bildschirm, der nicht flach ist (Tablet). */
 internal fun wideNavigation(widthDp: Int, heightDp: Int): Boolean = widthDp >= 600 && heightDp >= 480
-
-/**
- * Wohin System-Zurück auf oberster Ebene führt (A-04): aus „Mein Konto“ zum vorherigen Reiter,
- * aus jedem anderen Reiter zum Reiter „Start“; nur dort beendet Zurück die App.
- */
-internal fun backTarget(tab: Tab, previous: Tab): Tab? = when (tab) {
-    Tab.START -> null
-    Tab.KONTO -> previous.takeIf { it != Tab.KONTO } ?: Tab.START
-    else -> Tab.START
-}
 
 /**
  * Ab dieser Breite stehen Liste und Detail nebeneinander (7- und 10-Zoll-Tablet quer). Ein
@@ -218,8 +160,9 @@ private fun MainScreenContent(main: Screen.Main, vm: AppViewModel, leave: FormLe
     var previousTab by rememberSaveable { mutableStateOf(Tab.START) }
     // „Termin ansehen“ auf „Start“ öffnet genau diesen Termin im Reiter „Termine“
     var terminRequest by rememberSaveable { mutableStateOf<String?>(null) }
-    // „Für dich zu tun“ auf „Start“ öffnet den Bereich unter „Ich“
+    // „Für dich zu tun“ auf „Start“ öffnet den Bereich unter „Ich“ oder „Verein“
     var ichRequest by rememberSaveable { mutableStateOf<String?>(null) }
+    var vereinRequest by rememberSaveable { mutableStateOf<String?>(null) }
     // Teil des Reiters „Neues“ (Pinnwand, Umfragen), den „Start“ öffnen will
     var neuesRequest by rememberSaveable { mutableStateOf<String?>(null) }
     val openRequest by vm.openRequest.collectAsStateWithLifecycle()
@@ -227,7 +170,7 @@ private fun MainScreenContent(main: Screen.Main, vm: AppViewModel, leave: FormLe
     // App-Verknüpfung „Ausweis zeigen“: Reiter „Ich“; den großen Ausweis öffnet der Reiter selbst
     val openCard by vm.openCard.collectAsStateWithLifecycle()
     LaunchedEffect(openCard, leave.busy) { if (openCard && tab != Tab.ICH) leave.request(action = { tab = Tab.ICH }, onStay = vm::cardHandled) }
-    // „Helferdienste“ unter „Ich“ öffnet die Helferdienste im Reiter „Aufgaben“
+    // „Helferdienste“ unter „Verein“ öffnet die Helferdienste im Reiter „Aufgaben“
     var helpersRequest by rememberSaveable { mutableStateOf(false) }
     // „Verwaltung“ nur für Konten mit Verwaltungsrechten (Schritt A8)
     val admin by vm.admin.collectAsStateWithLifecycle()
@@ -272,19 +215,13 @@ private fun MainScreenContent(main: Screen.Main, vm: AppViewModel, leave: FormLe
     val notesVisible = notesAccess != null
     val configuration = androidx.compose.ui.platform.LocalConfiguration.current
     val wide = wideNavigation(configuration.screenWidthDp, configuration.screenHeightDp)
-    val settings by vm.einstellungen.settings.collectAsStateWithLifecycle()
     // Konto ohne Mitgliederbereich und ohne Verwaltung (z. B. Rolle entzogen): keine Reiter, die
     // ins Leere führen
     // Nach einem Rollenentzug liefert die Übersicht der Verwaltung nichts mehr: Es zählt, dass sie
     // für dieses Konto abgefragt wurde und das Gerät Netz hat
     val leer = ohneInhalt(main.me != null, main.me?.portal?.size ?: 0, admin.owner == accountKey(main.account) && !main.offline, adminVisible)
-    val bekannt = fuenfterBekannt(admin.owner == accountKey(main.account), main.offline)
-    val tabs = when {
-        leer -> LEERE_REITER
-        !bekannt -> FESTE_REITER
-        else -> barTabs(adminVisible, tasksVisible, notesVisible, wide, settings.fifthTab)
-    }
-    val weitere = if (bekannt) weitereReiter(adminVisible, tasksVisible, notesVisible, tabs) else emptyList()
+    // Dieselben fünf Reiter für alle (Richtung „Heute und Verein“)
+    val tabs = if (leer) LEERE_REITER else FESTE_REITER
     // Konto ohne Mitgliederbereich: Reiter der Verwaltung statt Start, Termine, Neues
     // Ohne Netz gilt der zuletzt gemerkte Stand: Das Kassenbuch bleibt erreichbar
     val verwaltungAllein = nurVerwaltung(main.me != null || main.ohneZugang, main.me?.portal?.size ?: 0, admin.visible)
@@ -308,7 +245,7 @@ private fun MainScreenContent(main: Screen.Main, vm: AppViewModel, leave: FormLe
     LaunchedEffect(tab, leer, adminVisible, notesVisible, verwaltungAllein, vTab) {
         reiterKorrektur(tab, leer, adminVisible, notesVisible, verwaltungAllein, vTab == REITER_ICH)?.let { tab = it }
     }
-    val adminIcon = adminInHeader(adminVisible, tabs) && !verwaltungAllein
+    val adminIcon = adminVisible && !verwaltungAllein
     // Zurück auf oberster Ebene: zum Startreiter statt die App zu schließen (A-04). Hier vor dem
     // Inhalt angelegt, damit Zurück in Listen, Details und Formularen zuerst dort wirkt.
     val back = backTarget(tab, previousTab)
@@ -422,7 +359,7 @@ private fun MainScreenContent(main: Screen.Main, vm: AppViewModel, leave: FormLe
                 )
             } else tabs.forEach { t ->
                 item(
-                    selected = tab == t,
+                    selected = leistenReiter(tab) == t,
                     onClick = { if (t != tab) leave.request { tab = t } },
                     icon = {
                         // Plakette mit der Zahl ungelesener Mitteilungen (UX-Audit 16.11. AND-15)
@@ -482,7 +419,7 @@ private fun MainScreenContent(main: Screen.Main, vm: AppViewModel, leave: FormLe
                 },
                 // „Mein Konto“ oben rechts wie im Browser (A-01)
                 actions = {
-                    // Sechs Ziele auf dem Telefon: „Verwaltung“ hier statt unten (Noten, E2)
+                    // „Verwaltung“ hier statt unten: die Leiste ist für alle gleich
                     if (adminIcon && tab != Tab.KONTO) {
                         IconButton(onClick = { if (tab != Tab.VERWALTUNG) leave.request { tab = Tab.VERWALTUNG } }) {
                             Icon(strichsymbol(Strich.VERWALTUNG), contentDescription = tr("Verwaltung"))
@@ -545,18 +482,26 @@ private fun MainScreenContent(main: Screen.Main, vm: AppViewModel, leave: FormLe
                         tr("Für dieses Konto gibt es in der App nichts: Es hat weder Zugang zum Mitgliederbereich noch etwas zu verwalten. Bitte wende dich an deinen Verein."),
                     )
                     access != null && tab == Tab.START -> StartPane(
-                        access, main, vm, weitere,
+                        access, main, vm,
                         onTab = { ziel -> leave.request { tab = ziel } },
                         onTermin = { key -> leave.request { terminRequest = key; tab = Tab.TERMINE } },
                         onBereich = { bereich ->
                             leave.request {
                                 val teil = neuesTeil(bereich)
-                                if (teil != null) {
-                                    neuesRequest = teil.name
-                                    tab = Tab.MITTEILUNGEN
-                                } else {
-                                    ichRequest = bereich.name
-                                    tab = Tab.ICH
+                                val ziel = bereichsReiter(bereich)
+                                when {
+                                    teil != null -> {
+                                        neuesRequest = teil.name
+                                        tab = Tab.MITTEILUNGEN
+                                    }
+                                    ziel == Tab.VEREIN -> {
+                                        vereinRequest = bereich.name
+                                        tab = Tab.VEREIN
+                                    }
+                                    else -> {
+                                        ichRequest = bereich.name
+                                        tab = Tab.ICH
+                                    }
                                 }
                             }
                         },
@@ -565,9 +510,18 @@ private fun MainScreenContent(main: Screen.Main, vm: AppViewModel, leave: FormLe
                     access != null && tab == Tab.MITTEILUNGEN -> NeuesPane(access, vm, request = neuesRequest, onRequestHandled = { neuesRequest = null })
                     access != null && tab == Tab.ICH -> IchPane(
                         access, main, vm,
-                        onHelpers = { leave.request { helpersRequest = true; tab = Tab.AUFGABEN } },
                         request = ichRequest,
                         onRequestHandled = { ichRequest = null },
+                    )
+                    // Noten gehen auch ohne Netz und ohne Mitgliederbereich (nur Notenpult)
+                    tab == Tab.VEREIN && (access != null || notesVisible || tasksVisible) -> VereinPane(
+                        access, main, vm,
+                        aufgaben = tasksVisible,
+                        noten = notesVisible,
+                        onTab = { ziel -> leave.request { tab = ziel } },
+                        onHelpers = { leave.request { helpersRequest = true; tab = Tab.AUFGABEN } },
+                        request = vereinRequest,
+                        onRequestHandled = { vereinRequest = null },
                     )
                     // Ohne Netz: wenigstens den gespeicherten Ausweis zeigen
                     main.offline && tab == Tab.ICH -> OfflineCardPane(main, vm)
