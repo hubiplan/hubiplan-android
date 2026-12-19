@@ -98,6 +98,7 @@ fun EventsPane(access: PortalAccess, vm: AppViewModel, open: String? = null, onO
         hasDetail = selected != null,
         onBack = { selected = null },
         emptyDetail = tr("Termin auswählen"),
+        blatt = true,
         list = {
             LoadableList(events, empty = tr("Keine anstehenden Termine."), isEmpty = { it.isEmpty() }, emptySymbol = Strich.TERMINE) { list ->
                 val offen = list.count(::wartetAufAntwort)

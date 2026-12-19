@@ -40,7 +40,7 @@ nebeneinander, Inhalte bleiben in einer angenehmen Lesebreite. Gestaltung „Fri
 Schrift Inter und eigenem Symbolsatz, gemeinsam mit der iOS-App
 ([docs/gestaltung.md](docs/gestaltung.md)); Darstellung wie das Gerät, hell oder dunkel.
 
-- Reiter „Start“: nächster Termin mit Zu- und Absage, was auf eine Antwort wartet, die Kacheln
+- Reiter „Start“: Suche über Bereiche, Termine und Mitteilungen auf dem Gerät, nächster Termin mit Zu- und Absage, was auf eine Antwort wartet, die Kacheln
   der Startseite (bei Anlass, etwa eine laufende Umfrage) und der Ausweis; beim ersten Start
   einmal „So findest du dich zurecht“
 

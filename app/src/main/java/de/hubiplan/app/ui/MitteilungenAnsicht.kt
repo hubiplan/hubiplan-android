@@ -73,6 +73,7 @@ fun CircularsPane(access: PortalAccess, vm: AppViewModel, kopf: @Composable () -
         hasDetail = selected != null,
         onBack = { selected = null },
         emptyDetail = tr("Mitteilung auswählen"),
+        blatt = true,
         list = {
             LoadableList(
                 circulars,
