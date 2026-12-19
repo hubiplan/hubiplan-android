@@ -36,10 +36,12 @@ class ReiterTest {
     }
 
     @Test
-    fun kopfNurAufStartInVereinsfarbe() {
-        assertTrue(kopfInVereinsfarbe(Tab.START, detail = false))
-        assertFalse(kopfInVereinsfarbe(Tab.START, detail = true))
-        Tab.entries.filter { it != Tab.START }.forEach { assertFalse(kopfInVereinsfarbe(it, detail = false)) }
+    fun kopfNirgendsInVereinsfarbe() {
+        // Moderner Look: die Vereinsfarbe trägt die Karte „Als Nächstes“, nicht der Kopf
+        Tab.entries.forEach {
+            assertFalse(kopfInVereinsfarbe(it, detail = false))
+            assertFalse(kopfInVereinsfarbe(it, detail = true))
+        }
     }
 
     private fun termin(

@@ -122,3 +122,43 @@ fun withContrast(color: Long, backgrounds: List<Long>, toward: Long, target: Dou
     }
     return toward
 }
+
+/**
+ * Anteil der Vereinsfarbe im Grund der App (werte.json: marke.flaeche). Die Stufen darüber
+ * bekommen ein Vielfaches davon, damit Karten und Leisten sich ohne Rand und Schatten absetzen
+ * (moderner Look, Material 3: tonale Flächen).
+ */
+const val FLAECHE_TON_HELL = 0.06f
+const val FLAECHE_TON_DUNKEL = 0.10f
+
+/**
+ * Neutrale Werte [n], getönt mit der Vereinsfarbe [primary]. Im Hellen bleiben Karten weiß
+ * (containerLowest), im Dunkeln wird keine Fläche reines Schwarz. Schrift und Rahmen werden so
+ * weit nachgezogen, dass sie auf jeder getönten Fläche lesbar bleiben (4,5 : 1 und 3 : 1).
+ */
+fun vereinsFlaechen(n: Neutral, primary: Long, dark: Boolean): Neutral {
+    val a = if (dark) FLAECHE_TON_DUNKEL else FLAECHE_TON_HELL
+    fun ton(c: Long, faktor: Float) = mix(c, primary, (a * faktor).coerceAtMost(1f))
+    val flaechen = Neutral(
+        surface = ton(n.surface, 1f),
+        onSurface = n.onSurface,
+        onSurfaceVariant = n.onSurfaceVariant,
+        containerLowest = if (dark) ton(n.containerLowest, 0.6f) else n.containerLowest,
+        containerLow = ton(n.containerLow, 1f),
+        container = ton(n.container, 1.6f),
+        containerHigh = ton(n.containerHigh, 2.1f),
+        containerHighest = ton(n.containerHighest, 2.6f),
+        outline = n.outline,
+        outlineVariant = ton(n.outlineVariant, 2.6f),
+        inverseSurface = n.inverseSurface,
+        inverseOnSurface = n.inverseOnSurface,
+        dim = ton(n.dim, 2.6f),
+        bright = ton(n.bright, if (dark) 2.1f else 1f),
+    )
+    val hin = if (dark) WHITE else BLACK
+    return flaechen.copy(
+        onSurface = withContrast(n.onSurface, flaechen.flaechen, hin),
+        onSurfaceVariant = withContrast(n.onSurfaceVariant, flaechen.flaechen, hin),
+        outline = withContrast(n.outline, flaechen.flaechen, hin, target = 3.0),
+    )
+}

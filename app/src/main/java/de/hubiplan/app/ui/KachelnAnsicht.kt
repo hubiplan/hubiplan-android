@@ -14,7 +14,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -134,7 +133,7 @@ private fun TileCard(tile: HomeTile, server: String) {
         }
     }
     val c = tile.content
-    OutlinedCard(Modifier.fillMaxWidth()) {
+    Flaechenkarte(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(Abstand.mittel), verticalArrangement = Arrangement.spacedBy(Abstand.klein)) {
             Text(tile.title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.asHeading())
             if (c == null) {

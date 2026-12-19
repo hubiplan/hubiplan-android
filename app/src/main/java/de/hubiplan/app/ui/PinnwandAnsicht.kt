@@ -19,7 +19,6 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -179,7 +178,7 @@ private fun PinNoticeCard(
     onDelete: () -> Unit,
     onPhoto: (Bitmap) -> Unit,
 ) {
-    OutlinedCard(Modifier.fillMaxWidth()) {
+    Flaechenkarte(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(Abstand.mittel), verticalArrangement = Arrangement.spacedBy(Abstand.klein)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Abstand.klein)) {
                 Text(n.from, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f, fill = false).asHeading())
@@ -277,7 +276,7 @@ private fun PinNoticeForm(access: PortalAccess, vm: AppViewModel, list: Pinboard
             }
         }
     }
-    OutlinedCard(Modifier.fillMaxWidth()) {
+    Flaechenkarte(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(Abstand.mittel), verticalArrangement = Arrangement.spacedBy(Abstand.klein)) {
             Text(tr("Neuer Beitrag"), style = MaterialTheme.typography.titleMedium, modifier = Modifier.asHeading())
             if (list.targets.size > 1) {

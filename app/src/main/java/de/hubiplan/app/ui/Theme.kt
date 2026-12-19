@@ -22,6 +22,7 @@ import de.hubiplan.app.logik.contrast
 import de.hubiplan.app.logik.mix
 import de.hubiplan.app.logik.parseHexColor
 import de.hubiplan.app.logik.readableOn
+import de.hubiplan.app.logik.vereinsFlaechen
 import de.hubiplan.app.logik.withContrast
 
 /**
@@ -35,7 +36,8 @@ fun colorSchemeFor(theme: Theme?, dark: Boolean): ColorScheme {
     val accent = parseHexColor(theme?.accent) ?: DEFAULT_ACCENT
     val onAccent = parseHexColor(theme?.onAccent) ?: BLACK
     // Neutrale Flächen wie in der Weboberfläche, nicht aus dem Grundschema von Material (AND-19)
-    val n = if (dark) NEUTRAL_DUNKEL else NEUTRAL_HELL
+    // Moderner Look: Grund und Flächen in Tönen der Vereinsfarbe (werte.json: marke.flaeche)
+    val n = vereinsFlaechen(if (dark) NEUTRAL_DUNKEL else NEUTRAL_HELL, primary, dark)
     val base = neutralScheme(n, dark)
     val surfaces = n.flaechen
     fun on(color: Long, preferred: Long) = if (contrast(color, preferred) >= 4.5) preferred else readableOn(color)

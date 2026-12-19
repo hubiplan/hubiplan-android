@@ -23,7 +23,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -157,7 +156,7 @@ internal fun ExpensesSection(access: PortalAccess, vm: AppViewModel) {
             Text(tr("Hast du etwas für den Verein selbst bezahlt? Melde es hier mit einem Foto des Belegs, die Kasse erstattet dir den Betrag."))
         }
         o.claims.forEach { c ->
-            OutlinedCard(onClick = { open = c.id }, modifier = Modifier.fillMaxWidth()) {
+            Flaechenkarte(onClick = { open = c.id }, modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(Abstand.mittel), verticalArrangement = Arrangement.spacedBy(Abstand.klein)) {
                     Text(
                         listOf(c.number.ifBlank { tr("Entwurf") }, c.purpose.ifBlank { tr("ohne Zweck") }).joinToString(" · "),
@@ -286,7 +285,7 @@ private fun ExpenseForm(access: PortalAccess, vm: AppViewModel, overview: Expens
             }
         }
     }
-    OutlinedCard(Modifier.fillMaxWidth()) {
+    Flaechenkarte(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(Abstand.mittel), verticalArrangement = Arrangement.spacedBy(Abstand.klein)) {
             Text(tr("Neue Auslage"), style = MaterialTheme.typography.titleMedium, modifier = Modifier.asHeading())
             if (options.mileageEnabled) {

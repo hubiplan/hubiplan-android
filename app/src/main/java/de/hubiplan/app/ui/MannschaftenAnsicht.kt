@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -229,7 +228,7 @@ private fun TeamHeader(team: PortalTeam) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun PollCard(p: TeamPoll, busy: Boolean, onAnswer: (Int, String) -> Unit) {
-    OutlinedCard(Modifier.fillMaxWidth()) {
+    Flaechenkarte(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(Abstand.mittel), verticalArrangement = Arrangement.spacedBy(Abstand.klein)) {
             Text(tr("Verfügbarkeit: {titel}", "titel" to p.title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.asHeading())
             if (p.note.isNotBlank()) Text(p.note, style = MaterialTheme.typography.bodySmall)
@@ -276,7 +275,7 @@ private fun MatchCard(
     onVote: (Int?) -> Unit = {},
 ) {
     var note by remember(m.id, m.myReply) { mutableStateOf(m.myReply?.note ?: "") }
-    OutlinedCard(Modifier.fillMaxWidth()) {
+    Flaechenkarte(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(Abstand.mittel), verticalArrangement = Arrangement.spacedBy(Abstand.klein)) {
             Text(m.title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.asHeading())
             if (m.startsAt.isNotBlank()) Text(formatWhen(m.startsAt, m.endsAt.ifBlank { m.startsAt }, false))
@@ -397,7 +396,7 @@ private fun SquadCard(
         mutableStateMapOf<Int, String>().apply { m.squad.forEach { put(it.membership, it.status) } }
     }
     val passMissing = m.passMissing.toSet()
-    OutlinedCard(Modifier.fillMaxWidth()) {
+    Flaechenkarte(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(Abstand.mittel), verticalArrangement = Arrangement.spacedBy(Abstand.klein)) {
             OutlinedButton(onClick = onClose) { Text(tr("Zurück")) }
             Text(m.title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.asHeading())

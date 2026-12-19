@@ -11,9 +11,17 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -102,6 +110,17 @@ internal fun startSymbol(target: String): Strich = when (target) {
 internal fun startZeilen(todo: List<StartTodo>, bereiche: List<IchBereich>): List<StartTodo> =
     todo.filter { it.count > 0 && (it.target == "events" || startBereich(it.target) in bereiche) }
 
+/** Gruß oben auf „Start“ (moderner Look): mit Vorname, sonst nur „Hallo“. */
+internal fun startGruss(vorname: String): String =
+    if (vorname.isBlank()) tr("Hallo") else tr("Hallo {name}", "name" to vorname.trim())
+
+/** Datum über dem Gruß, ausgeschrieben („Samstag, 19. Dezember“). */
+internal fun startDatum(tag: LocalDate, english: Boolean = de.hubiplan.app.Texte.sprache == "en"): String =
+    tag.format(
+        if (english) java.time.format.DateTimeFormatter.ofPattern("EEEE, d MMMM", java.util.Locale.ENGLISH)
+        else java.time.format.DateTimeFormatter.ofPattern("EEEE, d. MMMM", java.util.Locale.GERMAN),
+    )
+
 /** Stand der Einführung; eine höhere Zahl zeigt sie allen noch einmal. */
 internal const val EINFUEHRUNG_STAND = 1
 
@@ -172,10 +191,22 @@ internal fun StartPane(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(Abstand.rand),
             verticalArrangement = Arrangement.spacedBy(Abstand.mittel),
         ) {
-            OutlinedTextField(
+            // Moderner Look: Datum klein, darunter der Gruß als große Überschrift
+            Column {
+                Text(startDatum(LocalDate.now()), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(startGruss(access.firstName), style = MaterialTheme.typography.anzeige, modifier = Modifier.asHeading())
+            }
+            TextField(
                 value = anfrage,
                 onValueChange = { anfrage = it },
-                label = { Text(tr("In der App suchen")) },
+                placeholder = { Text(tr("In der App suchen")) },
+                shape = RoundedCornerShape(RADIUS_DIALOG.dp),
+                colors = TextFieldDefaults.colors(
+                    focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    focusedIndicatorColor = androidx.compose.ui.graphics.Color.Transparent,
+                    unfocusedIndicatorColor = androidx.compose.ui.graphics.Color.Transparent,
+                ),
                 leadingIcon = { Icon(strichsymbol(Strich.SUCHE), contentDescription = null) },
                 trailingIcon = {
                     if (anfrage.isNotEmpty()) {
@@ -219,18 +250,16 @@ internal fun StartPane(
             val zeilen = startZeilen(inhalt?.todo.orEmpty(), remember(access) { ichBereiche(access) })
             if (zeilen.isNotEmpty() || ungelesen > 0) {
                 Abschnittstitel(tr("Für dich zu tun"))
-                Karte {
-                    zeilen.forEachIndexed { i, zeile ->
-                        if (i > 0) ZeilenTrenner()
+                ZeilenGruppe(zeilen.size + if (ungelesen > 0) 1 else 0) { i ->
+                    val zeile = zeilen.getOrNull(i)
+                    if (zeile != null) {
                         Zeile(
                             zeile.title,
                             symbol = strichsymbol(startSymbol(zeile.target)),
                             onClick = { startBereich(zeile.target)?.let(onBereich) ?: onTab(Tab.TERMINE) },
                             ende = { Zaehler(zeile.count) },
                         )
-                    }
-                    if (zeilen.isNotEmpty() && ungelesen > 0) ZeilenTrenner()
-                    if (ungelesen > 0) {
+                    } else {
                         Zeile(
                             trn("{n} neue Mitteilung", "{n} neue Mitteilungen", ungelesen),
                             symbol = strichsymbol(Strich.MITTEILUNG),
@@ -251,7 +280,7 @@ internal fun StartPane(
 
             if (access.hasCard) {
                 Abschnittstitel(tr("Schnell erreichbar"))
-                Karte {
+                ZeilenGruppe(1) {
                     Zeile(tr("Ausweis zeigen"), symbol = strichsymbol(Strich.AUSWEIS), onClick = { vm.openCard() })
                 }
             }
@@ -298,18 +327,16 @@ private fun StartSuche(
     }
     if (ergebnis.ziele.isNotEmpty()) {
         Abschnittstitel(tr("Bereiche"))
-        Karte {
-            ergebnis.ziele.forEachIndexed { i, ziel ->
-                if (i > 0) ZeilenTrenner()
-                Zeile(zielTitel(ziel), symbol = strichsymbol(zielSymbol(ziel)), onClick = { onZiel(ziel) })
-            }
+        ZeilenGruppe(ergebnis.ziele.size) { i ->
+            val ziel = ergebnis.ziele[i]
+            Zeile(zielTitel(ziel), symbol = strichsymbol(zielSymbol(ziel)), onClick = { onZiel(ziel) })
         }
     }
     if (ergebnis.termine.isNotEmpty()) {
         Abschnittstitel(tr("Termine"))
-        Karte {
-            ergebnis.termine.forEachIndexed { i, termin ->
-                if (i > 0) ZeilenTrenner()
+        ZeilenGruppe(ergebnis.termine.size) { i ->
+            val termin = ergebnis.termine[i]
+            run {
                 Zeile(
                     termin.title,
                     detail = formatWhen(termin.startsAt, termin.endsAt, termin.allDay),
@@ -321,9 +348,9 @@ private fun StartSuche(
     }
     if (ergebnis.mitteilungen.isNotEmpty()) {
         Abschnittstitel(tr("Mitteilungen"))
-        Karte {
-            ergebnis.mitteilungen.forEachIndexed { i, mitteilung ->
-                if (i > 0) ZeilenTrenner()
+        ZeilenGruppe(ergebnis.mitteilungen.size) { i ->
+            val mitteilung = ergebnis.mitteilungen[i]
+            run {
                 Zeile(
                     mitteilung.subject,
                     detail = mitteilung.sender.ifBlank { null },
@@ -374,34 +401,57 @@ private fun NaechsterTermin(access: PortalAccess, termin: Occurrence, vm: AppVie
             }
         }
     }
-    Karte {
-        Row(
-            Modifier.fillMaxWidth().padding(Abstand.rand),
-            horizontalArrangement = Arrangement.spacedBy(Abstand.mittel),
-            verticalAlignment = Alignment.Top,
-        ) {
-            DatumKaestchen(termin.startsAt)
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Abstand.zeile)) {
-                Text(termin.title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.asHeading())
-                Text(formatWhen(termin.startsAt, termin.endsAt, termin.allDay), style = MaterialTheme.typography.bodyMedium)
-                val ort = listOf(termin.location, termin.owner).filter { it.isNotBlank() }.joinToString(" · ")
-                if (ort.isNotBlank()) {
-                    Text(ort, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-                if (termin.rsvpEnabled && !wartetAufAntwort(termin)) {
-                    Row(Modifier.padding(top = Abstand.eng)) { RsvpStatus(termin.myResponse) }
-                }
-            }
+    // Moderner Look: der nächste Termin als Hauptkarte in Vereinsfarbe, Zusage und Absage als
+    // verbundene Knopfgruppe. Die Farben aus LocalBrand halten 4,5 : 1 in Hell und Dunkel.
+    val marke = LocalBrand.current
+    val form = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp, bottomEnd = 32.dp, bottomStart = RADIUS.dp)
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(form)
+            .background(marke.brand)
+            .clickable(onClickLabel = tr("Termin ansehen"), onClick = onOpen)
+            .padding(Abstand.gross),
+        verticalArrangement = Arrangement.spacedBy(Abstand.klein),
+    ) {
+        Text(formatWhen(termin.startsAt, termin.endsAt, termin.allDay), style = MaterialTheme.typography.titleSmall, color = marke.onBrand)
+        Text(
+            termin.title,
+            style = MaterialTheme.typography.headlineSmall,
+            fontWeight = FontWeight.ExtraBold,
+            color = marke.onBrand,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.asHeading(),
+        )
+        val ort = listOf(termin.location, termin.owner).filter { it.isNotBlank() }.joinToString(" · ")
+        if (ort.isNotBlank()) Text(ort, style = MaterialTheme.typography.bodyMedium, color = marke.onBrand)
+        if (termin.rsvpEnabled && !wartetAufAntwort(termin)) {
+            Row(Modifier.padding(top = Abstand.eng)) { RsvpStatus(termin.myResponse) }
         }
         if (wartetAufAntwort(termin)) {
             Row(
-                Modifier.fillMaxWidth().padding(horizontal = Abstand.rand),
-                horizontalArrangement = Arrangement.spacedBy(Abstand.klein),
+                Modifier.fillMaxWidth().padding(top = Abstand.klein),
+                horizontalArrangement = Arrangement.spacedBy(Abstand.eng),
             ) {
-                Button(onClick = { antworten("yes") }, enabled = !busy, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) { Text(tr("Zusage")) }
-                OutlinedButton(onClick = { antworten("no") }, enabled = !busy, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) { Text(tr("Absage")) }
+                val voll = RADIUS_DIALOG.dp
+                val innen = RADIUS_KLEIN.dp
+                Button(
+                    onClick = { antworten("yes") },
+                    enabled = !busy,
+                    shape = RoundedCornerShape(topStart = voll, bottomStart = voll, topEnd = innen, bottomEnd = innen),
+                    colors = ButtonDefaults.buttonColors(containerColor = marke.onBrand, contentColor = marke.brand),
+                    modifier = Modifier.weight(1f).heightIn(min = 52.dp),
+                ) { Text(tr("Zusage"), fontWeight = FontWeight.Bold) }
+                OutlinedButton(
+                    onClick = { antworten("no") },
+                    enabled = !busy,
+                    shape = RoundedCornerShape(topStart = innen, bottomStart = innen, topEnd = voll, bottomEnd = voll),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = marke.onBrand),
+                    border = BorderStroke(1.dp, marke.onBrand),
+                    modifier = Modifier.weight(1f).heightIn(min = 52.dp),
+                ) { Text(tr("Absage")) }
             }
         }
-        TextButton(onClick = onOpen, modifier = Modifier.padding(horizontal = Abstand.eng)) { Text(tr("Termin ansehen")) }
     }
 }

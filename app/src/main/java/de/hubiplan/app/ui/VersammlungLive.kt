@@ -14,7 +14,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -199,7 +198,7 @@ internal fun MeetingLivePane(access: PortalAccess, vm: AppViewModel, target: Liv
 @Composable
 private fun PollCard(poll: Poll, busy: Boolean, onVote: (Map<Int, Int>) -> Unit) {
     val choice = remember(poll.id) { mutableStateMapOf<Int, Int>() }
-    OutlinedCard(Modifier.fillMaxWidth()) {
+    Flaechenkarte(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(Abstand.mittel), verticalArrangement = Arrangement.spacedBy(Abstand.klein)) {
             Text("${poll.agendaNumber.ifBlank { poll.agendaPosition.toString() }}. ${poll.question}", style = MaterialTheme.typography.titleMedium, modifier = Modifier.asHeading())
             val details = listOf(

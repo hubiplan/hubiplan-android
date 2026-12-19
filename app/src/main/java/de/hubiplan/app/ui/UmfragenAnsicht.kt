@@ -15,7 +15,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
@@ -185,7 +184,7 @@ private fun SurveyCard(
     onWithdraw: () -> Unit,
     onFollow: () -> Unit,
 ) {
-    OutlinedCard(Modifier.fillMaxWidth()) {
+    Flaechenkarte(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(Abstand.mittel), verticalArrangement = Arrangement.spacedBy(Abstand.klein)) {
             Text(s.title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.asHeading())
             Text(surveyLine(s), style = MaterialTheme.typography.bodySmall)

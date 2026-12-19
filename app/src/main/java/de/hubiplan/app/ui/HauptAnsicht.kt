@@ -34,7 +34,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.VerticalDivider
-import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
+import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.NavigationRailItemDefaults
@@ -119,8 +119,12 @@ private fun notesAccessId(main: Screen.Main, context: android.content.Context): 
     return selected.takeIf { stored }
 }
 
-/** Kopf in Vereinsfarbe nur auf „Start“ und nicht über einer Detailansicht. */
-internal fun kopfInVereinsfarbe(tab: Tab, detail: Boolean): Boolean = tab == Tab.START && !detail
+/**
+ * Kopf in Vereinsfarbe: seit dem modernen Look nirgends mehr. Die Vereinsfarbe trägt auf „Start“
+ * die Karte „Als Nächstes“, der Kopf bleibt überall ruhig auf dem getönten Grund.
+ */
+@Suppress("UNUSED_PARAMETER")
+internal fun kopfInVereinsfarbe(tab: Tab, detail: Boolean): Boolean = false
 
 /** Seitliche Leiste statt unterer: breiter Bildschirm, der nicht flach ist (Tablet). */
 internal fun wideNavigation(widthDp: Int, heightDp: Int): Boolean = widthDp >= 600 && heightDp >= 480
@@ -354,69 +358,64 @@ private fun MainScreenContent(main: Screen.Main, vm: AppViewModel, leave: FormLe
         ansicht.keepScreenOn = kasse != null
         onDispose { ansicht.keepScreenOn = false }
     }
-    NavigationSuiteScaffold(
-        layoutType = when {
-            !Kassenmodus.zeigtLeiste(kasse) -> androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType.None
-            wide -> androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType.NavigationRail
-            // Beim Tippen keine Reiterleiste über der Tastatur: Die Maske braucht den Platz
-            tastaturOffen -> androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType.None
-            else -> androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType.NavigationBar
-        },
-        navigationSuiteItems = {
-            if (verwaltungModus) {
-                vReiter.forEach { r ->
-                    item(
-                        selected = vAktiv?.key == r.key,
-                        onClick = { if (vAktiv?.key != r.key) leave.request { vTab = r.key } },
-                        icon = { Icon(strichsymbol(r.symbol), contentDescription = null) },
-                        label = { BarLabel(r.label, barScale) },
-                        colors = barColors,
+    val leistenArt = when {
+        !Kassenmodus.zeigtLeiste(kasse) -> androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType.None
+        wide -> androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType.NavigationRail
+        // Beim Tippen keine Reiterleiste über der Tastatur: Die Maske braucht den Platz
+        tastaturOffen -> androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType.None
+        else -> androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType.NavigationBar
+    }
+    val leiste: List<LeistenEintrag> = if (verwaltungModus) {
+        vReiter.map { r ->
+            LeistenEintrag(r.label, strichsymbol(r.symbol), selected = vAktiv?.key == r.key) {
+                if (vAktiv?.key != r.key) leave.request { vTab = r.key }
+            }
+        } + if (verwaltungAllein) {
+            LeistenEintrag(tr("Ich"), strichsymbol(Strich.ICH), selected = vTab == REITER_ICH) {
+                if (vTab != REITER_ICH) leave.request { vTab = REITER_ICH }
+            }
+        } else {
+            // Umschalter zurück in den Mitgliederbereich
+            LeistenEintrag(tr("Mitglied"), strichsymbol(Strich.START), selected = false) {
+                leave.request { vTab = REITER_START; tab = Tab.START }
+            }
+        }
+    } else tabs.map { t ->
+        // Plakette mit der Zahl ungelesener Mitteilungen (UX-Audit 16.11. AND-15)
+        LeistenEintrag(t.short, strichsymbol(t.symbol), selected = leistenReiter(tab) == t, zahl = if (t == Tab.MITTEILUNGEN) unreadCount else 0) {
+            if (t != tab) leave.request { tab = t }
+        }
+    }
+    androidx.compose.material3.Surface(color = MaterialTheme.colorScheme.background) {
+    androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffoldLayout(
+        layoutType = leistenArt,
+        navigationSuite = {
+            when (leistenArt) {
+                // Telefon: schwebende Leiste mit Abstand zum Rand (moderner Look)
+                androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType.NavigationBar -> SchwebendeLeiste(leiste) { eintrag ->
+                    NavigationBarItem(
+                        selected = eintrag.selected,
+                        onClick = eintrag.onClick,
+                        icon = { LeistenSymbol(eintrag) },
+                        label = { BarLabel(eintrag.label, barScale) },
+                        colors = barColors.navigationBarItemColors,
                     )
                 }
-                if (verwaltungAllein) {
-                    item(
-                        selected = vTab == REITER_ICH,
-                        onClick = { if (vTab != REITER_ICH) leave.request { vTab = REITER_ICH } },
-                        icon = { Icon(strichsymbol(Strich.ICH), contentDescription = null) },
-                        label = { BarLabel(tr("Ich"), barScale) },
-                        colors = barColors,
-                    )
-                } else {
-                    // Umschalter zurück in den Mitgliederbereich
-                    item(
-                        selected = false,
-                        onClick = { leave.request { vTab = REITER_START; tab = Tab.START } },
-                        icon = { Icon(strichsymbol(Strich.START), contentDescription = null) },
-                        label = { BarLabel(tr("Mitglied"), barScale) },
-                        colors = barColors,
-                    )
+                androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType.None -> Unit
+                else -> androidx.compose.material3.adaptive.navigationsuite.NavigationSuite(layoutType = leistenArt) {
+                    leiste.forEach { eintrag ->
+                        item(
+                            selected = eintrag.selected,
+                            onClick = eintrag.onClick,
+                            icon = { LeistenSymbol(eintrag) },
+                            label = { BarLabel(eintrag.label, barScale) },
+                            colors = barColors,
+                        )
+                    }
                 }
-            } else tabs.forEach { t ->
-                item(
-                    selected = leistenReiter(tab) == t,
-                    onClick = { if (t != tab) leave.request { tab = t } },
-                    icon = {
-                        // Plakette mit der Zahl ungelesener Mitteilungen (UX-Audit 16.11. AND-15)
-                        val count = if (t == Tab.MITTEILUNGEN) unreadCount else 0
-                        androidx.compose.material3.BadgedBox(
-                            badge = {
-                                if (count > 0) {
-                                    val text = trn("{n} neue Mitteilung", "{n} neue Mitteilungen", count)
-                                    androidx.compose.material3.Badge(Modifier.semantics { contentDescription = text }) {
-                                        Text(if (count > 99) "99+" else count.toString())
-                                    }
-                                }
-                            },
-                        ) {
-                        Icon(strichsymbol(t.symbol), contentDescription = null)
-                        }
-                    },
-                    label = { BarLabel(t.short, barScale) },
-                    colors = barColors,
-                )
             }
         },
-    ) {
+        content = {
         Column(Modifier.fillMaxSize()) {
             val inBrand = kopfInVereinsfarbe(tab, detail != null)
             if (Kassenmodus.zeigtLeiste(kasse)) TopAppBar(
@@ -569,6 +568,7 @@ private fun MainScreenContent(main: Screen.Main, vm: AppViewModel, leave: FormLe
                 androidx.compose.material3.SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
             }
         }
+    })
     }
     }
 }
