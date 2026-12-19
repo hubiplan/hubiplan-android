@@ -1,0 +1,31 @@
+version = 1
+
+# Eigene Dateien: AGPL-3.0-or-later (README „Lizenz“). Fremde Dateien folgen darunter,
+# ihre Angaben gehen der Grundregel vor. Prüfen mit `reuse lint`.
+
+[[annotations]]
+path = "**"
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 Ralf Philipsen (Philipsen EDV)"
+SPDX-License-Identifier = "AGPL-3.0-or-later"
+
+# Schrift Inter
+[[annotations]]
+path = ["app/src/main/res/font/inter.ttf", "app/src/main/assets/lizenzen/Inter-OFL-1.1.txt"]
+precedence = "override"
+SPDX-FileCopyrightText = "2016-2018 The Inter Project Authors (me@rsms.me)"
+SPDX-License-Identifier = "OFL-1.1"
+
+# Gradle-Wrapper (gradle/wrapper/README.md) und Lizenztext für die Lizenzansicht
+[[annotations]]
+path = ["gradlew", "gradlew.bat", "gradle/wrapper/gradle-wrapper.jar", "gradle/wrapper/gradle-wrapper.properties", "gradle/wrapper/LICENSE-Apache-2.0.txt", "app/src/main/assets/lizenzen/Apache-2.0.txt"]
+precedence = "override"
+SPDX-FileCopyrightText = "2015 the original authors (Gradle)"
+SPDX-License-Identifier = "Apache-2.0"
+
+# Lizenztext für die Lizenzansicht
+[[annotations]]
+path = "app/src/main/assets/lizenzen/MPL-2.0.txt"
+precedence = "override"
+SPDX-FileCopyrightText = "Mozilla Foundation"
+SPDX-License-Identifier = "MPL-2.0"
