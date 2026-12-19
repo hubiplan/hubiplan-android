@@ -64,10 +64,10 @@ class WidgetTest {
     fun nachDerAntwortKeineKnoepfe() {
         val t = termin("a", "2026-12-21T18:00:00+01:00", "2026-12-21T20:00:00+01:00", rsvp = true)
         val stand = WidgetRegeln.stand(0, "konto", 3, "SV Musterstadt", listOf(t), jetzt)
-        assertTrue(stand.termin!!.antworten)
-        val danach = WidgetRegeln.beantwortet(stand, "a", "no")
-        assertFalse(danach.termin!!.antworten)
-        assertEquals("no", danach.termin!!.antwort)
+        assertTrue(requireNotNull(stand.termin).antworten)
+        val danach = requireNotNull(WidgetRegeln.beantwortet(stand, "a", "no").termin)
+        assertFalse(danach.antworten)
+        assertEquals("no", danach.antwort)
         // Ein anderer Termin ändert nichts
         assertEquals(stand, WidgetRegeln.beantwortet(stand, "b", "yes"))
     }
