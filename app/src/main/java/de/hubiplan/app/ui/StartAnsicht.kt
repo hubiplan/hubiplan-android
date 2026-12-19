@@ -125,17 +125,13 @@ private fun Einfuehrung(onClose: () -> Unit) {
 
 /**
  * Reiter „Start“ (Gestaltung „Frisch mobil“): der nächste Termin mit Zusage und Absage, was
- * gerade auf dich wartet, die Kacheln der Startseite und kurze Wege zu den Bereichen, die nicht
- * in der Leiste stehen.
- *
- * [weitere]: Reiter, die auf diesem Gerät nicht in der Leiste stehen.
+ * gerade auf dich wartet, die Kacheln der Startseite und der Ausweis.
  */
 @Composable
 internal fun StartPane(
     access: PortalAccess,
     main: Screen.Main,
     vm: AppViewModel,
-    weitere: List<Tab>,
     onTab: (Tab) -> Unit,
     onTermin: (String) -> Unit,
     onBereich: (IchBereich) -> Unit,
@@ -209,19 +205,10 @@ internal fun StartPane(
                 save = { key, state -> vm.api()?.let { api -> still(vm) { api.setMemberTile(access.id, key, state) } } },
             )
 
-            if (access.hasCard || weitere.isNotEmpty()) {
+            if (access.hasCard) {
                 Abschnittstitel(tr("Schnell erreichbar"))
                 Karte {
-                    var erste = true
-                    if (access.hasCard) {
-                        Zeile(tr("Ausweis zeigen"), symbol = strichsymbol(Strich.AUSWEIS), onClick = { vm.openCard() })
-                        erste = false
-                    }
-                    weitere.forEach { reiter ->
-                        if (!erste) ZeilenTrenner()
-                        erste = false
-                        Zeile(reiter.label, symbol = strichsymbol(reiter.symbol), onClick = { onTab(reiter) })
-                    }
+                    Zeile(tr("Ausweis zeigen"), symbol = strichsymbol(Strich.AUSWEIS), onClick = { vm.openCard() })
                 }
             }
         }

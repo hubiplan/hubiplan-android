@@ -4,7 +4,7 @@ import de.hubiplan.app.data.AdminUnit
 import de.hubiplan.app.ui.Section
 import de.hubiplan.app.ui.Tab
 import de.hubiplan.app.ui.backTarget
-import de.hubiplan.app.ui.barTabs
+import de.hubiplan.app.ui.FESTE_REITER
 import de.hubiplan.app.ui.sectionsFor
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -17,10 +17,8 @@ import java.io.File
 class UxAudit0511Test {
     @Test
     fun hoechstensFuenfZieleOhneKonto() {
-        val all = barTabs(adminVisible = true, tasksVisible = true)
-        assertEquals(listOf(Tab.START, Tab.TERMINE, Tab.MITTEILUNGEN, Tab.ICH, Tab.VERWALTUNG), all)
-        assertEquals(listOf(Tab.START, Tab.TERMINE, Tab.MITTEILUNGEN, Tab.ICH), barTabs(adminVisible = false, tasksVisible = false))
-        assertFalse(Tab.KONTO in all)
+        assertEquals(5, FESTE_REITER.size)
+        assertFalse(Tab.KONTO in FESTE_REITER)
     }
 
     @Test
@@ -32,9 +30,12 @@ class UxAudit0511Test {
     @Test
     fun zurueckFuehrtZumStartreiter() {
         assertNull(backTarget(Tab.START, Tab.START))
-        Tab.entries.filter { it != Tab.START && it != Tab.KONTO }.forEach {
+        Tab.entries.filter { it != Tab.START && it != Tab.KONTO && it != Tab.NOTEN && it != Tab.AUFGABEN }.forEach {
             assertEquals(Tab.START, backTarget(it, Tab.START))
         }
+        // Noten und Aufgaben stehen unter „Verein“
+        assertEquals(Tab.VEREIN, backTarget(Tab.NOTEN, Tab.START))
+        assertEquals(Tab.VEREIN, backTarget(Tab.AUFGABEN, Tab.START))
         assertEquals(Tab.ICH, backTarget(Tab.KONTO, Tab.ICH))
         assertEquals(Tab.START, backTarget(Tab.KONTO, Tab.KONTO))
     }

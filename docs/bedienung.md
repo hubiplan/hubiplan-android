@@ -25,24 +25,24 @@ in” likewise shows a hint next to empty fields. Both buttons are only disabled
 
 ## Navigation
 
-Die Leiste unten (auf dem Tablet seitlich) hat kurze, einzeilige Beschriftungen: **Start**,
-**Termine**, **Neues** (Mitteilungen, Pinnwand, Umfragen), **Ich** und einen fünften Reiter je
-Rolle: **Verwaltung**, sonst **Noten**, sonst **Aufgaben**. Wer mehrere davon hat, wählt den
-fünften unter „Mein Konto › Einstellungen › Fünfter Reiter“; was nicht in der Leiste steht, ist
-auf „Start“ unter „Schnell erreichbar“, die Verwaltung zusätzlich als Symbol im Kopf. Tablets
-zeigen in der seitlichen Leiste alle Bereiche. Bei großer Schrift werden die Beschriftungen bei
-Bedarf etwas kleiner statt umzubrechen. Der aktive Reiter ist farbig hinterlegt. In jeder
-Detailansicht stehen der Pfeil zurück und der Titel oben in der Kopfleiste; System-Zurück führt
-ebenfalls eine Ebene zurück und aus jedem Reiter zuerst zu „Start“. Ab 840 dp Breite (Tablet
+Die Leiste unten (auf dem Tablet seitlich) hat für alle dieselben fünf Reiter mit kurzen,
+einzeiligen Beschriftungen: **Start**, **Termine**, **Neues** (Mitteilungen, Pinnwand, Umfragen),
+**Verein** (Mitmachen, Noten, Aufgaben, Versammlungen, Dokumente) und **Ich** (Ausweis, Geld,
+Meine Daten). Die **Verwaltung** öffnet das Symbol im Kopf. Bei großer Schrift werden die
+Beschriftungen bei Bedarf etwas kleiner statt umzubrechen. Der aktive Reiter ist farbig
+hinterlegt; in Noten und Aufgaben ist es „Verein“. In jeder Detailansicht stehen der Pfeil zurück
+und der Titel oben in der Kopfleiste; System-Zurück führt
+ebenfalls eine Ebene zurück, aus Noten und Aufgaben zu „Verein“ und aus jedem anderen Reiter zu
+„Start“. Ab 840 dp Breite (Tablet
 quer) stehen Liste und Detail nebeneinander. Aufbau und Gestaltung im Einzelnen:
 [gestaltung.md](gestaltung.md).
 
-**English:** The bar at the bottom (at the side on tablets) has short single-line labels:
-**Start**, **Events**, **News** (messages, pinboard, surveys), **Me** and a fifth tab by role:
-**Admin**, otherwise **Sheet music**, otherwise **Tasks** (selectable under My account ›
-Settings). Anything not in the bar is on “Start” under quick access; Admin also has an icon in
-the top bar. Tablets show all areas in the side bar. Every detail view shows the back arrow and
-title in the top bar; system back goes up one level and from any tab first to “Start”. From
+**English:** The bar at the bottom (at the side on tablets) has the same five tabs for everyone,
+with short single-line labels: **Start**, **Events**, **News** (messages, pinboard, surveys),
+**Club** (taking part, sheet music, tasks, meetings, documents) and **Me** (ID card, money, my
+data). **Admin** opens from the icon in the top bar. Every detail view shows the back arrow and
+title in the top bar; system back goes up one level, from sheet music and tasks to “Club” and from
+any other tab to “Start”. From
 840 dp (tablet landscape) list and detail sit side by side.
 
 ## Konten ohne Mitgliederbereich
@@ -62,10 +62,14 @@ Schalter „Hinweise der Verwaltung („Zu erledigen“)“: Ist er an, meldet s
 einer verwalteten Einheit etwas Neues wartet (zum Beispiel eine eingegangene Rechnung). Der
 Hinweis nennt nur Art und Einheit; der Schalter gilt je Gerät.
 
-## Reiter „Ich“
+## Reiter „Verein“ und „Ich“
 
-Unter **Ich** steht alles Persönliche, gegliedert wie „Mein Bereich“ im Browser (Kopf: „Mein
-Bereich“). Ganz oben der **Mitgliedsausweis**; Tippen zeigt ihn groß, ohne Netz den zuletzt
+Die Bereiche von „Mein Bereich“ im Browser stehen auf zwei Reiter verteilt. **Verein** zeigt unter
+„Mitmachen“ zuerst **Aufgaben** (mit den Helferdiensten), dann Training, Mannschaften,
+Wettbewerbe, Abwesenheiten, Belegung und zuletzt **Noten**; darunter „Versammlungen und
+Dokumente“. **Ich** zeigt den Ausweis und die Gruppen „Geld“ (Rechnungen, Beitragsnachweise,
+Bestellungen, Verzehrkonto, Auslagen) und „Meine Daten“. Gibt es unter „Verein“ nichts, sagt der
+Reiter das. Die Punkte im Einzelnen: Ganz oben der **Mitgliedsausweis**; Tippen zeigt ihn groß, ohne Netz den zuletzt
 gespeicherten. Lange auf das App-Symbol drücken bietet „Ausweis zeigen“, das ihn direkt groß
 öffnet. Darunter eine Liste mit Kurzstand rechts und der Zahl offener Punkte:
 
@@ -117,7 +121,9 @@ gespeicherten. Lange auf das App-Symbol drücken bietet „Ausweis zeigen“, da
 Es erscheinen nur Punkte, deren Modul der Verein eingeschaltet hat. Pfeil oder System-Zurück
 führen aus einer Unterseite zurück zur Liste.
 
-**English:** **Me** holds everything personal, organised like “My area” in the browser. Your
+**English:** The areas of “My area” in the browser are split across two tabs. **Club** lists
+tasks (with volunteer duties), training, teams, competitions, absences, bookings and sheet music,
+then meetings and documents. **Me** holds the ID card, money and my data. Your
 **membership card** is at the top; tap it to show it large, offline the last saved one.
 Long-pressing the app icon offers “Show ID card”, which opens it large straight away. Below is a
 list with a short status on the right and the number of open items: **My data** (address, phone,
