@@ -1,0 +1,4 @@
+• Modern look: surfaces in the club colour, a large greeting and “Up next” on Home, lists in sections.
+• Till mode for Receipt and Admission at events: full screen without bars, the screen stays on.
+• Administration: “My work” shows what is on today at the top (open event, lead meeting, admission, till).
+• Administration opens in the area you used last.
