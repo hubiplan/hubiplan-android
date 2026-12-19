@@ -50,7 +50,8 @@ class UxAudit1116bTest {
     fun abmeldungUndUngelesen() {
         val main = quelle("HauptAnsicht.kt")
         assertTrue("SignedOutDialog" in main)
-        assertTrue("BadgedBox" in main)
+        // Plakette in der Leiste (moderner Look: ui/Leiste.kt)
+        assertTrue("BadgedBox" in quelle("Leiste.kt"))
         assertTrue("\"● neu\"" in quelle("MitteilungenAnsicht.kt"))
     }
 

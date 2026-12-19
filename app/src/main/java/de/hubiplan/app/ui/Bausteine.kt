@@ -1,7 +1,6 @@
 package de.hubiplan.app.ui
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -40,7 +39,7 @@ import de.hubiplan.app.logik.luminance
 
 /*
  * Bausteine der Gestaltung „Frisch mobil“ (wie die iOS-App, Werte in assets/design/werte.json):
- * flache Karten mit Rand statt Schatten, Zeilen mit Symbolkopf, Abschnittstitel, Zähler,
+ * flache Karten ohne Rand und Schatten auf getöntem Grund, Zeilen mit Symbolkopf, Abschnittstitel, Zähler,
  * Leerzustand und Platzhalter beim Laden. Neue Bildschirme setzen sich aus diesen Teilen zusammen.
  */
 
@@ -64,16 +63,57 @@ fun kartenFlaeche(): Color {
 @Composable
 fun getoenteFlaeche(): Color = MaterialTheme.colorScheme.primary.copy(alpha = GETOENT).compositeOver(kartenFlaeche())
 
-/** Flache Karte mit Rand; mit [onClick] als Ganzes antippbar. */
+/**
+ * Flache Karte ohne Rand und ohne Schatten: Sie hebt sich durch ihre Fläche vom getönten Grund ab
+ * (moderner Look); mit [onClick] als Ganzes antippbar.
+ */
 @Composable
 fun Karte(modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
     val form = RoundedCornerShape(RADIUS_GROSS.dp)
     var m = modifier
         .clip(form)
         .background(kartenFlaeche())
-        .border(1.dp, MaterialTheme.colorScheme.outlineVariant, form)
     if (onClick != null) m = m.clickable(role = Role.Button, onClick = onClick)
     Column(m, content = content)
+}
+
+/**
+ * Karte wie Material „Card“, aber in der Kartenfläche des modernen Looks: ohne Rand und ohne
+ * Schatten, abgesetzt vom getönten Grund. Ersetzt die umrandete Karte (OutlinedCard).
+ */
+@Composable
+fun Flaechenkarte(modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
+    val farben = androidx.compose.material3.CardDefaults.cardColors(containerColor = kartenFlaeche())
+    if (onClick != null) {
+        androidx.compose.material3.Card(onClick = onClick, modifier = modifier, shape = MaterialTheme.shapes.medium, colors = farben, content = content)
+    } else {
+        androidx.compose.material3.Card(modifier = modifier, shape = MaterialTheme.shapes.medium, colors = farben, content = content)
+    }
+}
+
+/** Abstand zwischen den Zeilen einer [ZeilenGruppe] in dp. */
+const val GRUPPE_FUGE = 3
+
+/** Rundung außen und innen in einer [ZeilenGruppe] (werte.json: radius.gross und radius.klein). */
+internal fun gruppenForm(index: Int, anzahl: Int): RoundedCornerShape {
+    val aussen = RADIUS_GROSS.dp
+    val innen = (RADIUS_KLEIN / 2).dp
+    val oben = if (index == 0) aussen else innen
+    val unten = if (index == anzahl - 1) aussen else innen
+    return RoundedCornerShape(topStart = oben, topEnd = oben, bottomStart = unten, bottomEnd = unten)
+}
+
+/**
+ * Liste in Abschnitten (moderner Look): jede Zeile eine eigene Fläche mit kleiner Fuge, außen
+ * groß und innen klein gerundet, statt einer Karte mit Trennlinien.
+ */
+@Composable
+fun ZeilenGruppe(anzahl: Int, modifier: Modifier = Modifier, zeile: @Composable (Int) -> Unit) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(GRUPPE_FUGE.dp)) {
+        for (i in 0 until anzahl) {
+            Box(Modifier.fillMaxWidth().clip(gruppenForm(i, anzahl)).background(kartenFlaeche())) { zeile(i) }
+        }
+    }
 }
 
 /** Titel über einem Abschnitt, als Überschrift für TalkBack; rechts wahlweise ein Textknopf. */
@@ -83,11 +123,12 @@ fun Abschnittstitel(text: String, modifier: Modifier = Modifier, aktion: String?
         modifier.fillMaxWidth().padding(top = Abstand.rand, bottom = Abstand.klein),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        // Moderner Look: Abschnittstitel in normaler Schrift, fett und in voller Schriftfarbe
         Text(
             text,
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.weight(1f).asHeading(),
         )
         if (aktion != null) TextButton(onClick = onAktion) { Text(aktion) }

@@ -25,7 +25,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -619,7 +618,7 @@ private fun InvoicesSection(access: PortalAccess, vm: AppViewModel) {
 
 @Composable
 private fun InvoiceCard(access: PortalAccess, invoice: MyInvoice, viewer: Viewer, vm: AppViewModel, onPaying: () -> Unit) {
-    OutlinedCard(Modifier.fillMaxWidth()) {
+    Flaechenkarte(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(Abstand.mittel), verticalArrangement = Arrangement.spacedBy(Abstand.eng)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Abstand.klein)) {
                 Text(invoice.subject.ifBlank { invoice.number }, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f).asHeading())
@@ -806,7 +805,7 @@ private fun MeetingsSection(access: PortalAccess, vm: AppViewModel) {
         if (l.minutes.isNotEmpty()) {
             Text(tr("Protokolle"), style = MaterialTheme.typography.titleMedium, modifier = Modifier.asHeading())
             l.minutes.forEach { m ->
-                OutlinedCard(Modifier.fillMaxWidth()) {
+                Flaechenkarte(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(Abstand.mittel), verticalArrangement = Arrangement.spacedBy(Abstand.eng)) {
                         Text(m.title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.asHeading())
                         Text(
@@ -882,7 +881,7 @@ private fun MeetingCard(
     onOpenLive: () -> Unit,
 ) {
     var agendaOpen by rememberSaveable(m.id) { mutableStateOf(true) }
-    OutlinedCard(Modifier.fillMaxWidth()) {
+    Flaechenkarte(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(Abstand.mittel), verticalArrangement = Arrangement.spacedBy(Abstand.eng)) {
             Text(m.title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.asHeading())
             val kind = listOf(m.kindName, m.unit).filter { it.isNotBlank() && it != m.title }.joinToString(" · ")

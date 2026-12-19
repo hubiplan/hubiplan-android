@@ -817,17 +817,26 @@ private fun AdminStart(
     ) {
         if (onScan != null || neu.isNotEmpty()) {
             item {
-                Row(horizontalArrangement = Arrangement.spacedBy(Abstand.klein), verticalAlignment = Alignment.CenterVertically) {
+                // Moderner Look: beide Knöpfe als verbundene Gruppe, außen voll, innen wenig gerundet
+                val beide = onScan != null && neu.isNotEmpty()
+                val voll = RADIUS_DIALOG.dp
+                val innen = if (beide) RADIUS_KLEIN.dp else voll
+                Row(horizontalArrangement = Arrangement.spacedBy(Abstand.eng), verticalAlignment = Alignment.CenterVertically) {
                     if (onScan != null) {
-                        Button(onClick = onScan, modifier = Modifier.weight(1f).heightIn(min = 56.dp)) {
+                        Button(
+                            onClick = onScan,
+                            shape = androidx.compose.foundation.shape.RoundedCornerShape(topStart = voll, bottomStart = voll, topEnd = innen, bottomEnd = innen),
+                            modifier = Modifier.weight(1f).heightIn(min = 56.dp),
+                        ) {
                             Icon(strichsymbol(Strich.SCANNEN), contentDescription = null, modifier = Modifier.padding(end = Abstand.klein))
                             Text(tr("Ausweis prüfen"))
                         }
                     }
                     if (neu.isNotEmpty()) {
                         Box(if (onScan == null) Modifier.weight(1f) else Modifier) {
-                            OutlinedButton(
+                            androidx.compose.material3.FilledTonalButton(
                                 onClick = { neuOffen = true },
+                                shape = androidx.compose.foundation.shape.RoundedCornerShape(topStart = innen, bottomStart = innen, topEnd = voll, bottomEnd = voll),
                                 modifier = (if (onScan == null) Modifier.fillMaxWidth() else Modifier).heightIn(min = 56.dp),
                             ) {
                                 Icon(strichsymbol(Strich.PLUS), contentDescription = null, modifier = Modifier.padding(end = Abstand.klein))
@@ -854,7 +863,7 @@ private fun AdminStart(
             item {
                 val count = openCount ?: 0
                 val spoken = trn("1 offen", "{n} offen", count)
-                Karte {
+                ZeilenGruppe(1) {
                     Zeile(
                         Section.TASKS.label,
                         detail = tasksHint(sections),
@@ -919,14 +928,12 @@ private fun AdminStart(
     }
 }
 
-/** Bereiche als Zeilen einer Karte: Symbol, Name, Beschreibung. */
+/** Bereiche als Zeilen einer Gruppe: Symbol, Name, Beschreibung. */
 @Composable
 private fun BereichKarte(bereiche: List<Section>, onOpen: (Section) -> Unit) {
-    Karte {
-        bereiche.forEachIndexed { i, s ->
-            if (i > 0) ZeilenTrenner()
-            Zeile(s.label, detail = s.hint, symbol = strichsymbol(sectionSymbol(s)), onClick = { onOpen(s) })
-        }
+    ZeilenGruppe(bereiche.size) { i ->
+        val s = bereiche[i]
+        Zeile(s.label, detail = s.hint, symbol = strichsymbol(sectionSymbol(s)), onClick = { onOpen(s) })
     }
 }
 

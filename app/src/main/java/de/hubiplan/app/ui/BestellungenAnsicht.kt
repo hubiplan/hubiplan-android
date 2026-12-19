@@ -12,7 +12,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -189,7 +188,7 @@ internal fun BestellungenSection(access: PortalAccess, vm: AppViewModel) {
 
 @Composable
 private fun CampaignCard(c: OrderCampaign, busy: Boolean, onOrder: (() -> Unit)?) {
-    OutlinedCard(Modifier.fillMaxWidth()) {
+    Flaechenkarte(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(Abstand.mittel), verticalArrangement = Arrangement.spacedBy(Abstand.klein)) {
             Text(c.title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.asHeading())
             val line = listOfNotNull(
@@ -255,7 +254,7 @@ private fun OrderFormCard(
             return@Column
         }
         c.articles.forEach { a ->
-            OutlinedCard(Modifier.fillMaxWidth()) {
+            Flaechenkarte(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(Abstand.mittel), verticalArrangement = Arrangement.spacedBy(Abstand.klein)) {
                     val price = if (prices && a.price != null) " · " + formatMoney(a.price) else ""
                     Text(a.name + price, style = MaterialTheme.typography.titleMedium)

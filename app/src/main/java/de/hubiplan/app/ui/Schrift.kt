@@ -21,6 +21,7 @@ val InterSchrift = FontFamily(
     Font(R.font.inter, FontWeight.Medium),
     Font(R.font.inter, FontWeight.SemiBold),
     Font(R.font.inter, FontWeight.Bold),
+    Font(R.font.inter, FontWeight.ExtraBold),
 )
 
 /** Alle Textstufen von Material 3 in der Schrift Inter. */
@@ -72,3 +73,11 @@ fun schriftFaktor(geraet: Float, grosseAnsicht: Boolean): Float {
 /** Schrift für Abzeichen und Zähler; wächst wie alle sp-Größen mit der Systemschrift. */
 val Typography.marke: TextStyle
     get() = labelMedium.copy(fontSize = MARKE_GROESSE.sp, lineHeight = MARKE_ZEILE.sp, fontWeight = FontWeight.SemiBold)
+
+/** Stufe „anzeige“ der Werte-Datei (große Überschrift oben, moderner Look): 32 sp, Zeile 38 sp, extrafett. */
+const val ANZEIGE_GROESSE = 32
+const val ANZEIGE_ZEILE = 38
+
+/** Große Überschrift oben auf „Start“ und „Zu tun“; wächst mit der Systemschrift. */
+val Typography.anzeige: TextStyle
+    get() = headlineLarge.copy(fontSize = ANZEIGE_GROESSE.sp, lineHeight = ANZEIGE_ZEILE.sp, fontWeight = FontWeight.ExtraBold)

@@ -12,7 +12,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -138,7 +137,7 @@ internal fun TrainingSection(access: PortalAccess, vm: AppViewModel) {
         if (d.groups.isNotEmpty()) {
             Text(tr("Meine Gruppen"), style = MaterialTheme.typography.titleMedium, modifier = Modifier.asHeading())
             d.groups.forEach { g ->
-                OutlinedCard(onClick = { leading = true }, modifier = Modifier.fillMaxWidth()) {
+                Flaechenkarte(onClick = { leading = true }, modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(Abstand.mittel), verticalArrangement = Arrangement.spacedBy(Abstand.eng)) {
                         Text(g.name, style = MaterialTheme.typography.titleSmall)
                         Text(ledGroupLine(g), style = MaterialTheme.typography.bodySmall)
@@ -202,7 +201,7 @@ internal fun TrainingSection(access: PortalAccess, vm: AppViewModel) {
 
 @Composable
 private fun PunchCardCard(c: PunchCard) {
-    OutlinedCard(Modifier.fillMaxWidth()) {
+    Flaechenkarte(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(Abstand.mittel), verticalArrangement = Arrangement.spacedBy(Abstand.eng)) {
             Text(c.typeName, style = MaterialTheme.typography.titleSmall)
             Text(c.summary(), style = MaterialTheme.typography.bodyMedium)
@@ -219,7 +218,7 @@ private fun PunchCardCard(c: PunchCard) {
 
 @Composable
 private fun ShootingEntryCard(e: ShootingEntry, busy: Boolean, onWithdraw: () -> Unit) {
-    OutlinedCard(Modifier.fillMaxWidth()) {
+    Flaechenkarte(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(Abstand.mittel), verticalArrangement = Arrangement.spacedBy(Abstand.eng)) {
             Text("${formatPlainDate(e.date)}: ${e.discipline}", style = MaterialTheme.typography.titleSmall)
             val details = shootingDetails(e)
@@ -247,7 +246,7 @@ private fun ShootingReportForm(busy: Boolean, onCancel: () -> Unit, onSend: (Sho
     // Angefangene Eingaben: Zurück und Reiterwechsel fragen nach (Gestaltung „Frisch mobil“, U6)
     rememberFormDraft(date, discipline, long, caliber, place, permit, competition, external, busy = busy, retainOnDispose = false)
     val iso = parseGermanDate(date)
-    OutlinedCard(Modifier.fillMaxWidth()) {
+    Flaechenkarte(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(Abstand.mittel), verticalArrangement = Arrangement.spacedBy(Abstand.eng)) {
             Text(tr("Schießtermin melden"), style = MaterialTheme.typography.titleSmall, modifier = Modifier.asHeading())
             Text(
@@ -356,7 +355,7 @@ private fun TrainingLeadPane(access: PortalAccess, vm: AppViewModel) {
         }
         if (l.sessions.isEmpty()) Text(tr("Keine Trainings in den letzten 60 und nächsten 30 Tagen."))
         l.sessions.forEach { s ->
-            OutlinedCard(onClick = { open = s.id }, modifier = Modifier.fillMaxWidth()) {
+            Flaechenkarte(onClick = { open = s.id }, modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(Abstand.mittel), verticalArrangement = Arrangement.spacedBy(Abstand.eng)) {
                     Text(s.title, style = MaterialTheme.typography.titleSmall)
                     Text(

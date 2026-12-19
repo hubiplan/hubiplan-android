@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -62,7 +61,7 @@ internal fun VerzehrkontoSection(access: PortalAccess, vm: AppViewModel) {
             if (error == null) Loading()
             return@SectionColumn
         }
-        OutlinedCard(Modifier.fillMaxWidth()) {
+        Flaechenkarte(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(Abstand.mittel), verticalArrangement = Arrangement.spacedBy(Abstand.klein)) {
                 Text(
                     tr("Offen: {sum}", "sum" to formatMoney(t.balance)),
@@ -85,7 +84,7 @@ internal fun VerzehrkontoSection(access: PortalAccess, vm: AppViewModel) {
         }
         if (t.invoices.isNotEmpty()) {
             Text(tr("Abgerechnet"), style = MaterialTheme.typography.titleMedium, modifier = Modifier.asHeading())
-            OutlinedCard(Modifier.fillMaxWidth()) {
+            Flaechenkarte(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(Abstand.mittel), verticalArrangement = Arrangement.spacedBy(Abstand.klein)) {
                     t.invoices.forEach { i ->
                         Text("${formatPlainDate(i.date)}: ${i.number}, ${i.subject} (${formatMoney(i.total)})")
