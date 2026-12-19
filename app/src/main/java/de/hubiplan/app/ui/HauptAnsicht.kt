@@ -26,6 +26,9 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.SheetValue
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -634,8 +637,14 @@ private fun AccessPicker(main: Screen.Main, vm: AppViewModel, onBrand: Boolean =
 }
 
 /**
- * Liste und Detail: auf schmalen Bildschirmen nacheinander, auf breiten nebeneinander.
- * [detail] ist null, solange nichts gewählt ist.
+ * Ob das Detail als Blatt über der Liste erscheint (V10): nur auf schmalen Bildschirmen und nur
+ * dort, wo die Liste es wünscht; auf breiten stehen Liste und Detail ohnehin nebeneinander.
+ */
+internal fun detailAlsBlatt(breite: androidx.compose.ui.unit.Dp, blatt: Boolean): Boolean = blatt && breite < TWO_PANE_MIN_WIDTH
+
+/**
+ * Liste und Detail: auf schmalen Bildschirmen nacheinander, mit [blatt] als hohes Blatt über der
+ * sichtbaren Liste, auf breiten nebeneinander. [detail] ist null, solange nichts gewählt ist.
  */
 @Composable
 fun ListDetail(
@@ -644,12 +653,19 @@ fun ListDetail(
     list: @Composable () -> Unit,
     detail: @Composable () -> Unit,
     emptyDetail: String,
+    blatt: Boolean = false,
 ) {
     val leave = LocalFormLeaveGuard.current
-    androidx.activity.compose.BackHandler(enabled = hasDetail) { if (leave == null) onBack() else leave.request(onBack) }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val boxWidth = maxWidth
-        if (boxWidth >= TWO_PANE_MIN_WIDTH) {
+        // Das Blatt regelt Zurück selbst (Wischen nach unten, Zurück-Geste)
+        androidx.activity.compose.BackHandler(enabled = hasDetail && !detailAlsBlatt(boxWidth, blatt)) {
+            if (leave == null) onBack() else leave.request(onBack)
+        }
+        if (detailAlsBlatt(boxWidth, blatt)) {
+            Lesebreite { list() }
+            if (hasDetail) DetailBlatt(leave, onBack, detail)
+        } else if (boxWidth >= TWO_PANE_MIN_WIDTH) {
             Row(Modifier.fillMaxSize()) {
                 Box(Modifier.width(listenBreite(boxWidth)).fillMaxHeight()) { list() }
                 VerticalDivider()
@@ -665,6 +681,32 @@ fun ListDetail(
                     list()
                 }
             }
+        }
+    }
+}
+
+/**
+ * Hohes Blatt mit dem Detail über der Liste (V10). Wischen nach unten, Zurück oder der Pfeil im
+ * Blatt schließt es; ein angefangenes Formular fragt vorher nach.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun DetailBlatt(leave: FormLeaveGuard?, onBack: () -> Unit, detail: @Composable () -> Unit) {
+    val state = rememberModalBottomSheetState(
+        skipPartiallyExpanded = true,
+        confirmValueChange = { ziel ->
+            if (ziel == SheetValue.Hidden && leave?.hasDraft == true) {
+                leave.request(onBack)
+                false
+            } else {
+                true
+            }
+        },
+    )
+    ModalBottomSheet(onDismissRequest = onBack, sheetState = state) {
+        // Pfeil und Titel stehen im Blatt, nicht in der Kopfleiste dahinter
+        androidx.compose.runtime.CompositionLocalProvider(LocalBackHost provides null) {
+            Lesebreite { detail() }
         }
     }
 }

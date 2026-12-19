@@ -43,6 +43,10 @@ Oben auf „Start“ sucht **In der App suchen** ab zwei Zeichen in den Bereiche
 Stichworte, etwa „Protokoll“ für Versammlungen), in den zuletzt geladenen Terminen und in den
 Mitteilungen auf dem Gerät; je Gruppe höchstens fünf Treffer. Regeln in `ui/AppSuche.kt`.
 
+Termin und Mitteilung öffnen auf dem Telefon als hohes Blatt über der Liste (`ListDetail(blatt =
+true)`); Wischen nach unten, Zurück oder der Pfeil im Blatt schließt es, ein angefangenes Formular
+fragt vorher nach. Ab 840 dp bleiben Liste und Detail nebeneinander.
+
 **English:** The bar at the bottom (at the side on tablets) has the same five tabs for everyone,
 with short single-line labels: **Start**, **Events**, **News** (messages, pinboard, surveys),
 **Club** (taking part, sheet music, tasks, meetings, documents) and **Me** (ID card, money, my
@@ -55,6 +59,9 @@ any other tab to “Start”. From
 At the top of “Start”, **Search the app** searches from two characters on in the app's areas
 (also by keywords such as “minutes” for meetings), the most recently loaded events and the
 messages on the device; at most five hits per group.
+
+On phones, an event or message opens as a tall sheet over the list; swiping down, Back or the
+arrow in the sheet closes it, and a started form asks first.
 
 ## Konten ohne Mitgliederbereich
 
