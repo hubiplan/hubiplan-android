@@ -374,6 +374,12 @@ class AdminClient(
         return Changed(Unit, r.changeSet.takeIf { r.undoable }, r.label)
     }
 
+    /** „Kontakt speichern“: Partner und Ansprechpartner als vCard (null, wenn nicht ladbar). */
+    suspend fun partnerVcard(id: Int): ByteArray? {
+        require(id > 0)
+        return use().image("${base}billing/partners/$id/vcard/")
+    }
+
     /** Geschäftspartner mit Ansprechpartnern (nur lesen); [search] wie im Browser. */
     suspend fun partners(search: String): List<PartnerItem> {
         val q = URLEncoder.encode(search.trim(), "UTF-8")

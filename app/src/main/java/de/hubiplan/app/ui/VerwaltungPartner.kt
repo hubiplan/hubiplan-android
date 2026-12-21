@@ -26,17 +26,24 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import de.hubiplan.app.data.AdminClient
+import de.hubiplan.app.data.Ansicht
 import de.hubiplan.app.data.ApiException
 import de.hubiplan.app.data.PartnerContact
 import de.hubiplan.app.data.PartnerItem
+import de.hubiplan.app.logik.VCARD_MIME
 import de.hubiplan.app.logik.mailVerweis
+import de.hubiplan.app.logik.vcardFileName
 import de.hubiplan.app.tr
 import de.hubiplan.app.trn
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /** Bezeichnung einer Rolle wie im Browser (hubiplan frontend pages/partners/access.ts). */
 fun partnerRoleLabel(role: String): String = when (role) {
@@ -75,7 +82,7 @@ fun PartnersSection(client: AdminClient, errors: AdminErrors, reload: Int) {
     }
     val current = open
     if (current != null) {
-        PartnerScreen(current) { open = null }
+        PartnerScreen(current, client) { open = null }
         return
     }
     LazyColumn(Modifier.fillMaxSize()) {
@@ -131,7 +138,11 @@ fun PartnersSection(client: AdminClient, errors: AdminErrors, reload: Int) {
 }
 
 @Composable
-private fun PartnerScreen(p: PartnerItem, onBack: () -> Unit) {
+private fun PartnerScreen(p: PartnerItem, client: AdminClient, onBack: () -> Unit) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var busy by remember(p.id) { mutableStateOf(false) }
+    var notice by remember(p.id) { mutableStateOf<String?>(null) }
     LazyColumn(Modifier.fillMaxSize()) {
         item {
             BackHead(p.name, onBack = onBack)
@@ -141,6 +152,31 @@ private fun PartnerScreen(p: PartnerItem, onBack: () -> Unit) {
                     p.roles.joinToString(", ") { partnerRoleLabel(it) }.ifBlank { null },
                 ).joinToString(" · ")
                 if (line.isNotBlank()) Text(line, style = MaterialTheme.typography.bodyMedium)
+                // „Kontakt speichern“ (Konzept CardDAV/CalDAV, V1): Karte vom Server, Kontakte-App fragt nach
+                OutlinedButton(
+                    enabled = !busy,
+                    onClick = {
+                        busy = true
+                        notice = null
+                        scope.launch {
+                            try {
+                                val bytes = client.partnerVcard(p.id)
+                                notice = if (bytes == null) {
+                                    tr("Der Kontakt ließ sich nicht laden.")
+                                } else {
+                                    val file = withContext(Dispatchers.IO) {
+                                        Ansicht.store(context, client.accountKey, vcardFileName(p.name), bytes)
+                                    }
+                                    AdminAway.allow()
+                                    openForViewing(context, file, VCARD_MIME)
+                                }
+                            } finally {
+                                busy = false
+                            }
+                        }
+                    },
+                ) { Text(tr("Kontakt speichern")) }
+                ActionNotice(notice, error = true) { notice = null }
             }
             ContactRows(p.contact)
         }
