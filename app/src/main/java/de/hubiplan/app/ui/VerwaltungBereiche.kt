@@ -47,7 +47,7 @@ internal enum class Section(private val labelText: () -> String, private val hin
     COMPETITIONS({ tr("Wettbewerbe") }, { tr("Ergebnisse am Stand erfassen, auch ohne Empfang") }),
     PARTNERS({ tr("Geschäftspartner") }, { tr("Lieferanten, Sponsoren und Ansprechpartner nachschlagen") }),
     QUALIFICATIONS({ tr("Qualifikationen") }, { tr("Nachweise, die bald ablaufen") }),
-    STAFF({ tr("Mitarbeitende") }, { tr("Tätigkeit, Telefon und E-Mail nachschlagen") }),
+    STAFF({ tr("Mitarbeitende") }, { tr("Tätigkeit, Rufnummer und E-Mail nachschlagen") }),
     OBLIGATIONS({ tr("Fristenkalender") }, { tr("Vereinspflichten mit Frist und Zuständigkeit") });
 
     val label: String get() = labelText()
