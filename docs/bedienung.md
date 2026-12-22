@@ -365,6 +365,25 @@ record shows the partner's roles, phone, e-mail and address and its contact pers
 the phone or e-mail calls or opens the mail program. Creating and changing is only possible in
 the browser. Needs a HUBIplan version with business partners (November 2026).
 
+## Mitarbeitende und „Meine Leitung“
+
+Beschäftigt der Verein Menschen, die keine Mitglieder sind (Modul Mitarbeitende), verbinden auch sie
+die App mit ihrem Konto. „Meine Leitung“ zeigt, was sie leiten: **Training** (Anwesenheit, Einchecken
+per QR-Code), **Kurse** (Anwesenheit je Kurstag, ab dem Kurstag), **Mannschaften** (Zu- und Absagen,
+Aufstellung) und **Meine Dienste**. Ohne Rolle in der Verwaltung steht das unter „Start“, mit Rolle
+unter „Mein Konto“. Dort finden es auch Mitglieder, die ein Training oder einen Kurs leiten. Wen
+der Verein wofür einträgt, entscheidet er im Browser; endet die Beschäftigung, endet der Zugriff.
+
+Wer „Rollen und Rechte“ sehen darf, findet in der Verwaltung den Bereich „Mitarbeitende“ zum
+Nachschlagen: Tätigkeit, Zeitraum, Rollen, Telefon und E-Mail. Aufnehmen, ändern und beenden geht
+im Browser. Braucht HUBIplan ab der Fassung mit Mitarbeitenden (Dezember 2026).
+
+**English:** People who work for the club without being members can connect the app too. “What I
+lead” shows their training sessions, courses, teams and duties, under “Start” or, with a role in
+the administration, under “My account”. Whoever may view roles finds the area “Staff” in Admin to
+look up job, period, roles, phone and email. Changes are made in the browser. Needs a HUBIplan
+version with staff (December 2026).
+
 ## Mitgliedsanträge, Belegung und Versammlungen
 
 Wer Mitglieder lesen darf, findet in der Verwaltung „Mitgliedsanträge“ (Name wie im Browser): offene Online-Anträge

@@ -242,6 +242,9 @@ data class PortalAccess(
      */
     val kann: List<String>? = null,
 ) {
+    /** Anfang der Adressen im Mitgliederbereich */
+    val base: String get() = "/api/portal/$id/"
+
     val title: String get() = clubDisplayName.ifBlank { clubName }
 
     /** Bereich „Noten“: Musiker, Module Musik und Notenarchiv an (Konzept Noten in der App, E2) */
@@ -372,7 +375,13 @@ data class MyGrant(
 )
 
 @Serializable
-data class Me(val user: AppUser, val device: DeviceInfo, val portal: List<PortalAccess>)
+data class Me(
+    val user: AppUser,
+    val device: DeviceInfo,
+    val portal: List<PortalAccess>,
+    /** Eigene Leitungen, auch für Mitarbeitende ohne [portal] (ältere Server: leer) */
+    val leading: List<LeadingEntry> = emptyList(),
+)
 
 @Serializable
 data class Category(val name: String = "", val color: String? = null)

@@ -520,6 +520,8 @@ private fun MainScreenContent(main: Screen.Main, vm: AppViewModel, leave: FormLe
                     main.me == null && !main.offline -> Loading()
                     // Ob das Konto etwas verwaltet, steht erst mit der Übersicht der Verwaltung fest
                     access == null && main.me != null && admin.owner != accountKey(main.account) && !main.offline -> Loading()
+                    // Mitarbeitende ohne Mitgliedschaft und ohne Rolle: „Start“ zeigt, was sie leiten
+                    access == null && !main.me?.leading.isNullOrEmpty() -> LeitungPane(main.me.leading, vm)
                     access == null && main.me != null -> Message(
                         tr("Für dieses Konto gibt es in der App nichts: Es hat weder Zugang zum Mitgliederbereich noch etwas zu verwalten. Bitte wende dich an deinen Verein."),
                     )

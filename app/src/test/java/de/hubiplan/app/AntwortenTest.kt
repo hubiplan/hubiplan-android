@@ -39,6 +39,9 @@ import de.hubiplan.app.data.InvoicePage
 import de.hubiplan.app.data.JubileeRow
 import de.hubiplan.app.data.LanguageState
 import de.hubiplan.app.data.LeadLive
+import de.hubiplan.app.data.LedCourse
+import de.hubiplan.app.data.LedCourses
+import de.hubiplan.app.data.LedDuties
 import de.hubiplan.app.data.LiveState
 import de.hubiplan.app.data.ManageTrainings
 import de.hubiplan.app.data.MandateItem
@@ -77,6 +80,7 @@ import de.hubiplan.app.data.Rows
 import de.hubiplan.app.data.ScoreFolders
 import de.hubiplan.app.data.Senders
 import de.hubiplan.app.data.StandAccess
+import de.hubiplan.app.data.StaffList
 import de.hubiplan.app.data.StartSeite
 import de.hubiplan.app.data.SurveyList
 import de.hubiplan.app.data.TeamMatch
@@ -164,6 +168,16 @@ class AntwortenTest {
         "${P}training/" to serializer<MemberTraining>(),
         "${P}training/manage/" to serializer<ManageTrainings>(),
         "${P}training/manage/<id>/" to serializer<TrainingDetail>(),
+        // „Meine Leitung“ von Mitarbeitenden: dieselben Typen wie im Mitgliederbereich
+        "${L}training/manage/" to serializer<ManageTrainings>(),
+        "${L}training/manage/<id>/" to serializer<TrainingDetail>(),
+        "${L}courses/" to serializer<LedCourses>(),
+        "${L}courses/<id>/" to serializer<LedCourse>(),
+        "${L}teams/" to serializer<MyTeams>(),
+        "${L}teams/<id>/matches/" to serializer<TeamMatchList>(),
+        "${L}teams/matches/<id>/" to serializer<TeamMatch>(),
+        "${L}teams/<id>/polls/" to serializer<NurImBrowserAbfragen>(),
+        "${L}helpers/" to serializer<LedDuties>(),
         // Verwaltung (Vorstandsschlüssel): Typen, mit denen `AdminClient.kt` und `Api.kt` lesen.
         // Listen, die `decodeList` aus `results` nimmt, stehen hier als `Rows`.
         "$V" to serializer<AdminOverview>(),
@@ -206,6 +220,7 @@ class AntwortenTest {
         "${U}members/<id>/qualifications/" to serializer<List<MemberQualification>>(),
         "${U}obligations/" to serializer<ObligationList>(),
         "${U}qualifications/" to serializer<List<QualificationRow>>(),
+        "${U}staff/" to serializer<StaffList>(),
         "${U}tasks/" to serializer<AdminTasks>(),
         "${U}todos/" to serializer<TodoList>(),
         "${U}todos/<id>/" to serializer<TodoItem>(),
@@ -295,6 +310,7 @@ class AntwortenTest {
 
     private companion object {
         const val P = "/api/portal/<zugang>/"
+        const val L = "/api/leading/<beschaeftigung>/"
         const val V = "/api/app/v1/admin/"
         const val U = "/api/app/v1/admin/u/<einheit>/"
         const val D = "/api/app/v1/admin/d/<untereinheit>/"

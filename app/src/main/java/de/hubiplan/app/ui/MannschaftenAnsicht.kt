@@ -31,7 +31,6 @@ import de.hubiplan.app.data.MatchSquadRow
 import de.hubiplan.app.data.MatchSummary
 import de.hubiplan.app.data.MatchVote
 import de.hubiplan.app.data.MyTeams
-import de.hubiplan.app.data.PortalAccess
 import de.hubiplan.app.data.PortalTeam
 import de.hubiplan.app.data.TeamPoll
 import de.hubiplan.app.data.TeamPollOption
@@ -105,20 +104,22 @@ internal fun nextSquadStatus(current: String?): String? = when (current) {
  * Zu- oder Absage (Eltern für ihr Kind), die Ampel der Zusagen und die bekanntgegebene Aufstellung.
  * Trainer sehen alle Antworten und stellen die Aufstellung auf. Wie unter „Mein Bereich ›
  * Mannschaften“ im Browser; Spiele anlegen und den Kader pflegen geht dort.
+ *
+ * [staff]: Mitarbeitende leiten die Mannschaft, stehen aber nicht im Kader und antworten nicht.
  */
 @Composable
-internal fun MannschaftenSection(access: PortalAccess, vm: AppViewModel) {
-    var data by remember(access.id) { mutableStateOf<MyTeams?>(null) }
-    var error by remember(access.id) { mutableStateOf<Problem?>(null) }
-    var attempt by remember(access.id) { mutableIntStateOf(0) }
-    var notice by remember(access.id) { mutableStateOf<String?>(null) }
-    var open by remember(access.id) { mutableStateOf<TeamMatch?>(null) }
+internal fun MannschaftenSection(base: String, vm: AppViewModel, staff: Boolean = false) {
+    var data by remember(base) { mutableStateOf<MyTeams?>(null) }
+    var error by remember(base) { mutableStateOf<Problem?>(null) }
+    var attempt by remember(base) { mutableIntStateOf(0) }
+    var notice by remember(base) { mutableStateOf<String?>(null) }
+    var open by remember(base) { mutableStateOf<TeamMatch?>(null) }
     var busy by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
-    LaunchedEffect(access.id, attempt) {
+    LaunchedEffect(base, attempt) {
         val api = vm.api() ?: return@LaunchedEffect
         try {
-            data = api.myTeams(access.id)
+            data = api.myTeams(base)
             error = null
         } catch (e: ApiException) {
             if (e.status == 401) vm.deviceRevoked(e) else error = e.problem()
@@ -143,7 +144,7 @@ internal fun MannschaftenSection(access: PortalAccess, vm: AppViewModel) {
     }
     fun vote(m: TeamMatch, player: Int?) {
         act(if (player == null) tr("Stimme zurückgenommen.") else tr("Danke für deine Stimme.")) {
-            it.voteMatch(access.id, m.id, player)
+            it.voteMatch(base, m.id, player)
             attempt++
         }
     }
@@ -159,10 +160,10 @@ internal fun MannschaftenSection(access: PortalAccess, vm: AppViewModel) {
         if (current != null) {
             SquadCard(
                 current, d, busy,
-                onSave = { rows -> act(tr("Aufstellung gespeichert.")) { open = it.saveSquad(access.id, current.id, rows) } },
+                onSave = { rows -> act(tr("Aufstellung gespeichert.")) { open = it.saveSquad(base, current.id, rows) } },
                 onPublish = {
                     act(tr("Aufstellung bekanntgegeben.")) {
-                        open = it.publishSquad(access.id, current.id)
+                        open = it.publishSquad(base, current.id)
                         attempt++
                     }
                 },
@@ -177,14 +178,15 @@ internal fun MannschaftenSection(access: PortalAccess, vm: AppViewModel) {
             Text(tr("Du antwortest für dein Kind."), style = MaterialTheme.typography.bodySmall)
         }
         if (d.teams.isEmpty()) {
-            Text(tr("Du stehst gerade in keinem Kader."))
+            Text(if (staff) tr("Du leitest gerade keine Mannschaft.") else tr("Du stehst gerade in keinem Kader."))
         }
         d.teams.forEach { team ->
             TeamHeader(team)
-            team.polls.forEach { p ->
+            // Mitarbeitende werten Abfragen im Browser aus
+            if (!staff) team.polls.forEach { p ->
                 PollCard(p, busy) { option, answer ->
                     act(if (answer.isBlank()) tr("Antwort zurückgenommen.") else tr("Danke für deine Antwort.")) {
-                        it.answerPoll(access.id, p.id, option, answer)
+                        it.answerPoll(base, p.id, option, answer)
                         attempt++
                     }
                 }
@@ -195,21 +197,23 @@ internal fun MannschaftenSection(access: PortalAccess, vm: AppViewModel) {
             team.nextMatches.forEach { m ->
                 MatchCard(
                     m, d, team, busy,
+                    antwortet = !staff,
                     onReply = { answer, note ->
                         act(if (answer.isBlank()) tr("Antwort zurückgenommen.") else tr("Danke für deine Antwort.")) {
-                            it.replyMatch(access.id, m.id, answer, note)
+                            it.replyMatch(base, m.id, answer, note)
                             attempt++
                         }
                     },
-                    onManage = { act(null) { open = it.teamMatch(access.id, m.id) } },
+                    onManage = { act(null) { open = it.teamMatch(base, m.id) } },
                     onVote = { player -> vote(m, player) },
                 )
             }
             team.voteMatches.forEach { m ->
                 MatchCard(
                     m, d, team, busy,
+                    antwortet = !staff,
                     onReply = { _, _ -> },
-                    onManage = { act(null) { open = it.teamMatch(access.id, m.id) } },
+                    onManage = { act(null) { open = it.teamMatch(base, m.id) } },
                     onVote = { player -> vote(m, player) },
                 )
             }
@@ -270,6 +274,7 @@ private fun MatchCard(
     d: MyTeams,
     team: PortalTeam,
     busy: Boolean,
+    antwortet: Boolean = true,
     onReply: (String, String) -> Unit,
     onManage: () -> Unit,
     onVote: (Int?) -> Unit = {},
@@ -292,7 +297,7 @@ private fun MatchCard(
             }
             if (m.note.isNotBlank()) Text(m.note, style = MaterialTheme.typography.bodySmall)
             Text(summaryText(m.summary), style = MaterialTheme.typography.bodySmall)
-            if (m.open) {
+            if (m.open && antwortet) {
                 Text(tr("Zu- oder Absage"), style = MaterialTheme.typography.titleSmall)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(Abstand.klein)) {
                     listOf("yes" to tr("Zusage"), "maybe" to tr("Vielleicht"), "no" to tr("Absage")).forEach { (value, label) ->

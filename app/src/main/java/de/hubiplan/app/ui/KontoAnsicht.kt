@@ -52,6 +52,13 @@ fun AccountPane(main: Screen.Main, vm: AppViewModel) {
         LicensesPage(onClose = { licenses = false })
         return
     }
+    // „Meine Leitung“ ebenso als Seite: Mitarbeitende mit Rolle haben sonst keinen Weg dorthin
+    var leitung by rememberSaveable { mutableStateOf(false) }
+    val leading = main.me?.leading.orEmpty()
+    if (leitung && leading.isNotEmpty()) {
+        LeitungPane(leading, vm, onClose = { leitung = false })
+        return
+    }
     // Vor dem Abmelden warnen, wenn Buchungen oder Quittungen noch nicht gesendet sind (A14, F07)
     var pendingWarning by remember { mutableIntStateOf(0) }
     var sendingPending by remember { mutableStateOf(false) }
@@ -89,6 +96,16 @@ fun AccountPane(main: Screen.Main, vm: AppViewModel) {
                 }
                 Column {
                     HorizontalDivider()
+                    if (leading.isNotEmpty()) {
+                        ListItem(
+                            leadingContent = { Icon(strichsymbol(Strich.MITGLIEDER), contentDescription = null) },
+                            headlineContent = { Text(tr("Meine Leitung")) },
+                            supportingContent = { Text(tr("Trainings, Kurse, Mannschaften und Dienste, die du leitest")) },
+                            trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) },
+                            modifier = Modifier.openRow { leitung = true },
+                        )
+                        HorizontalDivider()
+                    }
                     AccountPage.entries.forEach { p ->
                         ListItem(
                             leadingContent = { Icon(p.icon, contentDescription = null) },

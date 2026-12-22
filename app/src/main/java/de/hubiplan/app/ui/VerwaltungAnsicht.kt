@@ -690,6 +690,7 @@ private fun AdminHome(
                     )
                     ort.section == Section.PARTNERS && ort.section in sections -> PartnersSection(client, errors, reload)
                     ort.section == Section.QUALIFICATIONS && ort.section in sections -> QualificationsSection(client, errors, reload) { ort.member = it }
+                    ort.section == Section.STAFF && ort.section in sections -> StaffSection(client, errors, reload)
                     ort.section == Section.OBLIGATIONS && ort.section in sections -> ObligationsSection(client, errors, reload)
                     ort.section == Section.EVENTS -> EventsSection(client, errors, reload, onCreate = { ort.creatingEvent = it }) { o ->
                         ort.eventId = o.eventId

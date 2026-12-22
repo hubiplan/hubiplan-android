@@ -1011,14 +1011,14 @@ class Api(
     suspend fun withdrawShooting(accessId: Int, entryId: Int): MemberTraining =
         decodeApi(expect("DELETE", "/api/portal/$accessId/training/shooting/$entryId/"))
 
-    suspend fun manageTrainings(accessId: Int): ManageTrainings =
-        decodeApi(expect("GET", "/api/portal/$accessId/training/manage/"))
+    suspend fun manageTrainings(base: String): ManageTrainings =
+        decodeApi(expect("GET", "${base}training/manage/"))
 
-    suspend fun manageTraining(accessId: Int, sessionId: Int): TrainingDetail =
-        decodeApi(expect("GET", "/api/portal/$accessId/training/manage/$sessionId/"))
+    suspend fun manageTraining(base: String, sessionId: Int): TrainingDetail =
+        decodeApi(expect("GET", "${base}training/manage/$sessionId/"))
 
     /** Training anlegen (heute, Verein oder Untereinheit); [key] verhindert Doppelte. */
-    suspend fun createTraining(accessId: Int, department: Int?, date: String, title: String, kind: String, key: String): TrainingDetail {
+    suspend fun createTraining(base: String, department: Int?, date: String, title: String, kind: String, key: String): TrainingDetail {
         val body = JsonObject(
             buildMap {
                 put("department", department?.let { JsonPrimitive(it) } ?: JsonNull)
@@ -1027,21 +1027,21 @@ class Api(
                 put("kind", JsonPrimitive(kind))
             },
         )
-        return decodeApi(expect("POST", "/api/portal/$accessId/training/manage/",
+        return decodeApi(expect("POST", "${base}training/manage/",
             json.encodeToString(JsonObject.serializer(), body), mapOf(SignedFormat.IDEMPOTENCY_HEADER to key)))
     }
 
-    suspend fun setTrainingPresent(accessId: Int, sessionId: Int, membership: Int, present: Boolean): TrainingDetail {
+    suspend fun setTrainingPresent(base: String, sessionId: Int, membership: Int, present: Boolean): TrainingDetail {
         val body = JsonObject(mapOf("membership" to JsonPrimitive(membership), "present" to JsonPrimitive(present)))
-        return decodeApi(expect("POST", "/api/portal/$accessId/training/manage/$sessionId/attendance/",
+        return decodeApi(expect("POST", "${base}training/manage/$sessionId/attendance/",
             json.encodeToString(JsonObject.serializer(), body)))
     }
 
-    suspend fun trainingCode(accessId: Int, sessionId: Int): TrainingCode =
-        decodeApi(expect("GET", "/api/portal/$accessId/training/manage/$sessionId/checkin/"))
+    suspend fun trainingCode(base: String, sessionId: Int): TrainingCode =
+        decodeApi(expect("GET", "${base}training/manage/$sessionId/checkin/"))
 
-    suspend fun openTrainingCheckin(accessId: Int, sessionId: Int, open: Boolean): TrainingDetail =
-        decodeApi(expect("POST", "/api/portal/$accessId/training/manage/$sessionId/checkin/",
+    suspend fun openTrainingCheckin(base: String, sessionId: Int, open: Boolean): TrainingDetail =
+        decodeApi(expect("POST", "${base}training/manage/$sessionId/checkin/",
             json.encodeToString(JsonObject.serializer(), JsonObject(mapOf("open" to JsonPrimitive(open))))))
 
     // --- Pinnwand (HUBIplan docs/app.md) ---
@@ -1109,49 +1109,49 @@ class Api(
 
     // --- Mannschaften (HUBIplan docs/app.md): Spiele, Zu-/Absagen, Aufstellung ---
 
-    suspend fun myTeams(accessId: Int): MyTeams =
-        decodeApi(expect("GET", "/api/portal/$accessId/teams/"))
+    suspend fun myTeams(base: String): MyTeams =
+        decodeApi(expect("GET", "${base}teams/"))
 
     /** Spiele einer Mannschaft; [past] die gespielten, neueste zuerst. */
-    suspend fun teamMatches(accessId: Int, teamId: Int, past: Boolean = false): TeamMatchList =
-        decodeApi(expect("GET", "/api/portal/$accessId/teams/$teamId/matches/" + if (past) "?vergangen=1" else ""))
+    suspend fun teamMatches(base: String, teamId: Int, past: Boolean = false): TeamMatchList =
+        decodeApi(expect("GET", "${base}teams/$teamId/matches/" + if (past) "?vergangen=1" else ""))
 
-    suspend fun teamMatch(accessId: Int, id: Int): TeamMatch =
-        decodeApi(expect("GET", "/api/portal/$accessId/teams/matches/$id/"))
+    suspend fun teamMatch(base: String, id: Int): TeamMatch =
+        decodeApi(expect("GET", "${base}teams/matches/$id/"))
 
     /**
      * Zu- oder Absage ([answer] yes, no, maybe; leer nimmt die Antwort zurück). Trainer tragen mit
      * [membership] die Antwort eines anderen Kader-Mitglieds ein.
      */
-    suspend fun replyMatch(accessId: Int, id: Int, answer: String, note: String, membership: Int? = null): TeamMatch {
+    suspend fun replyMatch(base: String, id: Int, answer: String, note: String, membership: Int? = null): TeamMatch {
         val fields = mutableMapOf<String, kotlinx.serialization.json.JsonElement>(
             "answer" to JsonPrimitive(answer),
             "note" to JsonPrimitive(note),
         )
         if (membership != null) fields["membership"] = JsonPrimitive(membership)
         return decodeApi(
-            expect("POST", "/api/portal/$accessId/teams/matches/$id/reply/", json.encodeToString(JsonObject.serializer(), JsonObject(fields))),
+            expect("POST", "${base}teams/matches/$id/reply/", json.encodeToString(JsonObject.serializer(), JsonObject(fields))),
         )
     }
 
     /** Spieler des Spiels wählen ([player] null nimmt die eigene Stimme zurück). */
-    suspend fun voteMatch(accessId: Int, id: Int, player: Int?): TeamMatch {
+    suspend fun voteMatch(base: String, id: Int, player: Int?): TeamMatch {
         val body = JsonObject(mapOf("player" to (player?.let { JsonPrimitive(it) } ?: JsonPrimitive(""))))
         return decodeApi(
-            expect("POST", "/api/portal/$accessId/teams/matches/$id/vote/", json.encodeToString(JsonObject.serializer(), body)),
+            expect("POST", "${base}teams/matches/$id/vote/", json.encodeToString(JsonObject.serializer(), body)),
         )
     }
 
     /** Antwort zu einem Termin einer Verfügbarkeitsabfrage ([answer] yes, maybe, no; leer nimmt zurück). */
-    suspend fun answerPoll(accessId: Int, pollId: Int, optionId: Int, answer: String): TeamPoll {
+    suspend fun answerPoll(base: String, pollId: Int, optionId: Int, answer: String): TeamPoll {
         val body = JsonObject(mapOf("answers" to JsonObject(mapOf(optionId.toString() to JsonPrimitive(answer)))))
         return decodeApi(
-            expect("POST", "/api/portal/$accessId/teams/polls/$pollId/answers/", json.encodeToString(JsonObject.serializer(), body)),
+            expect("POST", "${base}teams/polls/$pollId/answers/", json.encodeToString(JsonObject.serializer(), body)),
         )
     }
 
     /** Spieltagskader ersetzen (nur Trainer). */
-    suspend fun saveSquad(accessId: Int, id: Int, squad: List<MatchSquadRow>): TeamMatch {
+    suspend fun saveSquad(base: String, id: Int, squad: List<MatchSquadRow>): TeamMatch {
         val body = JsonObject(
             mapOf(
                 "squad" to JsonArray(
@@ -1169,12 +1169,26 @@ class Api(
                 ),
             ),
         )
-        return decodeApi(expect("PUT", "/api/portal/$accessId/teams/matches/$id/squad/", json.encodeToString(JsonObject.serializer(), body)))
+        return decodeApi(expect("PUT", "${base}teams/matches/$id/squad/", json.encodeToString(JsonObject.serializer(), body)))
     }
 
     /** Aufstellung bekanntgeben: Kader bekommt Nachricht, Spieler sehen sie dann (nur Trainer). */
-    suspend fun publishSquad(accessId: Int, id: Int): TeamMatch =
-        decodeApi(expect("POST", "/api/portal/$accessId/teams/matches/$id/squad/publish/", "{}"))
+    suspend fun publishSquad(base: String, id: Int): TeamMatch =
+        decodeApi(expect("POST", "${base}teams/matches/$id/squad/publish/", "{}"))
+
+    // --- „Meine Leitung“ (HUBIplan docs/app.md): [base] aus PortalAccess.base oder LeadingEntry.base ---
+
+    suspend fun ledCourses(base: String): LedCourses = decodeApi(expect("GET", "${base}courses/"))
+
+    suspend fun ledCourse(base: String, event: Int): LedCourse = decodeApi(expect("GET", "${base}courses/$event/"))
+
+    /** Anwesende eines Kurstags ersetzen; nur am Kurstag und danach. */
+    suspend fun setCourseDay(base: String, event: Int, day: String, present: List<Int>): LedCourse {
+        val body = JsonObject(mapOf("day" to JsonPrimitive(day), "present" to JsonArray(present.map { JsonPrimitive(it) })))
+        return decodeApi(expect("PUT", "${base}courses/$event/", json.encodeToString(JsonObject.serializer(), body)))
+    }
+
+    suspend fun ledDuties(base: String): LedDuties = decodeApi(expect("GET", "${base}helpers/"))
 
     // --- Sammelbestellungen (HUBIplan docs/app.md) ---
 

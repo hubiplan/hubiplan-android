@@ -51,6 +51,12 @@ fun showsPartners(unit: AdminUnit): Boolean =
 fun showsQualifications(unit: AdminUnit): Boolean =
     !unit.isDepartment && "qualifications" in unit.modules && unit.permissions.any { it.startsWith("members.") }
 
+private val ROLE_RIGHTS = setOf("roles.view", "roles.edit")
+
+/** Bereich „Mitarbeitende“ (nur nachsehen): Modul an und „Rollen und Rechte sehen“, nur in der Einheit selbst. */
+fun showsStaff(unit: AdminUnit): Boolean =
+    !unit.isDepartment && "staff" in unit.modules && unit.permissions.any { it in ROLE_RIGHTS }
+
 private val OBLIGATION_RIGHTS = setOf("obligations.view", "obligations.edit")
 
 /** Bereich „Fristen“ (Fristenkalender): Modul an und Recht zum Lesen, nur Verein oder Dachverband. */

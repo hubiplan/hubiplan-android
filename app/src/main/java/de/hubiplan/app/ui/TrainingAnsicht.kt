@@ -118,7 +118,7 @@ internal fun TrainingSection(access: PortalAccess, vm: AppViewModel) {
     }
     if (leading) {
         androidx.activity.compose.BackHandler { leading = false; attempt++ }
-        TrainingLeadPane(access, vm)
+        TrainingLeadPane(access.base, vm)
         return
     }
     SectionColumn {
@@ -300,18 +300,18 @@ private fun ShootingReportForm(busy: Boolean, onCancel: () -> Unit, onSend: (Sho
  * nächsten 30 Tage, Anwesenheit abhaken und QR-Code zum Einchecken zeigen.
  */
 @Composable
-private fun TrainingLeadPane(access: PortalAccess, vm: AppViewModel) {
-    var list by remember(access.id) { mutableStateOf<de.hubiplan.app.data.ManageTrainings?>(null) }
-    var open by rememberSaveable(access.id) { mutableStateOf<Int?>(null) }
-    var error by remember(access.id) { mutableStateOf<Problem?>(null) }
-    var attempt by remember(access.id) { mutableIntStateOf(0) }
+internal fun TrainingLeadPane(base: String, vm: AppViewModel) {
+    var list by remember(base) { mutableStateOf<de.hubiplan.app.data.ManageTrainings?>(null) }
+    var open by rememberSaveable(base) { mutableStateOf<Int?>(null) }
+    var error by remember(base) { mutableStateOf<Problem?>(null) }
+    var attempt by remember(base) { mutableIntStateOf(0) }
     var actionError by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
-    LaunchedEffect(access.id, attempt) {
+    LaunchedEffect(base, attempt) {
         val api = vm.api() ?: return@LaunchedEffect
         try {
-            list = api.manageTrainings(access.id)
+            list = api.manageTrainings(base)
             error = null
         } catch (e: ApiException) {
             if (e.status == 401) vm.deviceRevoked(e) else error = e.problem()
@@ -324,7 +324,7 @@ private fun TrainingLeadPane(access: PortalAccess, vm: AppViewModel) {
         val key = UUID.randomUUID().toString()
         scope.launch {
             try {
-                val made = api.createTraining(access.id, target.department, java.time.LocalDate.now().toString(), tr("Übungsabend"), "practice", key)
+                val made = api.createTraining(base, target.department, java.time.LocalDate.now().toString(), tr("Übungsabend"), "practice", key)
                 open = made.id
             } catch (e: ApiException) {
                 if (e.status == 401) vm.deviceRevoked(e) else actionError = e.generalError ?: e.userText()
@@ -335,7 +335,7 @@ private fun TrainingLeadPane(access: PortalAccess, vm: AppViewModel) {
     }
     open?.let { id ->
         androidx.activity.compose.BackHandler { open = null; attempt++ }
-        TrainingDetailPane(access, vm, id)
+        TrainingDetailPane(base, vm, id)
         return
     }
     SectionColumn {
@@ -371,7 +371,7 @@ private fun TrainingLeadPane(access: PortalAccess, vm: AppViewModel) {
 }
 
 @Composable
-private fun TrainingDetailPane(access: PortalAccess, vm: AppViewModel, id: Int) {
+private fun TrainingDetailPane(base: String, vm: AppViewModel, id: Int) {
     var detail by remember(id) { mutableStateOf<TrainingDetail?>(null) }
     var error by remember(id) { mutableStateOf<Problem?>(null) }
     var attempt by remember(id) { mutableIntStateOf(0) }
@@ -383,7 +383,7 @@ private fun TrainingDetailPane(access: PortalAccess, vm: AppViewModel, id: Int) 
     LaunchedEffect(id, attempt) {
         val api = vm.api() ?: return@LaunchedEffect
         try {
-            detail = api.manageTraining(access.id, id)
+            detail = api.manageTraining(base, id)
             error = null
         } catch (e: ApiException) {
             if (e.status == 401) vm.deviceRevoked(e) else error = e.problem()
@@ -399,14 +399,14 @@ private fun TrainingDetailPane(access: PortalAccess, vm: AppViewModel, id: Int) 
         while (true) {
             val api = vm.api() ?: return@LaunchedEffect
             val next = try {
-                api.trainingCode(access.id, id)
+                api.trainingCode(base, id)
             } catch (e: ApiException) {
                 if (e.status == 401) { vm.deviceRevoked(e); return@LaunchedEffect }
                 null
             }
             if (next != null) {
                 if (next.count != detail?.presentCount) {
-                    runCatching { detail = api.manageTraining(access.id, id) }
+                    runCatching { detail = api.manageTraining(base, id) }
                 }
                 code = next
             }
@@ -464,11 +464,11 @@ private fun TrainingDetailPane(access: PortalAccess, vm: AppViewModel, id: Int) 
                     TrainingQr(link, 220)
                     OutlinedButton(onClick = { big = true }) { Text(tr("Code groß zeigen")) }
                 }
-                OutlinedButton(onClick = { act { it.openTrainingCheckin(access.id, id, false) } }, enabled = !busy) {
+                OutlinedButton(onClick = { act { it.openTrainingCheckin(base, id, false) } }, enabled = !busy) {
                     Text(tr("Einchecken schließen"))
                 }
             } else {
-                Button(onClick = { act { it.openTrainingCheckin(access.id, id, true) } }, enabled = !busy) {
+                Button(onClick = { act { it.openTrainingCheckin(base, id, true) } }, enabled = !busy) {
                     Text(tr("Einchecken öffnen"))
                 }
             }
@@ -483,7 +483,7 @@ private fun TrainingDetailPane(access: PortalAccess, vm: AppViewModel, id: Int) 
                 label = row.name + if (row.source == "code") " · " + tr("per QR-Code") else "",
                 checked = row.present,
                 enabled = !busy,
-                onCheckedChange = { on -> act { it.setTrainingPresent(access.id, id, row.membership, on) } },
+                onCheckedChange = { on -> act { it.setTrainingPresent(base, id, row.membership, on) } },
             )
         }
     }

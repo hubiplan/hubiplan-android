@@ -386,6 +386,9 @@ class AdminClient(
         return decodeList(get("billing/partners/?suche=$q"))
     }
 
+    /** Mitarbeitende der Einheit (nur lesen); laufende zuerst. */
+    suspend fun staff(): List<StaffItem> = decodeApi<StaffList>(get("staff/")).employments
+
     private suspend fun get(path: String): String = use().admin("GET", base + path).text
 
     /** Anfrage unter dem Verwaltungspfad für Bereiche in eigenen Dateien (z. B. AdminVorstand.kt). */

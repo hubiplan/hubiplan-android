@@ -16,6 +16,7 @@ import de.hubiplan.app.logik.showsMembers
 import de.hubiplan.app.logik.showsObligations
 import de.hubiplan.app.logik.showsPartners
 import de.hubiplan.app.logik.showsQualifications
+import de.hubiplan.app.logik.showsStaff
 import de.hubiplan.app.logik.showsTodos
 
 /**
@@ -46,6 +47,7 @@ internal enum class Section(private val labelText: () -> String, private val hin
     COMPETITIONS({ tr("Wettbewerbe") }, { tr("Ergebnisse am Stand erfassen, auch ohne Empfang") }),
     PARTNERS({ tr("Geschäftspartner") }, { tr("Lieferanten, Sponsoren und Ansprechpartner nachschlagen") }),
     QUALIFICATIONS({ tr("Qualifikationen") }, { tr("Nachweise, die bald ablaufen") }),
+    STAFF({ tr("Mitarbeitende") }, { tr("Tätigkeit, Rufnummer und E-Mail nachschlagen") }),
     OBLIGATIONS({ tr("Fristenkalender") }, { tr("Vereinspflichten mit Frist und Zuständigkeit") });
 
     val label: String get() = labelText()
@@ -81,6 +83,7 @@ internal fun sectionsFor(unit: AdminUnit): List<Section> {
         Section.APPLICATIONS.takeIf { showsApplications(unit) },
         Section.OCCASIONS.takeIf { members },
         Section.QUALIFICATIONS.takeIf { showsQualifications(unit) },
+        Section.STAFF.takeIf { showsStaff(unit) },
         // Vereinsleben
         Section.MEETINGS.takeIf { showsMeetings(unit) },
         Section.BOOKINGS.takeIf { showsBookings(unit) },
@@ -106,7 +109,7 @@ internal enum class VerwaltungGruppe(private val labelText: () -> String) {
 internal fun sectionGroup(s: Section): VerwaltungGruppe? = when (s) {
     Section.TASKS -> null
     Section.EVENTS, Section.TODOS, Section.OBLIGATIONS -> VerwaltungGruppe.PLANUNG
-    Section.MEMBERS, Section.APPLICATIONS, Section.OCCASIONS, Section.QUALIFICATIONS -> VerwaltungGruppe.VEREIN
+    Section.MEMBERS, Section.APPLICATIONS, Section.OCCASIONS, Section.QUALIFICATIONS, Section.STAFF -> VerwaltungGruppe.VEREIN
     Section.MEETINGS, Section.BOOKINGS, Section.COMPETITIONS -> VerwaltungGruppe.VEREINSLEBEN
     Section.FINANCE, Section.BILLING, Section.PARTNERS -> VerwaltungGruppe.FINANZEN
 }
@@ -119,7 +122,7 @@ internal fun sectionGroups(sections: List<Section>): List<Pair<VerwaltungGruppe,
 internal fun sectionModule(s: Section): String? = when (s) {
     Section.TASKS -> null
     Section.TODOS -> "aufgaben"
-    Section.MEMBERS, Section.APPLICATIONS, Section.OCCASIONS, Section.QUALIFICATIONS -> "mitglieder"
+    Section.MEMBERS, Section.APPLICATIONS, Section.OCCASIONS, Section.QUALIFICATIONS, Section.STAFF -> "mitglieder"
     Section.BOOKINGS -> "belegung"
     Section.MEETINGS -> "versammlungen"
     Section.EVENTS -> "termine"
@@ -175,6 +178,7 @@ internal fun sectionSymbol(s: Section): Strich = when (s) {
     Section.COMPETITIONS -> Strich.WETTBEWERB
     Section.PARTNERS -> Strich.PARTNER
     Section.QUALIFICATIONS -> Strich.QUALIFIKATION
+    Section.STAFF -> Strich.AUSWEIS
     Section.OBLIGATIONS -> Strich.FRIST
 }
 
