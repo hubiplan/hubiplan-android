@@ -37,6 +37,7 @@ internal fun sectionShort(s: Section): String = when (s) {
     Section.OCCASIONS -> tr("Jubiläen")
     Section.PARTNERS -> tr("Partner")
     Section.QUALIFICATIONS -> tr("Nachweise")
+    Section.STAFF -> tr("Personal")
     else -> s.label
 }
 

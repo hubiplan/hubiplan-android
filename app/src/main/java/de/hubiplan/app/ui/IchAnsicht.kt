@@ -345,7 +345,7 @@ private fun BereichOffen(open: IchBereich, access: PortalAccess, main: Screen.Ma
             IchBereich.PINNWAND -> PinnwandSection(access, vm)
             IchBereich.BESTELLUNGEN -> BestellungenSection(access, vm)
             IchBereich.VERZEHRKONTO -> VerzehrkontoSection(access, vm)
-            IchBereich.MANNSCHAFTEN -> MannschaftenSection(access, vm)
+            IchBereich.MANNSCHAFTEN -> MannschaftenSection(access.base, vm)
             IchBereich.DATEN -> ProfilePane(access, main, vm)
             IchBereich.RECHNUNGEN -> InvoicesSection(access, vm)
             IchBereich.NACHWEISE -> FeeProofsSection(access, vm)

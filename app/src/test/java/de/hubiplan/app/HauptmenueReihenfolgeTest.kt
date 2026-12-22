@@ -15,15 +15,15 @@ class HauptmenueReihenfolgeTest {
             "Verein",
             permissions = listOf(
                 "todos.view", "members.view", "events.view", "finance.view", "billing.view",
-                "results.edit", "partners.view", "obligations.view",
+                "results.edit", "partners.view", "obligations.view", "roles.view",
             ),
-            modules = listOf("competitions", "qualifications", "obligations"),
+            modules = listOf("competitions", "qualifications", "obligations", "staff"),
         )
         assertEquals(
             listOf(
                 Section.TASKS,
                 Section.EVENTS, Section.TODOS, Section.OBLIGATIONS,
-                Section.MEMBERS, Section.OCCASIONS, Section.QUALIFICATIONS,
+                Section.MEMBERS, Section.OCCASIONS, Section.QUALIFICATIONS, Section.STAFF,
                 Section.COMPETITIONS,
                 Section.FINANCE, Section.BILLING, Section.PARTNERS,
             ),
