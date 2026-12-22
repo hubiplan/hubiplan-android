@@ -1,6 +1,15 @@
 # Felder, die die Typen der App kennen, die aber in keiner aufgezeichneten Antwort des Servers
 # vorkommen (AntwortenTest.jedesFeldDerAppKommtVomServer). Je Zeile: Weg, dahinter der Grund.
 /api/app/v1/instance/.push[].gateway  # nur bei Push über einen Vermittlungsdienst
+/api/leading/<beschaeftigung>/teams/.teams[].next_matches[].can_manage  # nur in der Einzelansicht, wie im Mitgliederbereich
+/api/leading/<beschaeftigung>/teams/.teams[].next_matches[].my_reply  # eigene Antwort; Mitarbeitende spielen nicht mit
+/api/leading/<beschaeftigung>/teams/.teams[].next_matches[].pass_missing  # nur in der Einzelansicht, wie im Mitgliederbereich
+/api/leading/<beschaeftigung>/teams/.teams[].next_matches[].replies[].by  # nur in der Einzelansicht, wie im Mitgliederbereich
+/api/leading/<beschaeftigung>/teams/.teams[].next_matches[].replies[].note  # nur in der Einzelansicht, wie im Mitgliederbereich
+/api/leading/<beschaeftigung>/teams/<id>/matches/.matches[].can_manage  # nur in der Einzelansicht, wie im Mitgliederbereich
+/api/leading/<beschaeftigung>/teams/<id>/matches/.matches[].my_reply  # eigene Antwort; Mitarbeitende spielen nicht mit
+/api/leading/<beschaeftigung>/teams/matches/<id>/.my_reply  # eigene Antwort; Mitarbeitende spielen nicht mit
+/api/leading/<beschaeftigung>/training/manage/.sessions[].present  # nur in der Liste zum Einchecken im Überblick
 /api/portal/<zugang>/circulars/[].attachments  # nur in der Einzelansicht
 /api/portal/<zugang>/circulars/[].body  # nur in der Einzelansicht
 /api/portal/<zugang>/expenses/.claims[].can_edit  # nur in der Einzelansicht
